@@ -1,0 +1,11 @@
+{
+  "name": "diagn-stico-comercial-de-whatsapp",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "dependencies": {
+    "zitejs": "0.9.112"
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "tables": [
+    {
+      "id": "toZkx86Scz4",
+      "sdkName": "diagnsticoComercialDeWhatsappSubmissions",
+      "name": "Diagnstico comercial de Whatsapp submissions",
+      "primaryFieldId": "f8StqLGZ8wV",
+      "fields": [
+        {
+          "id": "f8StqLGZ8wV",
+          "sdkName": "id2",
+          "definition": {
+            "name": "ID",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxvj72XWTeT",
+          "sdkName": "deQuEsTuNegocio",
+          "definition": {
+            "name": "¿De qué es tu negocio?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "r5jK",
+                  "label": "Ropa o Calzado",
+                  "color": "purple"
+                },
+                {
+                  "value": "b8n6",
+                  "label": "Ferretería o Herramientas",
+                  "color": "orange"
+                },
+                {
+                  "value": "p4TA",
+                  "label": "Tecnología o Accesorios",
+                  "color": "blue"
+                },
+                {
+                  "value": "hJkq",
+                  "label": "Cosmética o Belleza",
+                  "color": "gray"
+                },
+                {
+                  "value": "64J3",
+                  "label": "Repuestos (Autos/Motos)",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "foALfmynq7B",
+          "sdkName": "cMoSeLlamaTuNegocio",
+          "definition": {
+            "name": "¿Cómo se llama tu negocio?",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fodqoK2S5FT",
+          "sdkName": "describeEnPocasPalabrasLoQueVende",
+          "definition": {
+            "name": "Describe en pocas palabras lo que vende  .",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fivPAV87Cnz",
+          "sdkName": "cuNtosChatsNuevosDeClientesRecibesAlDAEnPromedio",
+          "definition": {
+            "name": "¿Cuántos chats nuevos de clientes recibes al día en promedio?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "3KTQ",
+                  "label": "Menos de 20",
+                  "color": "purple"
+                },
+                {
+                  "value": "8j1h",
+                  "label": "Entre 20 y 50",
+                  "color": "orange"
+                },
+                {
+                  "value": "cmAc",
+                  "label": "Más de 50",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "faJAwTyemzW",
+          "sdkName": "quTipoDeWhatsAppUsasHoyParaVenderEn",
+          "definition": {
+            "name": "¿Qué tipo de WhatsApp usas hoy para vender en ?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "spRu",
+                  "label": "WhatsApp normal (personal)",
+                  "color": "purple"
+                },
+                {
+                  "value": "nLGc",
+                  "label": "WhatsApp Business (app gratuita)",
+                  "color": "orange"
+                },
+                {
+                  "value": "uCUM",
+                  "label": "Sistema multiagente o CRM",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fhf1UGEDMto",
+          "sdkName": "cuNtoTardasEnResponderUnMensajeNuevo",
+          "definition": {
+            "name": "¿Cuánto tardas en responder un mensaje nuevo?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "vtqv",
+                  "label": "Menos de 5 minutos",
+                  "color": "purple"
+                },
+                {
+                  "value": "iaQp",
+                  "label": "Entre 5 y 30 minutos",
+                  "color": "orange"
+                },
+                {
+                  "value": "22g2",
+                  "label": "Más de 30 minutos",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fs1PjtFcELB",
+          "sdkName": "cuandoTePreguntanPorPrecioODisponibilidadCMoRespondes",
+          "definition": {
+            "name": "Cuando te preguntan por precio o disponibilidad, ¿cómo respondes?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "sne1",
+                  "label": "Tengo todo listo para enviar en 1 segundo.",
+                  "color": "purple"
+                },
+                {
+                  "value": "fKP7",
+                  "label": "Lo busco cada vez que me preguntan.",
+                  "color": "orange"
+                },
+                {
+                  "value": "8CDp",
+                  "label": "A veces tardo o se me pasa enviar algún dato.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "feTdqbQuMvA",
+          "sdkName": "tienesUnCatLogoListoParaLosClientes",
+          "definition": {
+            "name": "¿ tienes un catálogo listo para los clientes?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "kLSA",
+                  "label": "Sí, armado y actualizado.",
+                  "color": "purple"
+                },
+                {
+                  "value": "aYVw",
+                  "label": "Tengo algo, pero desactualizado.",
+                  "color": "orange"
+                },
+                {
+                  "value": "5pUm",
+                  "label": "No, mando fotos sueltas cada vez.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "frEhVLXWyVk",
+          "sdkName": "usaEtiquetasParaMarcarEnQuPuntoEstCadaCliente",
+          "definition": {
+            "name": "¿ usa etiquetas para marcar en qué punto está cada cliente?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "p65w",
+                  "label": "Sí, las uso a diario para organizar mis contactos.",
+                  "color": "purple"
+                },
+                {
+                  "value": "fYaj",
+                  "label": "Las tengo creadas, pero casi no las uso.",
+                  "color": "orange"
+                },
+                {
+                  "value": "uomt",
+                  "label": "No uso etiquetas.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fvK4476LeNM",
+          "sdkName": "quTanSeguidoLeEscribesAUnProspectoQueNoCerrSuCompra",
+          "definition": {
+            "name": "¿Qué tan seguido le escribes a un prospecto que no cerró su compra?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "tK43",
+                  "label": "Tengo un momento o proceso fijo para hacerlo.",
+                  "color": "purple"
+                },
+                {
+                  "value": "3tyc",
+                  "label": "Solo si me acuerdo.",
+                  "color": "orange"
+                },
+                {
+                  "value": "6ZT7",
+                  "label": "Casi nunca les vuelvo a escribir.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fssF1x6Ygqj",
+          "sdkName": "tienesRespuestasRPidasGuardadasParaLasPreguntasFrecuentes",
+          "definition": {
+            "name": "¿Tienes respuestas rápidas guardadas para las preguntas frecuentes?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "6qH8",
+                  "label": "Sí, varias plantillas listas para usar.",
+                  "color": "purple"
+                },
+                {
+                  "value": "cHXR",
+                  "label": "Tengo algunas, pero faltan.",
+                  "color": "orange"
+                },
+                {
+                  "value": "wLHV",
+                  "label": "Escribo todo desde cero cada vez.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbjK4VpL9j5",
+          "sdkName": "enCuNtosLugaresTienesUnEnlaceDirectoAWhatsAppParaQueTeEscribanAUnSoloClic",
+          "definition": {
+            "name": "¿En cuántos lugares tienes un enlace directo a WhatsApp para que te escriban a un solo clic?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "dYNo",
+                  "label": "En todas mis redes y canales.",
+                  "color": "purple"
+                },
+                {
+                  "value": "jAR7",
+                  "label": "Solo en algunos.",
+                  "color": "orange"
+                },
+                {
+                  "value": "iQda",
+                  "label": "Casi en ninguno.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fpQdUepjmhW",
+          "sdkName": "sabesExactamenteCuNtasVentasCerrasteEstaSemanaPorWhatsApp",
+          "definition": {
+            "name": "¿Sabes exactamente cuántas ventas cerraste esta semana por WhatsApp?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "tsLf",
+                  "label": "Sí, tengo un número exacto.",
+                  "color": "purple"
+                },
+                {
+                  "value": "nXKH",
+                  "label": "Tengo una idea estimada.",
+                  "color": "orange"
+                },
+                {
+                  "value": "9dDQ",
+                  "label": "No llevo ese control.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f4BKSYrDvb5",
+          "sdkName": "siOtraPersonaAtiendeElWhatsAppDeSeguirExactamenteTusMismosPasos",
+          "definition": {
+            "name": "Si otra persona atiende el WhatsApp de , ¿seguirá exactamente tus mismos pasos?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "r1ZQ",
+                  "label": "Sí, hay pasos claros que cualquiera puede seguir.",
+                  "color": "purple"
+                },
+                {
+                  "value": "wG3e",
+                  "label": "No estoy seguro, cada quien atiende a su manera.",
+                  "color": "orange"
+                },
+                {
+                  "value": "idVT",
+                  "label": "No, las ventas bajan si no estoy yo.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f3G2cAmCkcf",
+          "sdkName": "usaAlgNSistemaOCrmParaOrganizarSusVentasPorWhatsApp",
+          "definition": {
+            "name": "¿ usa algún sistema o CRM para organizar sus ventas por WhatsApp?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "jUAm",
+                  "label": "Sí, uso una herramienta o CRM integrado.",
+                  "color": "purple"
+                },
+                {
+                  "value": "fbn9",
+                  "label": "Lo intenté, pero no me funcionó.",
+                  "color": "orange"
+                },
+                {
+                  "value": "vk4p",
+                  "label": "No, solo uso la app de WhatsApp normal.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f1erq6suHxt",
+          "sdkName": "cuLEsTuNombre",
+          "definition": {
+            "name": "¿Cuál es tu nombre?",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fi4NbBs7khq",
+          "sdkName": "correoElectrNico",
+          "definition": {
+            "name": "Correo electrónico",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9PDuJTyGBd",
+          "sdkName": "nMeroDeWhatsAppDelNegocio",
+          "definition": {
+            "name": "Número de WhatsApp del negocio",
+            "type": "phone_number",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkqJMVcAUYz",
+          "sdkName": "cuLEsElPrincipalMotivoParaRevisarHoyElWhatsAppDe",
+          "definition": {
+            "name": "¿Cuál es el principal motivo para revisar hoy el WhatsApp de ?",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjfL9x7cjRy",
+          "sdkName": "quTendrAQuePasarEnEsteTallerParaQueSientasQueValiTotalmenteLaPena",
+          "definition": {
+            "name": "¿Qué tendría que pasar en este taller para que sientas que valió totalmente la pena?",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f11gFxyxRrk",
+          "sdkName": "alMomentoDeContratarUnaSoluciNParaTusVentasEnQuTeEnfocasPrincipalmente",
+          "definition": {
+            "name": "Al momento de contratar una solución para tus ventas, ¿en qué te enfocas principalmente?",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "6ZtU",
+                  "label": "En el retorno de inversión y vender más.",
+                  "color": "purple"
+                },
+                {
+                  "value": "taHG",
+                  "label": "Por la relación costo-beneficio.",
+                  "color": "orange"
+                },
+                {
+                  "value": "gLaJ",
+                  "label": "En buscar la opción más económica.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "feTvuErvLER",
+          "sdkName": "puntajeDe05",
+          "definition": {
+            "name": "Puntaje de 0.5",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fexMCm2CYwG",
+          "sdkName": "puntajeTotal",
+          "definition": {
+            "name": "Puntaje total",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fgkVKvpJrZT",
+          "sdkName": "puntajeDe1",
+          "definition": {
+            "name": "Puntaje de 1",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fmuckcawFr1",
+          "sdkName": "source",
+          "definition": {
+            "name": "Source",
+            "type": "source",
+            "template": {}
+          }
+        }
+      ]
+    }
+  ]
+}
