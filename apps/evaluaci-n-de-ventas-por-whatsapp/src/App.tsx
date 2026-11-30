@@ -86,6 +86,19 @@ function Done() {
   );
 }
 
+function Discard() {
+  return (
+    <div className="space-y-4 text-center">
+      <h2 className="text-2xl font-bold">¡Gracias por tu tiempo!</h2>
+      <p className="text-muted-foreground">Por ahora este diagnóstico no es para ti. Si en el futuro decides impulsar tus ventas por WhatsApp, aquí estaremos para ayudarte.</p>
+    </div>
+  );
+}
+
+const DISCARD_STEP = QUESTIONS.length + 1;
+const isDiscard = (a: Answers) =>
+  a.vendePorWhatsApp === 'No' || a.disposicionAInvertir === 'No tengo previsto invertir por el momento.';
+
 export default function App() {
   const [step, setStep] = useState(-1); // -1 intro, QUESTIONS.length = done
   const [answers, setAnswers] = useState<Answers>({});
@@ -95,7 +108,7 @@ export default function App() {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
-      setStep(QUESTIONS.length);
+      setStep(isDiscard(final) ? DISCARD_STEP : QUESTIONS.length);
     } catch {
       toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
@@ -106,7 +119,12 @@ export default function App() {
   const select = (v: string) => {
     const next = { ...answers, [QUESTIONS[step].key]: v };
     setAnswers(next);
-    if (step < QUESTIONS.length - 1) setTimeout(() => setStep((s) => s + 1), 250);
+    if (step < QUESTIONS.length - 1) setTimeout(() => goNext(next), 250);
+  };
+
+  const goNext = (a: Answers) => {
+    if (step === 0 && a.vendePorWhatsApp === 'No') submit({ vendePorWhatsApp: 'No' });
+    else setStep((s) => s + 1);
   };
 
   const inQuestions = step >= 0 && step < QUESTIONS.length;
@@ -122,6 +140,7 @@ export default function App() {
             {step === -1 && <Intro onStart={() => setStep(0)} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done />}
+            {step === DISCARD_STEP && <Discard />}
           </motion.div>
         </AnimatePresence>
         {inQuestions && (
@@ -134,7 +153,7 @@ export default function App() {
                 {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar
               </Button>
             ) : (
-              <Button variant="outline" disabled={!answers[QUESTIONS[step].key]} onClick={() => setStep((s) => s + 1)}>
+              <Button variant="outline" disabled={!answers[QUESTIONS[step].key]} onClick={() => goNext(answers)}>
                 Siguiente <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             )}

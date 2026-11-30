@@ -6,11 +6,11 @@ export default createEndpoint({
   description: 'Guarda las respuestas del diagnóstico de ventas por WhatsApp',
   inputSchema: z.object({
     vendePorWhatsApp: z.string().max(100),
-    tipoDeWhatsApp: z.string().max(100),
-    comoMuestraProductos: z.string().max(100),
-    gestionDeConversaciones: z.string().max(100),
-    inversionEnPublicidad: z.string().max(100),
-    disposicionAInvertir: z.string().max(100),
+    tipoDeWhatsApp: z.string().max(100).optional(),
+    comoMuestraProductos: z.string().max(100).optional(),
+    gestionDeConversaciones: z.string().max(100).optional(),
+    inversionEnPublicidad: z.string().max(100).optional(),
+    disposicionAInvertir: z.string().max(100).optional(),
   }),
   outputSchema: z.object({ success: z.boolean() }),
   execute: async ({ input }) => {
