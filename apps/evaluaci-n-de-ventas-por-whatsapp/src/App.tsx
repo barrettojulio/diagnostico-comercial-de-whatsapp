@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { Toaster } from '@project/components/ui/sonner';
@@ -9,6 +9,9 @@ import { submitDiagnostico } from 'zitejs/api';
 import { QUESTIONS, type FieldKey } from './questions';
 
 type Answers = Partial<Record<FieldKey, string>>;
+
+const LOGO_URL =
+  'https://images.fillout.com/orgid-466459/flowpublicid-5srgkunj23/widgetid-default/3rxKFqkJ2eDaw9h37zbBoM/Logotipo-Julio-Barreto.png';
 
 // Pide a los buscadores que no indexen la app
 if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {
@@ -21,9 +24,7 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
-      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <MessageCircle className="h-6 w-6" />
-      </div>
+      <img src={LOGO_URL} alt="Julio Barreto" className="h-14 w-auto object-contain" />
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         ¿Qué tan bien estás aprovechando WhatsApp para vender?
       </h1>
