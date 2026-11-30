@@ -24,7 +24,7 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
-      <img src={LOGO_URL} alt="Julio Barreto" className="h-14 w-auto object-contain" />
+      <img src={LOGO_URL} alt="Julio Barreto" className="h-8 w-auto object-contain opacity-80" />
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         ¿Qué tan bien estás aprovechando WhatsApp para vender?
       </h1>
