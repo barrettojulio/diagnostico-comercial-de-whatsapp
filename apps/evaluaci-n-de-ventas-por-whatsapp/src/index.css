@@ -14,25 +14,25 @@
        ============================================ */
 
     /* Core colors */
-    --background: 140 30% 98%;
-    --foreground: 160 30% 10%;
-    --muted: 210 40% 96.1%;
+    --background: 37 42% 94%;
+    --foreground: 20 25% 12%;
+    --muted: 37 30% 90%;
     --muted-foreground: 215.4 16.3% 44%;
-    --popover: 0 0% 100%;
+    --popover: 40 50% 98%;
     --popover-foreground: 222.2 47.4% 11.2%;
-    --border: 145 15% 88%;
-    --input: 214.3 31.8% 91.4%;
-    --card: 0 0% 100%;
+    --border: 35 25% 84%;
+    --input: 35 25% 84%;
+    --card: 40 50% 98%;
     --card-foreground: 222.2 47.4% 11.2%;
-    --primary: 152 68% 33%;
+    --primary: 17 100% 50%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --accent: 145 55% 94%;
+    --accent: 17 100% 95%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 74% 46%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 152 68% 33%;
+    --ring: 17 100% 50%;
 
     /* Border radius */
     --radius: 0.75rem;
