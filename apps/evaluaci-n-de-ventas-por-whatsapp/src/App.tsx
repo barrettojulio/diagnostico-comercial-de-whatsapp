@@ -88,9 +88,17 @@ function Done() {
 
 function Discard() {
   return (
-    <div className="space-y-4 text-center">
-      <h2 className="text-2xl font-bold">¡Gracias por tu tiempo!</h2>
-      <p className="text-muted-foreground">Por ahora este diagnóstico no es para ti. Si en el futuro decides impulsar tus ventas por WhatsApp, aquí estaremos para ayudarte.</p>
+    <div className="space-y-5 text-center">
+      <h2 className="text-2xl font-bold">¡Gracias por tu interés!</h2>
+      <p className="text-muted-foreground">
+        Por el momento, estamos enfocados en negocios que ya utilizan WhatsApp como canal de venta de sus productos y buscan mejorar su proceso comercial.
+      </p>
+      <p className="text-muted-foreground">
+        Si quieres encontrar ideas, recomendaciones y estrategias para mejorar las ventas de tu negocio, te invito a visitar mi canal de YouTube.
+      </p>
+      <Button asChild size="lg">
+        <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">Ver canal de YouTube</a>
+      </Button>
     </div>
   );
 }
