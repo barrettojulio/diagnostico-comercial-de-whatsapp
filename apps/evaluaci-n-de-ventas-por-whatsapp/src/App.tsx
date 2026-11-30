@@ -10,6 +10,14 @@ import { QUESTIONS, type FieldKey } from './questions';
 
 type Answers = Partial<Record<FieldKey, string>>;
 
+// Pide a los buscadores que no indexen la app
+if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {
+  const meta = document.createElement('meta');
+  meta.name = 'robots';
+  meta.content = 'noindex, nofollow';
+  document.head.appendChild(meta);
+}
+
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
