@@ -11,7 +11,7 @@ import { QUESTIONS, type FieldKey } from './questions';
 type Answers = Partial<Record<FieldKey, string>>;
 
 const LOGO_URL =
-  'https://images.fillout.com/orgid-466459/flowpublicid-5srgkunj23/widgetid-default/3rxKFqkJ2eDaw9h37zbBoM/Logotipo-Julio-Barreto.png';
+  'https://images.fillout.com/orgid-466459/flowpublicid-5srgkunj23/widgetid-default/dqQBRBSJo3M2pPb87SS5NW/Logotipo-Julio-Barreto-(1).png';
 
 // Pide a los buscadores que no indexen la app
 if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {

@@ -1,5 +1,5 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -55,7 +55,7 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
 
     /* Font families */
-    --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', sans-serif;
+    --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
     --font-mono: 'Courier New', monospace;
 
     /* Shadow configuration */
