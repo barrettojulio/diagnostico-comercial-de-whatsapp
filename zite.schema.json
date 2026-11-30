@@ -526,6 +526,230 @@
           }
         }
       ]
+    },
+    {
+      "id": "treEGGaWASr",
+      "sdkName": "diagnosticosWhatsApp",
+      "name": "Diagnosticos WhatsApp",
+      "primaryFieldId": "fdkirCeZu8Z",
+      "fields": [
+        {
+          "id": "fdkirCeZu8Z",
+          "sdkName": "numero",
+          "definition": {
+            "name": "Número",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkMiks8VeYM",
+          "sdkName": "fecha",
+          "definition": {
+            "name": "Fecha",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "ffX5ci573BQ",
+          "sdkName": "vendePorWhatsApp",
+          "definition": {
+            "name": "Vende por WhatsApp",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "qvJk",
+                  "label": "Sí",
+                  "color": "purple"
+                },
+                {
+                  "value": "tZGo",
+                  "label": "No",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbCkai8eNw2",
+          "sdkName": "tipoDeWhatsApp",
+          "definition": {
+            "name": "Tipo de WhatsApp",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "jLZC",
+                  "label": "WhatsApp personal",
+                  "color": "purple"
+                },
+                {
+                  "value": "vig9",
+                  "label": "WhatsApp Business",
+                  "color": "orange"
+                },
+                {
+                  "value": "afAC",
+                  "label": "WhatsApp API",
+                  "color": "blue"
+                },
+                {
+                  "value": "rCA6",
+                  "label": "No estoy seguro",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fr8Mm6cX2LZ",
+          "sdkName": "comoMuestraProductos",
+          "definition": {
+            "name": "Cómo Muestra Productos",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8xNw",
+                  "label": "Envío fotos y precios.",
+                  "color": "purple"
+                },
+                {
+                  "value": "qai7",
+                  "label": "Catálogo de WhatsApp.",
+                  "color": "orange"
+                },
+                {
+                  "value": "98Ez",
+                  "label": "Catálogo PDF.",
+                  "color": "blue"
+                },
+                {
+                  "value": "22Q4",
+                  "label": "Enlace a mi tienda online.",
+                  "color": "gray"
+                },
+                {
+                  "value": "j5cG",
+                  "label": "Utilizo varias opciones.",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fpQQxDjqevj",
+          "sdkName": "gestionDeConversaciones",
+          "definition": {
+            "name": "Gestión de Conversaciones",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "ihqf",
+                  "label": "Yo atiendo todo.",
+                  "color": "purple"
+                },
+                {
+                  "value": "uDPu",
+                  "label": "Tengo un equipo.",
+                  "color": "orange"
+                },
+                {
+                  "value": "8VZo",
+                  "label": "Utilizo un CRM.",
+                  "color": "blue"
+                },
+                {
+                  "value": "3wRH",
+                  "label": "No tengo un proceso organizado.",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fh9hKytDyuP",
+          "sdkName": "inversionEnPublicidad",
+          "definition": {
+            "name": "Inversión en Publicidad",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "fL5T",
+                  "label": "No invierto actualmente.",
+                  "color": "purple"
+                },
+                {
+                  "value": "txpJ",
+                  "label": "Menos de $150",
+                  "color": "orange"
+                },
+                {
+                  "value": "uH8H",
+                  "label": "Entre $150 y $500",
+                  "color": "blue"
+                },
+                {
+                  "value": "v2QQ",
+                  "label": "Entre $501 y $1000",
+                  "color": "gray"
+                },
+                {
+                  "value": "f87L",
+                  "label": "Más de $1000.",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f4GpGyvvPZV",
+          "sdkName": "disposicionAInvertir",
+          "definition": {
+            "name": "Disposición a Invertir",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "thch",
+                  "label": "Sí, estoy dispuesto a invertir.",
+                  "color": "purple"
+                },
+                {
+                  "value": "9dtc",
+                  "label": "Primero quisiera conocer la propuesta.",
+                  "color": "orange"
+                },
+                {
+                  "value": "dRzK",
+                  "label": "No tengo previsto invertir por el momento.",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -14,28 +14,28 @@
        ============================================ */
 
     /* Core colors */
-    --background: 0 0% 100%;
-    --foreground: 222.2 47.4% 11.2%;
+    --background: 140 30% 98%;
+    --foreground: 160 30% 10%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 44%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
-    --border: 214.3 31.8% 91.4%;
+    --border: 145 15% 88%;
     --input: 214.3 31.8% 91.4%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 47.4% 11.2%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 152 68% 33%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --accent: 210 40% 96.1%;
+    --accent: 145 55% 94%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 74% 46%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 215.4 16.3% 44%;
+    --ring: 152 68% 33%;
 
     /* Border radius */
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     /* Chart colors */
     --chart-1: 12 76% 61%;
@@ -55,7 +55,7 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
 
     /* Font families */
-    --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', sans-serif;
     --font-mono: 'Courier New', monospace;
 
     /* Shadow configuration */
