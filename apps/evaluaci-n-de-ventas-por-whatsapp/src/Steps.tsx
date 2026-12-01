@@ -36,15 +36,22 @@ const dayKey = (iso: string) => new Date(iso).toLocaleDateString('es', { weekday
 
 export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string; fallbackUrl: string; onBooked: (iso: string, joinUrl: string) => void }) {
   const [slots, setSlots] = useState<string[] | null>(null);
+  const [allSlots, setAllSlots] = useState<string[]>([]);
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState('');
   const [slotError, setSlotError] = useState('');
 
   const load = () => {
     setSlots(null);
+    setAllSlots([]);
+    setDay('');
     setSlotError('');
-    return getSlots({ data: {} }).then((r) => setSlots(r.slots)).catch((error) => {
+    return getSlots({ data: {} }).then((r) => {
+      setSlots(r.slots);
+      setAllSlots(r.allSlots);
+    }).catch((error) => {
       setSlots([]);
+      setAllSlots([]);
       setSlotError(error instanceof Error ? error.message : 'No se pudieron cargar los horarios.');
     });
   };
@@ -52,10 +59,10 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
 
   const days = useMemo(() => {
     const m = new Map<string, string[]>();
-    (slots ?? []).forEach((s) => m.set(dayKey(s), [...(m.get(dayKey(s)) ?? []), s]));
+    allSlots.forEach((s) => m.set(dayKey(s), [...(m.get(dayKey(s)) ?? []), s]));
     return m;
-  }, [slots]);
-  const current = day || [...days.keys()][0];
+  }, [allSlots]);
+  const availableDays = useMemo(() => new Set((slots ?? []).map(dayKey)), [slots]);
 
   const book = async (s: string) => {
     setBusy(s);
@@ -80,18 +87,37 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
           </div>
         ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {[...days.keys()].map((d) => (
-              <button key={d} onClick={() => setDay(d)} className={`shrink-0 rounded-full border-2 px-3 py-1.5 text-sm capitalize transition-colors ${d === current ? 'border-primary bg-accent font-semibold ring-1 ring-primary' : 'border-border'}`}>{d}</button>
-            ))}
+          {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No hay fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
+          <div aria-label="Elige un día" className="flex gap-2 overflow-x-auto pb-1">
+            {[...days.keys()].map((d) => {
+              const available = availableDays.has(d);
+              return (
+                <button
+                  type="button"
+                  key={d}
+                  disabled={!available || !!busy}
+                  aria-pressed={day === d}
+                  aria-label={available ? d : `${d}, no disponible`}
+                  onClick={() => setDay(d)}
+                  className={`shrink-0 rounded-full border-2 px-3 py-1.5 text-sm capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${!available ? 'line-through' : day === d ? 'border-primary bg-accent font-semibold ring-1 ring-primary' : 'border-border'}`}
+                >
+                  {d}
+                </button>
+              );
+            })}
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {(days.get(current) ?? []).map((s) => (
-              <Button data-btn key={s} variant="outline" disabled={!!busy} onClick={() => book(s)}>
-                {busy === s ? <Loader2 className="h-4 w-4 animate-spin" /> : new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
-              </Button>
-            ))}
-          </div>
+          {day ? (
+            <div aria-label="Elige una hora" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {(days.get(day) ?? []).map((s) => {
+                const available = (slots ?? []).includes(s);
+                return (
+                  <Button data-btn key={s} variant="outline" disabled={!available || !!busy} className={!available ? 'line-through' : undefined} onClick={() => book(s)}>
+                    {busy === s ? <Loader2 className="h-4 w-4 animate-spin" /> : new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : <p role="status" className="text-sm text-muted-foreground">Primero selecciona un día disponible para ver sus horarios. Las opciones tachadas no se pueden agendar.</p>}
         </>}
       <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario para el diagnóstico</a>
     </div>

@@ -8,6 +8,6 @@ export const getSlots = publicFn({
 })
   .validator(z.object({}))
   .handler(async () => {
-    const { slots } = await freeSlots();
-    return { slots };
+    const { slots, allSlots } = await freeSlots();
+    return { slots, allSlots };
   });

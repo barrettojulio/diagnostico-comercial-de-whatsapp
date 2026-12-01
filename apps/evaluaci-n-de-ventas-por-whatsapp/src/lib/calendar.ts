@@ -29,9 +29,10 @@ export async function freeSlots() {
   const tz = (await cal.settings.get({ setting: 'timezone' })).data.value || 'America/Guayaquil';
   const now = Date.now();
   const minStart = now + 3 * 3600_000;
-  const end = now + (DAYS + 1) * 86400_000;
+  const end = now + (DAYS + 2) * 86400_000;
   const fb = await cal.freebusy.query({ requestBody: { timeMin: new Date(now).toISOString(), timeMax: new Date(end).toISOString(), items: [{ id: 'primary' }] } });
   const busy = (fb.data.calendars?.primary?.busy ?? []).map((b) => [Date.parse(b.start!), Date.parse(b.end!)]);
+  const allSlots: string[] = [];
   const slots: string[] = [];
   for (let i = 0; i <= DAYS; i++) {
     const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })
@@ -41,10 +42,11 @@ export async function freeSlots() {
     for (let h = START_H; h < END_H; h++) for (const mm of [0, 30]) {
       const s = zoned(+g('year'), +g('month') - 1, +g('day'), h, mm, tz);
       const e = s + SLOT_MIN * 60_000;
-      if (s < minStart) continue;
-      if (busy.some(([bs, be]) => s < be && e > bs)) continue;
-      slots.push(new Date(s).toISOString());
+      const iso = new Date(s).toISOString();
+      allSlots.push(iso);
+      if (s < minStart || busy.some(([bs, be]) => s < be && e > bs)) continue;
+      slots.push(iso);
     }
   }
-  return { slots: [...new Set(slots)], cal, timeZone: tz };
+  return { slots: [...new Set(slots)], allSlots: [...new Set(allSlots)], cal, timeZone: tz };
 }
