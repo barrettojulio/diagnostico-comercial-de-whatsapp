@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Bot, Heart, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
@@ -156,13 +156,25 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   return (
     <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
+          <motion.span
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-rose-200 text-rose-800"
+            animate={{ y: [0, -2, 0], rotate: typing ? [0, -3, 3, 0] : 0 }}
+            transition={{ duration: typing ? 0.8 : 2, repeat: Infinity, ease: 'easeInOut' }}
+            aria-hidden="true"
+          >
+            <Bot className="h-5 w-5" />
+            <Heart className="absolute -right-0.5 -top-0.5 h-3 w-3 fill-rose-400 text-rose-500" />
+          </motion.span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">Fernanda</p>
             <p className="text-xs opacity-80">Asistente virtual</p>
           </div>
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
-            {typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Esperando</>}
+            {typing
+              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Fernanda está respondiendo…</>
+              : finished
+                ? 'Diagnóstico listo'
+                : <><motion.span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} />Esperando respuesta</>}
           </span>
         </div>
         <div
