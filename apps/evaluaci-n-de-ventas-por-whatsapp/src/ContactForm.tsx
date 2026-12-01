@@ -4,34 +4,26 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
-
-const COUNTRIES = [
-  ['🇪🇨', 'Ecuador', '+593'], ['🇨🇴', 'Colombia', '+57'], ['🇵🇪', 'Perú', '+51'], ['🇲🇽', 'México', '+52'],
-  ['🇨🇱', 'Chile', '+56'], ['🇦🇷', 'Argentina', '+54'], ['🇧🇴', 'Bolivia', '+591'], ['🇻🇪', 'Venezuela', '+58'],
-  ['🇵🇾', 'Paraguay', '+595'], ['🇺🇾', 'Uruguay', '+598'], ['🇵🇦', 'Panamá', '+507'], ['🇨🇷', 'Costa Rica', '+506'],
-  ['🇬🇹', 'Guatemala', '+502'], ['🇭🇳', 'Honduras', '+504'], ['🇸🇻', 'El Salvador', '+503'], ['🇳🇮', 'Nicaragua', '+505'],
-  ['🇩🇴', 'Rep. Dominicana', '+1 809'], ['🇵🇷', 'Puerto Rico', '+1 787'], ['🇺🇸', 'Estados Unidos', '+1'], ['🇪🇸', 'España', '+34'],
-] as const;
+import CountryCodePicker, { COUNTRIES } from './CountryCodePicker';
 
 const schema = z.object({
   nombresCompletos: z.string().trim().min(3, 'Escribe tu nombre y apellido').max(150),
   whatsApp: z.string().trim().regex(/^[\d\s()-]{6,15}$/, 'Escribe un número de WhatsApp válido'),
   correo: z.string().trim().email('Escribe un correo válido').max(150),
-  ciudad: z.string().trim().min(2, 'Escribe tu ciudad').max(100),
+  ciudad: z.string().trim().max(100).optional(),
 });
 export type Contact = z.infer<typeof schema>;
 
-const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: string }[] = [
-  { key: 'nombresCompletos', label: 'Nombre y apellido', placeholder: 'Ej. María López', type: 'text' },
-  { key: 'whatsApp', label: 'Número de WhatsApp', placeholder: 'Ej. 99 123 4567', type: 'tel' },
-  { key: 'correo', label: 'Correo electrónico', placeholder: 'tu@correo.com', type: 'email' },
+const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: string; required?: boolean }[] = [
+  { key: 'nombresCompletos', required: true, label: 'Nombre y apellido', placeholder: 'Ej. María López', type: 'text' },
+  { key: 'whatsApp', required: true, label: 'Número de WhatsApp', placeholder: 'Ej. 99 123 4567', type: 'tel' },
+  { key: 'correo', required: true, label: 'Correo electrónico', placeholder: 'tu@correo.com', type: 'email' },
   { key: 'ciudad', label: 'Ciudad', placeholder: 'Ej. Guayaquil', type: 'text' },
 ];
 
 export default function ContactForm({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
   const [values, setValues] = useState<Contact>({ nombresCompletos: '', whatsApp: '', correo: '', ciudad: '' });
-  const [code, setCode] = useState('+593');
+  const [iso, setIso] = useState('EC');
   const [errors, setErrors] = useState<Partial<Record<keyof Contact, string>>>({});
 
   const handle = (e: React.FormEvent) => {
@@ -43,7 +35,7 @@ export default function ContactForm({ sending, onBack, onSubmit }: { sending: bo
       return setErrors(errs);
     }
     setErrors({});
-    onSubmit({ ...r.data, whatsApp: `${code} ${r.data.whatsApp}` });
+    onSubmit({ ...r.data, whatsApp: `${COUNTRIES.find((c) => c.iso === iso)?.code} ${r.data.whatsApp}`, ciudad: r.data.ciudad || undefined });
   };
 
   return (
@@ -54,19 +46,14 @@ export default function ContactForm({ sending, onBack, onSubmit }: { sending: bo
       </div>
       {FIELDS.map((f) => (
         <div key={f.key} className="space-y-1.5">
-          <Label htmlFor={f.key}>{f.label}</Label>
+          <Label htmlFor={f.key}>
+            {f.label}{f.required ? <span className="ml-0.5 text-primary">*</span> : <span className="ml-1 font-normal text-muted-foreground">(opcional)</span>}
+          </Label>
           <div className="flex gap-2">
           {f.key === 'whatsApp' && (
-            <Select value={code} onValueChange={setCode}>
-              <SelectTrigger className="h-11 w-32 shrink-0 bg-card" aria-label="Código de país"><SelectValue>{COUNTRIES.find((x) => x[2] === code)?.[0]} {code}</SelectValue></SelectTrigger>
-              <SelectContent>
-                {COUNTRIES.map(([flag, name, c]) => (
-                  <SelectItem key={name} value={c}>{flag} {c} <span className="text-muted-foreground">{name}</span></SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CountryCodePicker value={iso} onChange={setIso} />
           )}
-          <Input id={f.key} type={f.type} placeholder={f.placeholder} value={values[f.key]} aria-invalid={!!errors[f.key]}
+          <Input id={f.key} type={f.type} placeholder={f.placeholder} value={values[f.key] ?? ''} aria-invalid={!!errors[f.key]}
             className="h-11 bg-card" onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
           </div>
           {errors[f.key] && <p className="text-sm text-destructive">{errors[f.key]}</p>}
