@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Lightbulb, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
@@ -14,6 +14,8 @@ type Answers = Partial<Record<FieldKey, string>>;
 
 // Google Tag Manager
 const GTM_ID = 'GTM-NVJ2FLNP';
+const DISCARD_TIP_ICONS = [MessageCircle, Package, RefreshCw];
+
 function installGtm() {
   if (typeof window === 'undefined' || document.getElementById('gtm-script')) return;
   const w = window as unknown as { dataLayer: unknown[] };
@@ -157,22 +159,27 @@ function Discard() {
         <Lightbulb className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <p className="mono-label text-muted-foreground">DIAGNÓSTICO COMPLETADO</p>
+        <p className="mono-label text-muted-foreground">RESULTADO DE TUS RESPUESTAS</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
           Por lo que nos contaste, quizá este no sea el momento adecuado para contratar estos servicios. Mientras tanto, puedes avanzar con estas ideas prácticas:
         </p>
       </div>
-      <section className="rounded-2xl border bg-card p-5 text-left shadow-sm">
-        <h3 className="font-semibold">3 ideas para aplicar ahora</h3>
-        <ol className="mt-4 space-y-3">
-          {TIPS.map((tip, index) => (
-            <li key={tip} className="flex items-start gap-3 text-sm text-muted-foreground">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">{index + 1}</span>
-              <span className="pt-1">{tip}</span>
-            </li>
-          ))}
-        </ol>
+      <section className="space-y-3 text-left">
+        <h3 className="font-semibold">Ideas para aplicar ahora</h3>
+        <div className="space-y-3">
+          {TIPS.map((tip, index) => {
+            const TipIcon = DISCARD_TIP_ICONS[index] ?? Lightbulb;
+            return (
+              <article key={tip} className="flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
+                  <TipIcon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <p className="pt-1 text-sm leading-relaxed text-muted-foreground">{tip}</p>
+              </article>
+            );
+          })}
+        </div>
       </section>
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">Encuentra más ideas y estrategias en el canal de YouTube de Julio.</p>
