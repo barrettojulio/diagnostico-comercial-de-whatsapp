@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
@@ -50,7 +50,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const INTRO_MESSAGE: Msg = {
   role: 'assistant',
-  content: 'Hola, soy tu asistente virtual. Ya revisé tus respuestas y te haré unas preguntas breves para completar tu diagnóstico.',
+  content: 'Hola, soy Fernanda. Ya revisé tus respuestas y te haré unas preguntas breves para completar tu diagnóstico.',
 };
 
 const isYesNoQuestion = (content: string) => {
@@ -159,8 +159,11 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">Fernanda</p>
+            <p className="text-xs opacity-80">Asistente virtual</p>
           </div>
-          <span className="text-right text-xs opacity-80" role="status" aria-live="polite">{typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : 'Esperando tu respuesta'}</span>
+          <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
+            {typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Esperando</>}
+          </span>
         </div>
         <div
           className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
