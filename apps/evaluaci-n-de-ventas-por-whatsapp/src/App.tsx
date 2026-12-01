@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Lightbulb, Loader2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
@@ -152,19 +152,36 @@ function Done({ booked }: { booked: string | null }) {
 
 function Discard() {
   return (
-    <div className="space-y-5 text-center">
-      <h2 className="text-2xl">¡Gracias por tu interés!</h2>
-      <p className="text-muted-foreground">
-        Este diagnóstico es para negocios que venden productos físicos por internet o quieren empezar a hacerlo. Por lo que nos contaste, nuestros servicios no parecen ser el mejor ajuste en este momento.
-      </p>
-      <div className="space-y-2 rounded-xl border bg-card p-4 text-left">
-        <p className="font-semibold">3 consejos para vender más por WhatsApp hoy mismo:</p>
-        <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">{TIPS.map((t) => <li key={t}>{t}</li>)}</ol>
+    <div className="mx-auto w-full max-w-lg space-y-6 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-primary">
+        <Lightbulb className="h-7 w-7" aria-hidden="true" />
       </div>
-      <p className="text-muted-foreground">Encuentra más ideas y estrategias en mi canal de YouTube.</p>
-      <Button data-btn asChild size="lg">
-        <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">Ver canal de YouTube</a>
-      </Button>
+      <div className="space-y-2">
+        <p className="mono-label text-muted-foreground">DIAGNÓSTICO COMPLETADO</p>
+        <h2 className="text-2xl font-semibold">Gracias por responder</h2>
+        <p className="text-muted-foreground">
+          Por lo que nos contaste, quizá este no sea el momento adecuado para contratar estos servicios. Mientras tanto, puedes avanzar con estas ideas prácticas:
+        </p>
+      </div>
+      <section className="rounded-2xl border bg-card p-5 text-left shadow-sm">
+        <h3 className="font-semibold">3 ideas para aplicar ahora</h3>
+        <ol className="mt-4 space-y-3">
+          {TIPS.map((tip, index) => (
+            <li key={tip} className="flex items-start gap-3 text-sm text-muted-foreground">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">{index + 1}</span>
+              <span className="pt-1">{tip}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">Encuentra más ideas y estrategias en el canal de YouTube de Julio.</p>
+        <Button data-btn asChild size="lg">
+          <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
+            Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }
@@ -261,9 +278,10 @@ export default function App() {
     const question = QUESTIONS[step];
     const next = { ...answers, [question.key]: v };
     setAnswers(next);
+    const isWhatsAppNo = question.key === 'vendePorWhatsApp' && v === 'No';
     const isNoInvestmentOption = question.key === 'disposicionAInvertir'
       && v === question.options[question.options.length - 1];
-    if (isNoInvestmentOption) setTimeout(() => setStep(DISCARD_STEP), 250);
+    if (isWhatsAppNo || isNoInvestmentOption) setTimeout(() => setStep(DISCARD_STEP), 250);
     else if (step < QUESTIONS.length - 1) setTimeout(goNext, 250);
     else setTimeout(() => setStep(CHAT_STEP), 250);
   };

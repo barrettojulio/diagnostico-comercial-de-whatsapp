@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Heart, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
@@ -60,7 +60,7 @@ const isYesNoQuestion = (content: string) => {
 };
 
 export default function QualifyChat({ initialContext, onDone }: { initialContext: string; onDone: (r: ChatResult) => void }) {
-  const [msgs, setMsgs] = useState<Msg[]>([INTRO_MESSAGE]);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
   const [text, setText] = useState('');
@@ -69,7 +69,6 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const responseFeedbackRef = useRef<Record<number, ResponseFeedback>>({});
-  const started = useRef(false);
 
   const ask = async (history: Msg[]) => {
     setTyping(true);
@@ -118,9 +117,11 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   };
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    ask([]);
+    const timer = window.setTimeout(() => {
+      setMsgs([INTRO_MESSAGE]);
+      void ask([]);
+    }, 650);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -163,7 +164,6 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
             aria-hidden="true"
           >
             <Bot className="h-5 w-5" />
-            <Heart className="absolute -right-0.5 -top-0.5 h-3 w-3 fill-rose-400 text-rose-500" />
           </motion.span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">Fernanda</p>
