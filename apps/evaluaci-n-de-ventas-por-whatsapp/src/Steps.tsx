@@ -83,7 +83,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
 }
 
 export const TIPS = [
-  'Te recomiendo guardar respuestas rápidas para precios, envíos y formas de pago; así podrás responder con agilidad.',
-  'Te sugiero mantener actualizado tu catálogo de WhatsApp Business con fotos, precios y stock para que tus clientes puedan decidir sin esperar.',
-  'Te recomiendo retomar la conversación con quienes preguntaron y aún no compraron dentro de 24–48 horas.',
+  'Guardaría respuestas rápidas para precios, envíos y formas de pago para responder con agilidad.',
+  'Mantendría actualizado el catálogo de WhatsApp Business con fotos, precios y stock para que tus clientes puedan decidir sin esperar.',
+  'Retomaría la conversación con quienes preguntaron y aún no compraron dentro de 24–48 horas.',
 ];
