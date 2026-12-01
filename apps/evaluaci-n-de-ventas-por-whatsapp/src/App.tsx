@@ -94,7 +94,7 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
           <div className="space-y-2">
             <Button data-btn variant="outline" disabled={testBusy} onClick={onTestBooking} className="w-full sm:w-auto">
               {testBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Probar agenda de Zoom (desarrollo)
+              Probar agenda de Zoom (temporal)
             </Button>
             <p className="max-w-md text-xs text-muted-foreground">
               Crea un registro de prueba. Al elegir un horario, se creará una cita real y se enviará una invitación a ecosslead@gmail.com.
@@ -262,11 +262,7 @@ export default function App() {
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
   const [booked, setBooked] = useState<{ start: string; joinUrl: string } | null>(null);
-  const [showTestBooking, setShowTestBooking] = useState(false);
-
-  useEffect(() => {
-    setShowTestBooking(import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname));
-  }, []);
+  const showTestBooking = true;
 
   const startTestBooking = async () => {
     setSending(true);
@@ -276,7 +272,7 @@ export default function App() {
         nombresCompletos: 'Prueba de agenda Zoom',
         correo: 'ecosslead@gmail.com',
         califica: true,
-        origen: 'Prueba local de agenda Zoom',
+        origen: 'Prueba temporal de agenda Zoom',
       } });
       setRecordId(result.id);
       setStep(BOOKING_STEP);
