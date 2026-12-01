@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import Anthropic from '@anthropic-ai/sdk';
-import { createEndpoint } from 'zitejs/backend';
+import { publicFn } from 'zitejs/start';
 import { integrations } from 'zitejs/integrations';
 
 const qualificationProfileSchema = z.object({
@@ -94,21 +94,14 @@ Al terminar la conversación responde:
 - Si califica=true, explica brevemente por qué parece existir un buen encaje e invita con confianza, sin presión, a una reunión para revisar su sistema y proceso de ventas y decidir si tiene sentido preparar una propuesta.
 - Si califica=false, agradece y ofrece una recomendación breve sin insistir en agendar.`;
 
-export default createEndpoint({
+export const qualifyChat = publicFn({
+  method: 'POST',
   description: 'Conversa con el lead usando Claude y asigna su etapa de compra',
-  inputSchema: z.object({
+})
+  .validator(z.object({
     messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string() })),
-  }),
-  outputSchema: z.object({
-    reply: z.string(),
-    done: z.boolean(),
-    etapa: z.number().optional(),
-    califica: z.boolean().optional(),
-    diagnostico: z.array(z.string()).optional(),
-    resumen: z.string().optional(),
-    perfil: qualificationProfileSchema.optional(),
-  }),
-  execute: async ({ input }) => {
+  }))
+  .handler(async ({ data: input }) => {
     if (input.messages.length > 16 || input.messages.some((m) => m.content.length > 1000)) {
       throw new Error('La conversación es demasiado larga.');
     }
@@ -172,5 +165,6 @@ export default createEndpoint({
       resumen: final.data.resumen,
       perfil: profile,
     };
-  },
-});
+  });
+
+export type QualifyChatOutputType = Awaited<ReturnType<typeof qualifyChat>>;

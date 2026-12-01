@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { createEndpoint } from 'zitejs/backend';
+import { z } from 'zod/v3';
+import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 
 const STAPE_DATA_URL = 'https://sst.juliobarreto.com/data?v=2&event=purchase';
@@ -34,20 +34,18 @@ async function sendPurchaseToStape(leadId: string, value: number) {
   if (!response.ok) throw new Error(`Stape Data Client responded with HTTP ${response.status}`);
 }
 
-export default createEndpoint({
+export const updateLead = signedInFn({
+  method: 'POST',
   description: 'Actualiza etapa, seguimiento, valor o estado de contacto de un lead',
-  inputSchema: z.object({
+})
+  .validator(z.object({
     id: z.string(),
     etapaCrm: z.string().optional(),
     proximoSeguimiento: z.string().nullable().optional(),
     valorEstimado: z.number().nullable().optional(),
     contactado: z.boolean().optional(),
-  }),
-  outputSchema: z.object({
-    success: z.boolean(),
-    purchaseTracking: z.enum(['not_applicable', 'sent', 'already_sent', 'failed']),
-  }),
-  execute: async ({ input }) => {
+  }))
+  .handler(async ({ data: input }) => {
     const { id, ...fields } = input;
     const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
     if (fields.etapaCrm && fields.etapaCrm !== 'Nuevo' && fields.etapaCrm !== 'Perdido') record.contactado = true;
@@ -78,5 +76,4 @@ export default createEndpoint({
       console.error(`Purchase event for lead ${id} could not be sent to Stape`, error);
       return { success: true, purchaseTracking: 'failed' as const };
     }
-  },
-});
+  });

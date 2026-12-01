@@ -17,10 +17,12 @@ import type { Connected, NeedsConnect } from 'zitejs/runtime';
 
 export type { Connected, NeedsConnect };
 
-export type IntegrationName = 'anthropic' | 'googleCalendar';
+export type IntegrationName = 'anthropic' | 'clickup' | 'github' | 'googleCalendar';
 
 export type IntegrationByName = {
   'anthropic': Connected;
+  'clickup': Connected;
+  'github': Connected;
   'googleCalendar': Connected;
 };
 

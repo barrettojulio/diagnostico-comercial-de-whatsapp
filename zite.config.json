@@ -29,5 +29,6 @@
       "type": "clickup",
       "connectionId": "svc_295375"
     }
-  }
+  },
+  "runtime": "start"
 }

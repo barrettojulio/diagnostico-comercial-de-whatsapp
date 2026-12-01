@@ -3,9 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
-import { Toaster } from '@project/components/ui/sonner';
 import { toast } from 'sonner';
-import { submitDiagnostico } from 'zitejs/api';
+import { submitDiagnostico } from './functions/submitDiagnostico.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
@@ -26,6 +25,14 @@ function installGtm() {
   s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
   document.head.appendChild(s);
 }
+
+function pushGtmEvent(event: string) {
+  const w = window as unknown as { dataLayer: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ event });
+}
+
+if (typeof window !== 'undefined') installGtm();
 
 // Pide a los buscadores que no indexen la app
 if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {
@@ -205,17 +212,14 @@ export default function App() {
       const perfilResumen = perfil ? `PERFIL DE CALIFICACIÓN IA\n${formatQualificationProfile(perfil)}` : undefined;
       const resumenLibre = rest.resumenDelLead?.slice(0, Math.max(0, 2000 - (perfilResumen?.length ?? 0) - 2));
       const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
-      const res = await submitDiagnostico({
+      const res = await submitDiagnostico({ data: {
         ...(rest as Required<Answers>),
         califica: true,
         resumenDelLead: resumenDelLead || undefined,
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
-      });
-      installGtm();
-      const w = window as unknown as { dataLayer: unknown[] };
-      w.dataLayer = w.dataLayer || [];
-      w.dataLayer.push({ event: 'qualified_lead' });
+      } });
+      pushGtmEvent('qualified_lead');
       setRecordId(res.id);
       setStep(BOOKING_STEP);
     } catch {
@@ -243,12 +247,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Toaster />
       {inQuestions && <Progress value={((step + 1) / TOTAL) * 100} className="h-1 rounded-none" />}
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {step === -1 && <Intro onStart={() => setStep(0)} />}
+            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done booked={booked} />}
             {step === DISCARD_STEP && <Discard />}

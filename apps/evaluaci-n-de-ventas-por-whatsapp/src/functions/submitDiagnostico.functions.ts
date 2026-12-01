@@ -1,14 +1,16 @@
-import { z } from 'zod';
-import { createEndpoint } from 'zitejs/backend';
+import { z } from 'zod/v3';
+import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { Email } from 'zitejs/email';
 
 const NOTIFY_TO = 'ecosslead@gmail.com';
 const esc = (s?: string) => (s ?? '—').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-export default createEndpoint({
+export const submitDiagnostico = publicFn({
+  method: 'POST',
   description: 'Guarda leads calificados y avisa por correo si están en etapa avanzada',
-  inputSchema: z.object({
+})
+  .validator(z.object({
     vendePorWhatsApp: z.string().max(100),
     tipoDeWhatsApp: z.string().max(100).optional(),
     comoMuestraProductos: z.string().max(100).optional(),
@@ -26,9 +28,8 @@ export default createEndpoint({
     resumenDelLead: z.string().max(2000).optional(),
     diagnosticoPersonalizado: z.string().max(2000).optional(),
     origen: z.string().max(200).optional(),
-  }),
-  outputSchema: z.object({ success: z.boolean(), id: z.string() }),
-  execute: async ({ input }) => {
+  }))
+  .handler(async ({ data: input }) => {
     const rec = await zite.diagnosticosWhatsApp.create({ record: input });
     if ((input.etapaDeCompra ?? 0) >= 4 && input.correo) {
       await Email.send({
@@ -42,5 +43,4 @@ ${input.whatsApp ? `<p><a href="https://wa.me/${input.whatsApp.replace(/\D/g, ''
       }).catch((e) => console.error('Aviso por correo falló', e));
     }
     return { success: true, id: rec.id };
-  },
-});
+  });

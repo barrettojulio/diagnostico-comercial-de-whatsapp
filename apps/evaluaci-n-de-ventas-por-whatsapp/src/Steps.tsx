@@ -3,7 +3,8 @@ import { ArrowRight, CalendarCheck, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
-import { getSlots, bookSlot } from 'zitejs/api';
+import { getSlots } from './functions/getSlots.functions';
+import { bookSlot } from './functions/bookSlot.functions';
 import { SYSTEM_LEVEL_LABELS, SUPPLEMENTAL_SERVICE_LABELS, type QualificationProfile } from './QualifyChat';
 
 export function DiagnosisResult({ items, profile, onNext }: { items: string[]; profile: QualificationProfile; onNext: () => void }) {
@@ -38,7 +39,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState('');
 
-  const load = () => getSlots({}).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
+  const load = () => getSlots({ data: {} }).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
   useEffect(() => { load(); }, []);
 
   const days = useMemo(() => {
@@ -50,7 +51,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
 
   const book = async (s: string) => {
     setBusy(s);
-    try { await bookSlot({ recordId, start: s }); onBooked(s); }
+    try { await bookSlot({ data: { recordId, start: s } }); onBooked(s); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo agendar.'); load(); }
     finally { setBusy(''); }
   };

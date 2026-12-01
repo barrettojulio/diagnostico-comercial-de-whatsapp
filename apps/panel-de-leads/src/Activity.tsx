@@ -5,7 +5,8 @@ import { Button } from '@project/components/ui/button';
 import { Textarea } from '@project/components/ui/textarea';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
-import { addActivity, listActivity, type ListActivityOutputType } from 'zitejs/api';
+import { addActivity } from './functions/addActivity.functions';
+import { listActivity, type ListActivityOutputType } from './functions/listActivity.functions';
 
 const TYPES = ['Nota', 'Llamada', 'WhatsApp', 'Correo', 'Reunión'];
 
@@ -15,13 +16,13 @@ export default function Activity({ leadId, refreshKey }: { leadId: string; refre
   const [nota, setNota] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const load = () => listActivity({ leadId }).then((r) => setItems(r.items)).catch(() => setItems([]));
+  const load = () => listActivity({ data: { leadId } }).then((r) => setItems(r.items)).catch(() => setItems([]));
   useEffect(() => { setItems(null); load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [leadId, refreshKey]);
 
   const save = async () => {
     if (!nota.trim()) return;
     setSaving(true);
-    try { await addActivity({ leadId, tipo, nota: nota.trim() }); setNota(''); await load(); }
+    try { await addActivity({ data: { leadId, tipo, nota: nota.trim() } }); setNota(''); await load(); }
     catch { toast.error('No se pudo guardar la nota'); }
     finally { setSaving(false); }
   };

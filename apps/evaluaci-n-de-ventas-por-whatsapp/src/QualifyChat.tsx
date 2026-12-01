@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
-import { qualifyChat, type QualifyChatOutputType } from 'zitejs/api';
+import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
 export type SystemLevel = NonNullable<QualificationProfile['nivelRecomendado']>;
@@ -76,9 +76,9 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
     setRequestError(false);
     setFailedHistory(null);
     try {
-      const r = await qualifyChat({
+      const r = await qualifyChat({ data: {
         messages: [{ role: 'user', content: initialContext }, ...history],
-      });
+      } });
       let perfil: QualificationProfile | undefined;
       if (r.done) {
         if (!r.perfil) throw new Error('La IA no devolvió el perfil de calificación.');
