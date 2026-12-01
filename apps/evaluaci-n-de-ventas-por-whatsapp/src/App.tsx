@@ -64,7 +64,7 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
   document.head.appendChild(meta);
 }
 
-function Intro({ onStart }: { onStart: () => void }) {
+function Intro({ onStart, onTestBooking, testBusy }: { onStart: () => void; onTestBooking: () => void; testBusy: boolean }) {
   return (
     <div className="space-y-7">
       <span className="eyebrow">Diagnóstico · Ventas por WhatsApp</span>
@@ -86,9 +86,22 @@ function Intro({ onStart }: { onStart: () => void }) {
           <p className="mono-label mt-1 text-muted-foreground">Sin compromiso</p>
         </div>
       </div>
-      <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
-        Hacer mi diagnóstico <ArrowUpRight className="ml-1 h-4 w-4" />
-      </Button>
+      <div className="space-y-3">
+        <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
+          Hacer mi diagnóstico <ArrowUpRight className="ml-1 h-4 w-4" />
+        </Button>
+        {import.meta.env.DEV && (
+          <div className="space-y-2">
+            <Button data-btn variant="outline" disabled={testBusy} onClick={onTestBooking} className="w-full sm:w-auto">
+              {testBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Probar agenda de Zoom (desarrollo)
+            </Button>
+            <p className="max-w-md text-xs text-muted-foreground">
+              Crea un registro de prueba. Al elegir un horario, se creará una cita real y se enviará una invitación a ecosslead@gmail.com.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -250,6 +263,25 @@ export default function App() {
   const [recordId, setRecordId] = useState('');
   const [booked, setBooked] = useState<{ start: string; joinUrl: string } | null>(null);
 
+  const startTestBooking = async () => {
+    setSending(true);
+    try {
+      const result = await submitDiagnostico({ data: {
+        vendePorWhatsApp: 'Sí',
+        nombresCompletos: 'Prueba de agenda Zoom',
+        correo: 'ecosslead@gmail.com',
+        califica: true,
+        origen: 'Prueba local de agenda Zoom',
+      } });
+      setRecordId(result.id);
+      setStep(BOOKING_STEP);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo preparar la prueba de agenda.');
+    } finally {
+      setSending(false);
+    }
+  };
+
   useEffect(() => {
     if (step >= 0 && step < QUESTIONS.length) localStorage.setItem(SAVE_KEY, JSON.stringify({ step, answers }));
     else if (step !== -1) localStorage.removeItem(SAVE_KEY);
@@ -315,7 +347,7 @@ export default function App() {
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} />}
+            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} onTestBooking={startTestBooking} testBusy={sending} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done booked={booked} />}
             {step === DISCARD_STEP && <Discard />}

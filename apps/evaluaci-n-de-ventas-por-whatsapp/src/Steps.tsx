@@ -38,8 +38,16 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
   const [slots, setSlots] = useState<string[] | null>(null);
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState('');
+  const [slotError, setSlotError] = useState('');
 
-  const load = () => getSlots({ data: {} }).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
+  const load = () => {
+    setSlots(null);
+    setSlotError('');
+    return getSlots({ data: {} }).then((r) => setSlots(r.slots)).catch((error) => {
+      setSlots([]);
+      setSlotError(error instanceof Error ? error.message : 'No se pudieron cargar los horarios.');
+    });
+  };
   useEffect(() => { load(); }, []);
 
   const days = useMemo(() => {
@@ -65,7 +73,12 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
       <h2 className="text-2xl">Agenda una reunión de diagnóstico</h2>
       <p className="text-muted-foreground">Elige el horario que mejor te quede. En esta reunión de 30 minutos por Zoom, revisaremos tu sistema y proceso de ventas para preparar una propuesta adecuada. Horas en tu zona horaria.</p>
       {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
-        : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
+        : slotError ? (
+          <div role="alert" className="space-y-2">
+            <p className="text-sm text-destructive">{slotError}</p>
+            <Button data-btn variant="outline" onClick={load}>Reintentar</Button>
+          </div>
+        ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[...days.keys()].map((d) => (
