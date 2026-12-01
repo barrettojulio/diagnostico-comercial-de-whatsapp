@@ -34,7 +34,7 @@ export default function AnimatedCart() {
       {count > 0 && (
         <motion.span
           key={`badge-${count}`}
-          className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-background bg-foreground px-1 text-xs font-bold text-background"
+          className="absolute -right-3 -top-3 flex h-8 min-w-8 items-center justify-center rounded-full border-2 border-background bg-foreground px-1.5 text-base font-bold text-background"
           initial={{ scale: 0.4 }}
           animate={{ scale: [0.4, 1.25, 1] }}
           transition={{ duration: 0.35, delay: 0.4 }}
