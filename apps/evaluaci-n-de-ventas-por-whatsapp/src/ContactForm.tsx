@@ -59,7 +59,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
             <CountryCodePicker value={iso} onChange={(c) => { setIso(c); setValues((v) => ({ ...v, whatsApp: formatPhone(v.whatsApp, c) })); }} />
           )}
           <Input id={f.key} type={f.type} placeholder={f.placeholder} value={values[f.key] ?? ''} aria-invalid={!!errors[f.key]}
-            className="h-11 bg-card" inputMode={f.key === 'whatsApp' ? 'numeric' : undefined}
+            className="h-11 rounded-[5px] bg-card" inputMode={f.key === 'whatsApp' ? 'numeric' : undefined}
             onChange={(e) => setValues({ ...values, [f.key]: f.key === 'whatsApp' ? formatPhone(e.target.value, iso) : e.target.value })} />
           </div>
           {errors[f.key] && <p className="text-sm text-destructive">{errors[f.key]}</p>}
@@ -67,8 +67,8 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
       ))}
       <p className="text-xs text-muted-foreground">🔒 Sin spam. Solo te contactaremos por tu diagnóstico.</p>
       <div className="flex items-center justify-between pt-3">
-        <Button type="button" variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
-        <Button type="submit" disabled={sending}>Siguiente <ArrowRight className="ml-2 h-4 w-4" /></Button>
+        <Button data-btn type="button" variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
+        <Button data-btn type="submit" disabled={sending}>Siguiente <ArrowRight className="ml-2 h-4 w-4" /></Button>
       </div>
     </form>
   );
