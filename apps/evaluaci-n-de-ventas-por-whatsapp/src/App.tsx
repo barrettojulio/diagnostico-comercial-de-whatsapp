@@ -224,6 +224,10 @@ export default function App() {
     else if (step !== -1) localStorage.removeItem(SAVE_KEY);
   }, [step, answers]);
 
+  useEffect(() => {
+    if (step === DISCARD_STEP) pushGtmEvent('lead_disqualified');
+  }, [step]);
+
   const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }) => {
     if (final.califica !== true) {
       toast.error('Solo los leads calificados se guardan en el CRM.');
