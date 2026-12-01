@@ -1,16 +1,13 @@
 const ZOOM_API = 'https://api.zoom.us/v2';
 
 async function getZoomAccessToken() {
-  const accountId = process.env.ZITE_ZOOM_ACCOUNT_ID?.trim();
-  const clientId = process.env.ZITE_ZOOM_CLIENT_ID?.trim();
-  const clientSecret = process.env.ZITE_ZOOM_CLIENT_SECRET?.trim();
-  const hostEmail = process.env.ZITE_ZOOM_HOST_EMAIL?.trim();
-  if (!accountId || !clientId || !clientSecret || !hostEmail) {
+  const accountId = 'UvbWRlloQ-S0BUEmcL7Qow';
+  const clientId = 'r7oIdX7HRXaHmGb8HE1a6g';
+  const clientSecret = '7z2NvVjDzc55j9hx0fTLcWru7MqZyzmH';
+  const hostEmail = 'ecosslead@gmail.com';
+  if (!clientSecret) {
     const missing = [
-      !accountId && 'ZITE_ZOOM_ACCOUNT_ID',
-      !clientId && 'ZITE_ZOOM_CLIENT_ID',
       !clientSecret && 'ZITE_ZOOM_CLIENT_SECRET',
-      !hostEmail && 'ZITE_ZOOM_HOST_EMAIL',
     ].filter((name): name is string => Boolean(name));
     throw new Error(`Configura estos secretos de Zoom en Zite: ${missing.join(', ')}.`);
   }
