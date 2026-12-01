@@ -50,7 +50,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const INTRO_MESSAGE: Msg = {
   role: 'assistant',
-  content: 'Ya revisé tus respuestas. Te haré unas preguntas breves para completar tu diagnóstico.',
+  content: 'Hola, soy tu asistente virtual. Ya revisé tus respuestas y te haré unas preguntas breves para completar tu diagnóstico.',
 };
 
 const isYesNoQuestion = (content: string) => {
@@ -91,7 +91,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         setFinished(true);
         const etapa = r.etapa ?? 1;
         const transcript = all.map((message, index) => {
-          const speaker = message.role === 'assistant' ? 'Fernada' : 'Cliente';
+          const speaker = message.role === 'assistant' ? 'Asistente virtual' : 'Cliente';
           const feedback = responseFeedbackRef.current[index];
           const feedbackNote = feedback
             ? `\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
@@ -158,15 +158,14 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-tight">Fernada</p>
-            <p className="text-xs opacity-80">Asistente virtual de Ecoss Lead</p>
+            <p className="font-semibold leading-tight">Asistente virtual</p>
           </div>
           <span className="text-right text-xs opacity-80" role="status" aria-live="polite">{typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : 'Esperando tu respuesta'}</span>
         </div>
         <div
           className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
           role="log"
-          aria-label="Conversación con Fernada, asistente virtual de Ecoss Lead"
+          aria-label="Conversación con el asistente virtual"
           aria-live="polite"
           aria-relevant="additions"
         >
@@ -250,8 +249,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
               </button>
             </div>
             <div className="mt-1.5 flex justify-between gap-2 px-1 text-[11px] text-muted-foreground">
-              <span>Usa el botón para enviar</span>
-              <span aria-live="off">{text.length}/1000</span>
+              <span className="ml-auto" aria-live="off">{text.length}/1000</span>
             </div>
           </form>
         )}

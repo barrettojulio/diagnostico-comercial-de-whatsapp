@@ -63,13 +63,22 @@ function Intro({ onStart }: { onStart: () => void }) {
   );
 }
 
+const QUESTION_PROGRESS_HINTS = [
+  'Empecemos por tus ventas',
+  'Conozcamos tu WhatsApp',
+  'Veamos tus productos',
+  'Ahora, tu proceso de pedidos',
+  'Hablemos de tus anuncios',
+  'Cerramos con tus planes',
+];
+
 function Question({ index, value, onSelect }: { index: number; value?: string; onSelect: (v: string) => void }) {
   const q = QUESTIONS[index];
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary"><q.icon className="h-5 w-5" /></span>
-        <p className="mono-label font-medium text-primary">Pregunta {index + 1} de {TOTAL}{index >= 3 && ' · ya casi terminas'}</p>
+        <p className="mono-label font-medium text-primary">Pregunta {index + 1} de {TOTAL} · {QUESTION_PROGRESS_HINTS[index]}</p>
       </div>
       <h2 className="text-[1.75rem] leading-[1.1]">{q.title}<span className="ml-1 text-primary">*</span></h2>
       <div className="space-y-3" role="radiogroup">
@@ -185,6 +194,10 @@ export default function App() {
   }, [step, answers]);
 
   const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }) => {
+    if (final.califica !== true) {
+      toast.error('Solo los leads calificados se guardan en el CRM.');
+      return;
+    }
     setSending(true);
     try {
       const { diagnostico, perfil, ...rest } = final;
@@ -193,12 +206,13 @@ export default function App() {
       const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
       const res = await submitDiagnostico({
         ...(rest as Required<Answers>),
+        califica: true,
         resumenDelLead: resumenDelLead || undefined,
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       });
-      if (final.califica === false) setStep(DISCARD_STEP);
-      else { setRecordId(res.id); setStep(BOOKING_STEP); }
+      setRecordId(res.id);
+      setStep(BOOKING_STEP);
     } catch {
       toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
@@ -226,12 +240,7 @@ export default function App() {
     <div className="min-h-screen bg-background">
       <Toaster />
       {inQuestions && <Progress value={((step + 1) / TOTAL) * 100} className="h-1 rounded-none" />}
-      <header className="mx-auto flex max-w-xl items-center px-5 pt-6">
-        <a href="https://juliobarreto.com" target="_blank" rel="noopener noreferrer" aria-label="Julio Barreto">
-          <img src="https://juliobarreto.com/wp-content/uploads/2026/11/Logotipo-Julio-Barreto-1.png" alt="Julio Barreto" width={352} height={79} className="h-7 w-auto" />
-        </a>
-      </header>
-      <main className="mx-auto flex min-h-[calc(100vh-4.25rem)] max-w-xl flex-col justify-center px-5 py-10">
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
             {step === -1 && <Intro onStart={() => setStep(0)} />}
@@ -244,14 +253,24 @@ export default function App() {
                 onDone={(result) => {
                   setChat(result);
                   if (result.califica) setStep(result.diagnostico.length ? RESULT_STEP : CONTACT_STEP);
-                  else submit({ ...answers, ...result });
+                  else setStep(DISCARD_STEP);
                 }}
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
             {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} onBooked={(iso) => { setBooked(iso); setStep(QUESTIONS.length); }} />}
             {step === CONSENT_STEP && (
-              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, ...chat })} />
+              <Consent
+                sending={sending}
+                onBack={() => setStep(CONTACT_STEP)}
+                onSubmit={() => {
+                  if (!chat?.califica) {
+                    setStep(DISCARD_STEP);
+                    return;
+                  }
+                  submit({ ...answers, ...contact, ...chat, califica: true });
+                }}
+              />
             )}
             {step === CONTACT_STEP && (
               <ContactForm initial={contact} sending={sending} onBack={() => setStep(RESULT_STEP)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
@@ -276,9 +295,6 @@ export default function App() {
           </div>
         )}
       </main>
-      <footer className="mx-auto max-w-xl px-5 pb-8">
-        <p className="mono-label text-muted-foreground">© 2026 Julio Barreto · Ecoss Lead</p>
-      </footer>
     </div>
   );
 }

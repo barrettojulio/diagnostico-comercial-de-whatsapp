@@ -7,7 +7,7 @@ const NOTIFY_TO = 'ecosslead@gmail.com';
 const esc = (s?: string) => (s ?? '—').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export default createEndpoint({
-  description: 'Guarda las respuestas del diagnóstico y avisa por correo si el lead es caliente',
+  description: 'Guarda leads calificados y avisa por correo si están en etapa avanzada',
   inputSchema: z.object({
     vendePorWhatsApp: z.string().max(100),
     tipoDeWhatsApp: z.string().max(100).optional(),
@@ -21,7 +21,7 @@ export default createEndpoint({
     ciudad: z.string().max(100).optional(),
     comentariosAdicionales: z.string().max(2000).optional(),
     etapaDeCompra: z.number().int().min(1).max(5).optional(),
-    califica: z.boolean().optional(),
+    califica: z.literal(true),
     conversacionDelChat: z.string().max(8000).optional(),
     resumenDelLead: z.string().max(2000).optional(),
     diagnosticoPersonalizado: z.string().max(2000).optional(),
@@ -30,7 +30,7 @@ export default createEndpoint({
   outputSchema: z.object({ success: z.boolean(), id: z.string() }),
   execute: async ({ input }) => {
     const rec = await zite.diagnosticosWhatsApp.create({ record: input });
-    if ((input.etapaDeCompra ?? 0) >= 4 && input.califica !== false && input.correo) {
+    if ((input.etapaDeCompra ?? 0) >= 4 && input.correo) {
       await Email.send({
         to: NOTIFY_TO,
         subject: `🔥 Lead etapa ${input.etapaDeCompra}: ${input.nombresCompletos ?? 'Sin nombre'}`,
