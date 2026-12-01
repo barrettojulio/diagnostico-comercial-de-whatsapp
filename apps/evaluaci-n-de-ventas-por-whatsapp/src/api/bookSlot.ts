@@ -28,7 +28,7 @@ export default createEndpoint({
         conferenceData: { createRequest: { requestId: `aud-${rec.id}`, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
       },
     });
-    await zite.diagnosticosWhatsApp.update({ id: rec.id, record: { citaAgendada: start } });
+    await zite.diagnosticosWhatsApp.update({ id: rec.id, record: { citaAgendada: start, etapaCrm: 'Auditoría agendada' } });
     return { success: true };
   },
 });

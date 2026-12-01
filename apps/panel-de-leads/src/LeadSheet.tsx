@@ -1,6 +1,11 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
 import { Badge } from '@project/components/ui/badge';
-import { Checkbox } from '@project/components/ui/checkbox';
+import { Input } from '@project/components/ui/input';
+import { DatePicker } from '@project/components/ui/date-picker';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
+import Activity from './Activity';
+import { STAGES } from './Kanban';
+import { fromDateOnly, toDateOnly } from './utils';
 import type { ListLeadsOutputType } from 'zitejs/api';
 
 export type Lead = ListLeadsOutputType['leads'][0];
@@ -13,7 +18,9 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   <div className="space-y-1 border-t pt-4"><h3 className="text-sm font-semibold">{title}</h3>{children}</div>
 );
 
-export default function LeadSheet({ lead, onClose, onToggle }: { lead: Lead | null; onClose: () => void; onToggle: (l: Lead, v: boolean) => void }) {
+export type LeadPatch = { etapaCrm?: string; proximoSeguimiento?: string | null; valorEstimado?: number | null };
+
+export default function LeadSheet({ lead, onClose, onUpdate, activityKey }: { lead: Lead | null; onClose: () => void; onUpdate: (l: Lead, p: LeadPatch) => void; activityKey: number }) {
   return (
     <Sheet open={!!lead} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -26,9 +33,17 @@ export default function LeadSheet({ lead, onClose, onToggle }: { lead: Lead | nu
             </div>
           </SheetHeader>
           <div className="mt-4 space-y-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <Checkbox checked={!!lead.contactado} onCheckedChange={(v) => onToggle(lead, !!v)} /> Contactado
-            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-1"><p className="text-xs text-muted-foreground">Etapa</p>
+                <Select value={lead.etapaCrm} onValueChange={(v) => onUpdate(lead, { etapaCrm: v })}><SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1"><p className="text-xs text-muted-foreground">Próximo seguimiento</p>
+                <DatePicker value={fromDateOnly(lead.proximoSeguimiento)} onChange={(d) => onUpdate(lead, { proximoSeguimiento: toDateOnly(d) })} /></div>
+              <div className="space-y-1"><p className="text-xs text-muted-foreground">Valor estimado (USD)</p>
+                <Input key={lead.id} type="number" min={0} defaultValue={lead.valorEstimado ?? ''}
+                  onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} /></div>
+            </div>
+            <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">
               <Row k="WhatsApp" v={lead.whatsApp} /><Row k="Correo" v={lead.correo} /><Row k="Ciudad" v={lead.ciudad} /><Row k="Origen" v={lead.origen} />
               <Row k="Cita" v={lead.citaAgendada ? new Date(lead.citaAgendada).toLocaleString('es') : undefined} />

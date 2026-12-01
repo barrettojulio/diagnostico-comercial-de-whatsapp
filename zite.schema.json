@@ -873,6 +873,184 @@
             "type": "checkbox",
             "template": {}
           }
+        },
+        {
+          "id": "f9piLCxjxEn",
+          "sdkName": "etapaCrm",
+          "definition": {
+            "name": "Etapa CRM",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "dxSj",
+                  "label": "Nuevo",
+                  "color": "gray"
+                },
+                {
+                  "value": "quuh",
+                  "label": "Contactado",
+                  "color": "blue"
+                },
+                {
+                  "value": "fHsD",
+                  "label": "Auditoría agendada",
+                  "color": "violet"
+                },
+                {
+                  "value": "3uzm",
+                  "label": "Propuesta",
+                  "color": "orange"
+                },
+                {
+                  "value": "bm1m",
+                  "label": "Ganado",
+                  "color": "green"
+                },
+                {
+                  "value": "7ZE2",
+                  "label": "Perdido",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "ftGTAgaHgeQ",
+          "sdkName": "proximoSeguimiento",
+          "definition": {
+            "name": "Próximo Seguimiento",
+            "type": "date",
+            "template": {
+              "dateFormat": "local"
+            }
+          }
+        },
+        {
+          "id": "feXP2SGCzqu",
+          "sdkName": "valorEstimado",
+          "definition": {
+            "name": "Valor Estimado",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "$"
+            }
+          }
+        },
+        {
+          "id": "fqkWJetKtQr",
+          "sdkName": "actividadLeads",
+          "definition": {
+            "name": "Actividad Leads",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tkj8LG4hpdW",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fwTdgTjQui3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tkj8LG4hpdW",
+      "sdkName": "actividadLeads",
+      "name": "Actividad Leads",
+      "primaryFieldId": "ff2orETRv75",
+      "fields": [
+        {
+          "id": "ff2orETRv75",
+          "sdkName": "nota",
+          "definition": {
+            "name": "Nota",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwTdgTjQui3",
+          "sdkName": "lead",
+          "definition": {
+            "name": "Lead",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fqkWJetKtQr"
+            }
+          }
+        },
+        {
+          "id": "f5hxRQdqTYH",
+          "sdkName": "tipo",
+          "definition": {
+            "name": "Tipo",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "sGiJ",
+                  "label": "Nota",
+                  "color": "purple"
+                },
+                {
+                  "value": "iW8h",
+                  "label": "Llamada",
+                  "color": "orange"
+                },
+                {
+                  "value": "d4No",
+                  "label": "WhatsApp",
+                  "color": "blue"
+                },
+                {
+                  "value": "t2Eh",
+                  "label": "Correo",
+                  "color": "gray"
+                },
+                {
+                  "value": "2U4e",
+                  "label": "Reunión",
+                  "color": "red"
+                },
+                {
+                  "value": "6R7g",
+                  "label": "Cambio de etapa",
+                  "color": "yellow"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f4VXL5QSW1v",
+          "sdkName": "autor",
+          "definition": {
+            "name": "Autor",
+            "type": "created_by",
+            "template": {}
+          }
+        },
+        {
+          "id": "fg91MuZtoVc",
+          "sdkName": "fecha",
+          "definition": {
+            "name": "Fecha",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
         }
       ]
     }

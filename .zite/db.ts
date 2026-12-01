@@ -61,6 +61,9 @@
 //   - Soft-deleted rows are excluded automatically — no WHERE deleted_at IS NULL
 //   - SELECT only — use .create/.update/.delete for writes
 //   - Load the "zite:sql" skill for full SQL reference (formulas, lookups, etc.)
+//
+// Link tables for zite.sql() JOINs (use these exact names):
+//   "ActividadLeadsDiagnosticosWhatsApp" — columns: "actividadLeadsId", "diagnosticosWhatsAppId" (joins "Actividad Leads" and "Diagnosticos WhatsApp")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -177,6 +180,13 @@ export type DiagnosticosWhatsAppRecordType = {
   /** "Cita Agendada". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   citaAgendada?: string;
   contactado?: boolean;
+  etapaCrm?: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | string;
+  /** "Próximo Seguimiento". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  proximoSeguimiento?: string;
+  /** "Valor Estimado". Value is a raw number; display as currency with symbol "$", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  valorEstimado?: number;
+  /** Links to actividadLeads ("Actividad Leads"). "Actividad Leads" */
+  actividadLeads?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -200,6 +210,31 @@ export type DiagnosticosWhatsAppRecordInput = {
   origen: string | null;
   citaAgendada: string | Date | null;
   contactado: string | boolean | null;
+  etapaCrm: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | string | null;
+  proximoSeguimiento: string | Date | null;
+  valorEstimado: string | number | null;
+  actividadLeads: string | string[] | null;
+};
+
+/** A record in the "Actividad Leads" table, as it is read back. */
+export type ActividadLeadsRecordType = {
+  id: string;
+  /** Primary field. "Nota" */
+  nota?: string;
+  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). "Lead" */
+  lead?: string | string[];
+  tipo?: "Nota" | "Llamada" | "WhatsApp" | "Correo" | "Reunión" | "Cambio de etapa" | string;
+  /** Read-only. "Autor" */
+  autor?: string;
+  /** Read-only. "Fecha". Auto-set when record was created (ISO 8601) */
+  fecha?: string;
+};
+
+/** What you may write when creating or updating a record in the "Actividad Leads" table. */
+export type ActividadLeadsRecordInput = {
+  nota: string | null;
+  lead: string | string[] | null;
+  tipo: "Nota" | "Llamada" | "WhatsApp" | "Correo" | "Reunión" | "Cambio de etapa" | string | null;
 };
 
 export interface ZiteAuthUser {
@@ -214,6 +249,7 @@ export interface ZiteAuthUser {
 export const zite = {
   diagnsticoComercialDeWhatsappSubmissions: createTableClient<DiagnsticoComercialDeWhatsappSubmissionsRecordType, DiagnsticoComercialDeWhatsappSubmissionsRecordInput>('DiagnsticoComercialDeWhatsappSubmissions'), // "Diagnstico comercial de Whatsapp submissions"
   diagnosticosWhatsApp: createTableClient<DiagnosticosWhatsAppRecordType, DiagnosticosWhatsAppRecordInput>('DiagnosticosWhatsApp'), // "Diagnosticos WhatsApp"
+  actividadLeads: createTableClient<ActividadLeadsRecordType, ActividadLeadsRecordInput>('ActividadLeads'), // "Actividad Leads"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };
