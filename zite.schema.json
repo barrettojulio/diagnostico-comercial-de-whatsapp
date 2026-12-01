@@ -793,6 +793,36 @@
             "type": "long_text",
             "template": {}
           }
+        },
+        {
+          "id": "fjVdD6FaE8f",
+          "sdkName": "etapaDeCompra",
+          "definition": {
+            "name": "Etapa de Compra",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f5N59R6Ffoh",
+          "sdkName": "califica",
+          "definition": {
+            "name": "Califica",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftw4au85X7X",
+          "sdkName": "conversacionDelChat",
+          "definition": {
+            "name": "Conversación del Chat",
+            "type": "long_text",
+            "template": {}
+          }
         }
       ]
     }

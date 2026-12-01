@@ -167,6 +167,10 @@ export type DiagnosticosWhatsAppRecordType = {
   correo?: string;
   ciudad?: string;
   comentariosAdicionales?: string;
+  /** "Etapa de Compra". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  etapaDeCompra?: number;
+  califica?: boolean;
+  conversacionDelChat?: string;
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -182,6 +186,9 @@ export type DiagnosticosWhatsAppRecordInput = {
   correo: string | null;
   ciudad: string | null;
   comentariosAdicionales: string | null;
+  etapaDeCompra: string | number | null;
+  califica: string | boolean | null;
+  conversacionDelChat: string | null;
 };
 
 export interface ZiteAuthUser {

@@ -8,6 +8,7 @@ import { Toaster } from '@project/components/ui/sonner';
 import { toast } from 'sonner';
 import { submitDiagnostico } from 'zitejs/api';
 import AnimatedCart from './AnimatedCart';
+import QualifyChat, { type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
 
@@ -111,6 +112,7 @@ const CONTACT_STEP = QUESTIONS.length + 2;
 const CONSENT_STEP = QUESTIONS.length + 3;
 const COMMENT_STEP = QUESTIONS.length + 4;
 const TOTAL = QUESTIONS.length + 1;
+const CHAT_STEP = QUESTIONS.length + 5;
 
 function Comment({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -154,12 +156,13 @@ export default function App() {
   const [sending, setSending] = useState(false);
   const [contact, setContact] = useState<Contact | null>(null);
   const [comment, setComment] = useState('');
+  const [chat, setChat] = useState<ChatResult | null>(null);
 
-  const submit = async (final: Answers & Partial<Contact> & { comentariosAdicionales?: string }, win?: Window | null) => {
+  const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }, win?: Window | null) => {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
-      if (isDiscard(final)) setStep(DISCARD_STEP);
+      if (isDiscard(final) || final.califica === false) setStep(DISCARD_STEP);
       else {
         if (win) win.location.href = REDIRECT_URL;
         else window.open(REDIRECT_URL, '_blank', 'noopener');
@@ -199,9 +202,16 @@ export default function App() {
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done />}
             {step === DISCARD_STEP && <Discard />}
+            {step === CHAT_STEP && (
+              <QualifyChat onDone={(r) => {
+                setChat(r);
+                if (r.califica) setStep(CONTACT_STEP);
+                else submit({ ...answers, ...r, comentariosAdicionales: comment.trim() || undefined });
+              }} />
+            )}
             {step === COMMENT_STEP && <Comment value={comment} onChange={setComment} />}
             {step === CONSENT_STEP && (
-              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, comentariosAdicionales: comment.trim() || undefined }, window.open('', '_blank'))} />
+              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, ...chat, comentariosAdicionales: comment.trim() || undefined }, window.open('', '_blank'))} />
             )}
             {step === CONTACT_STEP && (
               <ContactForm initial={contact} sending={sending} onBack={() => setStep(COMMENT_STEP)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
@@ -211,7 +221,7 @@ export default function App() {
         {step === COMMENT_STEP && (
           <div className="mt-8 flex items-center justify-between">
             <Button variant="ghost" onClick={() => setStep(QUESTIONS.length - 1)}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
-            <Button variant="outline" onClick={() => setStep(CONTACT_STEP)}>{comment.trim() ? 'Siguiente' : 'Omitir'} <ArrowRight className="ml-2 h-4 w-4" /></Button>
+            <Button variant="outline" onClick={() => setStep(CHAT_STEP)}>{comment.trim() ? 'Siguiente' : 'Omitir'} <ArrowRight className="ml-2 h-4 w-4" /></Button>
           </div>
         )}
         {inQuestions && (

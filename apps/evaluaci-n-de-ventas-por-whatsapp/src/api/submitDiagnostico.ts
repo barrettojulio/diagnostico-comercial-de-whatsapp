@@ -16,6 +16,9 @@ export default createEndpoint({
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
     comentariosAdicionales: z.string().max(2000).optional(),
+    etapaDeCompra: z.number().int().min(1).max(5).optional(),
+    califica: z.boolean().optional(),
+    conversacionDelChat: z.string().max(5000).optional(),
   }),
   outputSchema: z.object({ success: z.boolean() }),
   execute: async ({ input }) => {
