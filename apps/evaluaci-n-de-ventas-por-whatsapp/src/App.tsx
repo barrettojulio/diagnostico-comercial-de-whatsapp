@@ -134,13 +134,18 @@ export default function App() {
   const [sending, setSending] = useState(false);
   const [contact, setContact] = useState<Contact | null>(null);
 
-  const submit = async (final: Answers & Partial<Contact>) => {
+  const submit = async (final: Answers & Partial<Contact>, win?: Window | null) => {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
       if (isDiscard(final)) setStep(DISCARD_STEP);
-      else window.location.href = REDIRECT_URL;
+      else {
+        if (win) win.location.href = REDIRECT_URL;
+        else window.open(REDIRECT_URL, '_blank', 'noopener');
+        setStep(QUESTIONS.length);
+      }
     } catch {
+      win?.close();
       toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
       setSending(false);
@@ -174,7 +179,7 @@ export default function App() {
             {step === QUESTIONS.length && <Done />}
             {step === DISCARD_STEP && <Discard />}
             {step === CONSENT_STEP && (
-              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact })} />
+              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact }, window.open('', '_blank'))} />
             )}
             {step === CONTACT_STEP && (
               <ContactForm initial={contact} sending={sending} onBack={() => setStep(QUESTIONS.length - 1)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
