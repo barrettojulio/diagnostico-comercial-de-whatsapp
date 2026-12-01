@@ -16,6 +16,10 @@
     "googleCalendar": {
       "type": "googleCalendar",
       "connectionId": "svc_320083"
+    },
+    "github": {
+      "type": "github",
+      "connectionId": "svc_592467"
     }
   }
 }
