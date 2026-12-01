@@ -23,9 +23,19 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
-      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <ShoppingCart className="h-6 w-6" />
-      </div>
+      <motion.div
+        className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+      >
+        <motion.div
+          animate={{ x: [0, 3, -2, 0], rotate: [0, -8, 4, 0], y: [0, -2, 0, 0] }}
+          transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 1.2, ease: 'easeInOut' }}
+        >
+          <ShoppingCart className="h-6 w-6" />
+        </motion.div>
+      </motion.div>
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         ¿Qué tan bien estás aprovechando WhatsApp para vender?
       </h1>
