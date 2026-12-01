@@ -64,8 +64,8 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-      <div className="flex items-center gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/20"><Bot className="h-5 w-5" /></span>
+      <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
         <div>
           <p className="font-semibold leading-tight">Asistente de diagnóstico</p>
           <p className="text-xs opacity-80">{typing ? 'escribiendo…' : 'en línea'}</p>
@@ -94,7 +94,7 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t p-3">
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
             placeholder="Escribe tu respuesta…" disabled={typing}
-            className="flex-1 rounded-full border-2 border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary disabled:opacity-60" />
+            className="flex-1 rounded-full border border-border bg-card px-4 py-2.5 text-sm outline-none focus:border-primary disabled:opacity-60" />
           <button type="submit" disabled={typing || !text.trim()} aria-label="Enviar"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40">
             <Send className="h-4 w-4" />

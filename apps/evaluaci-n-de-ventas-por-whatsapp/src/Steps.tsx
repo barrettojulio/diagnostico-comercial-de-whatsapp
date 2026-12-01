@@ -8,8 +8,8 @@ import { getSlots, bookSlot } from 'zitejs/api';
 export function DiagnosisResult({ items, onNext }: { items: string[]; onNext: () => void }) {
   return (
     <div className="space-y-5">
-      <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary"><Sparkles className="h-4 w-4" /> Tu diagnóstico</span>
-      <h2 className="text-2xl font-bold leading-snug">Detectamos {items.length || 'algunos'} puntos donde podrías estar perdiendo ventas</h2>
+      <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico</span>
+      <h2 className="text-2xl leading-snug">Detectamos {items.length || 'algunos'} puntos donde podrías estar perdiendo ventas</h2>
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3 rounded-xl border bg-card p-4 text-sm leading-relaxed">
@@ -18,7 +18,7 @@ export function DiagnosisResult({ items, onNext }: { items: string[]; onNext: ()
         ))}
       </ul>
       <p className="text-muted-foreground">En una auditoría gratuita te mostramos cómo resolverlos paso a paso en tu negocio.</p>
-      <Button size="lg" className="w-full sm:w-auto" onClick={onNext}>Quiero mi auditoría gratis <ArrowRight className="ml-2 h-4 w-4" /></Button>
+      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Quiero mi auditoría gratis <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
   );
 }
@@ -50,19 +50,19 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
   return (
     <div className="space-y-5">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
-      <h2 className="text-2xl font-bold">Agenda tu auditoría gratuita</h2>
+      <h2 className="text-2xl">Agenda tu auditoría gratuita</h2>
       <p className="text-muted-foreground">Elige el horario que mejor te quede (30 min, por videollamada). Horas en tu zona horaria.</p>
       {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[...days.keys()].map((d) => (
-              <button key={d} onClick={() => setDay(d)} className={`shrink-0 rounded-full border-2 px-3 py-1.5 text-sm capitalize transition-colors ${d === current ? 'border-primary bg-accent font-semibold' : 'border-border'}`}>{d}</button>
+              <button key={d} onClick={() => setDay(d)} className={`shrink-0 rounded-full border-2 px-3 py-1.5 text-sm capitalize transition-colors ${d === current ? 'border-primary bg-accent font-semibold ring-1 ring-primary' : 'border-border'}`}>{d}</button>
             ))}
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {(days.get(current) ?? []).map((s) => (
-              <Button key={s} variant="outline" disabled={!!busy} onClick={() => book(s)}>
+              <Button data-btn key={s} variant="outline" disabled={!!busy} onClick={() => book(s)}>
                 {busy === s ? <Loader2 className="h-4 w-4 animate-spin" /> : new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
               </Button>
             ))}
