@@ -32,6 +32,26 @@ function pushGtmEvent(event: string) {
   w.dataLayer.push({ event });
 }
 
+function storeGtmUserData(contact: Partial<Contact>) {
+  const fullName = contact.nombresCompletos?.trim();
+  const email = contact.correo?.trim().toLowerCase();
+  const phone = contact.whatsApp?.replace(/[^\d+]/g, '');
+  if (!fullName || !email || !phone) {
+    console.error('No se pudieron preparar los datos de contacto para GTM: faltan campos requeridos.');
+    return;
+  }
+
+  const [firstName, ...lastNameParts] = fullName.split(/\s+/);
+  const userData: Record<string, string> = { first_name: firstName, email, phone };
+  if (lastNameParts.length) userData.last_name = lastNameParts.join(' ');
+
+  try {
+    window.sessionStorage.setItem('gtm_user_data', JSON.stringify(userData));
+  } catch (error) {
+    console.error('No se pudieron guardar los datos de contacto para GTM.', error);
+  }
+}
+
 if (typeof window !== 'undefined') installGtm();
 
 // Pide a los buscadores que no indexen la app
@@ -176,6 +196,9 @@ function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () =
         Se usarán estos datos para preparar tu diagnóstico personalizado. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
       </p>
       <p className="leading-relaxed text-muted-foreground">
+        Al continuar, aceptas que tu nombre, correo y WhatsApp se compartan con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
+      </p>
+      <p className="leading-relaxed text-muted-foreground">
         Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.
       </p>
       <div className="flex items-center justify-between pt-3">
@@ -219,6 +242,7 @@ export default function App() {
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       } });
+      storeGtmUserData(final);
       pushGtmEvent('qualified_lead');
       setRecordId(res.id);
       setStep(BOOKING_STEP);
