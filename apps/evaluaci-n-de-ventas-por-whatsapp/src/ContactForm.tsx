@@ -41,8 +41,8 @@ export default function ContactForm({ sending, onBack, onSubmit }: { sending: bo
   return (
     <form onSubmit={handle} noValidate className="space-y-5">
       <div className="space-y-2">
-        <h2 className="text-2xl font-semibold leading-snug">¡Ya casi terminamos!</h2>
-        <p className="text-muted-foreground">Déjanos tus datos para enviarte los resultados de tu diagnóstico.</p>
+        <h2 className="text-2xl font-semibold leading-snug">Información de contacto</h2>
+        <p className="text-muted-foreground">Usaremos tu información para enviarte contenido de próximos eventos, marketing y ventas.</p>
       </div>
       {FIELDS.map((f) => (
         <div key={f.key} className="space-y-1.5">
