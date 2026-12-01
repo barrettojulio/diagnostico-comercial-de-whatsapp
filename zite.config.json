@@ -21,10 +21,6 @@
       "type": "github",
       "connectionId": "svc_592467"
     },
-    "googleAnalytics": {
-      "type": "googleAnalytics",
-      "connectionId": "svc_592499"
-    },
     "clickup": {
       "type": "clickup",
       "connectionId": "svc_295375"
