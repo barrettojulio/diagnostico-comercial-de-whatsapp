@@ -113,7 +113,10 @@ function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () =
   return (
     <div className="space-y-5">
       <p className="leading-relaxed text-muted-foreground">
-        Se usarán estos datos para ayudarte con la auditoría personalizada. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo. Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.
+        Se usarán estos datos para ayudarte con la auditoría personalizada. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
+      </p>
+      <p className="leading-relaxed text-muted-foreground">
+        Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.
       </p>
       <div className="flex items-center justify-between pt-3">
         <Button variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>

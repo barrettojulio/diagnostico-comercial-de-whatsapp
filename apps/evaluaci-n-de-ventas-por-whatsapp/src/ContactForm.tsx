@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { z } from 'zod';
+import { AsYouType, isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -8,7 +9,7 @@ import CountryCodePicker, { COUNTRIES } from './CountryCodePicker';
 
 const schema = z.object({
   nombresCompletos: z.string().trim().min(3, 'Escribe tu nombre y apellido').max(150),
-  whatsApp: z.string().trim().regex(/^[\d\s()-]{6,15}$/, 'Escribe un número de WhatsApp válido'),
+  whatsApp: z.string().trim().min(1, 'Escribe tu número de WhatsApp').max(25),
   correo: z.string().trim().email('Escribe un correo válido').max(150),
   ciudad: z.string().trim().max(100).optional(),
 });
@@ -21,6 +22,11 @@ const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: st
   { key: 'ciudad', label: 'Ciudad', placeholder: 'Ej. Guayaquil', type: 'text' },
 ];
 
+const formatPhone = (raw: string, iso: string) => {
+  const digits = raw.replace(/\D/g, '').slice(0, 15);
+  return new AsYouType(iso as CountryCode).input(digits);
+};
+
 export default function ContactForm({ initial, sending, onBack, onSubmit }: { initial?: Contact | null; sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
   const [values, setValues] = useState<Contact>({ nombresCompletos: initial?.nombresCompletos ?? '', whatsApp: initial?.whatsApp.split(' ').slice(1).join(' ') ?? '', correo: initial?.correo ?? '', ciudad: initial?.ciudad ?? '' });
   const [iso, setIso] = useState<string>(() => COUNTRIES.find((c) => c.code === initial?.whatsApp.split(' ')[0])?.iso ?? 'EC');
@@ -29,11 +35,10 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
   const handle = (e: React.FormEvent) => {
     e.preventDefault();
     const r = schema.safeParse(values);
-    if (!r.success) {
-      const errs: typeof errors = {};
-      r.error.issues.forEach((i) => (errs[i.path[0] as keyof Contact] ??= i.message));
-      return setErrors(errs);
-    }
+    const errs: typeof errors = {};
+    if (!r.success) r.error.issues.forEach((i) => (errs[i.path[0] as keyof Contact] ??= i.message));
+    if (!errs.whatsApp && !isValidPhoneNumber(values.whatsApp, iso as CountryCode)) errs.whatsApp = 'Escribe un número de WhatsApp válido para el país elegido';
+    if (!r.success || Object.keys(errs).length) return setErrors(errs);
     setErrors({});
     onSubmit({ ...r.data, whatsApp: `${COUNTRIES.find((c) => c.iso === iso)?.code} ${r.data.whatsApp}`, ciudad: r.data.ciudad || undefined });
   };
@@ -51,10 +56,11 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
           </Label>
           <div className="flex gap-2">
           {f.key === 'whatsApp' && (
-            <CountryCodePicker value={iso} onChange={setIso} />
+            <CountryCodePicker value={iso} onChange={(c) => { setIso(c); setValues((v) => ({ ...v, whatsApp: formatPhone(v.whatsApp, c) })); }} />
           )}
           <Input id={f.key} type={f.type} placeholder={f.placeholder} value={values[f.key] ?? ''} aria-invalid={!!errors[f.key]}
-            className="h-11 bg-card" onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
+            className="h-11 bg-card" inputMode={f.key === 'whatsApp' ? 'numeric' : undefined}
+            onChange={(e) => setValues({ ...values, [f.key]: f.key === 'whatsApp' ? formatPhone(e.target.value, iso) : e.target.value })} />
           </div>
           {errors[f.key] && <p className="text-sm text-destructive">{errors[f.key]}</p>}
         </div>

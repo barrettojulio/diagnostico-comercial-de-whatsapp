@@ -15,15 +15,15 @@
 
     /* Core colors */
     --background: 37 42% 94%;
-    --foreground: 20 25% 12%;
+    --foreground: 210 8% 5%;
     --muted: 37 30% 90%;
-    --muted-foreground: 215.4 16.3% 44%;
+    --muted-foreground: 40 9% 27%;
     --popover: 40 50% 98%;
     --popover-foreground: 222.2 47.4% 11.2%;
     --border: 35 25% 84%;
     --input: 35 25% 84%;
     --card: 40 50% 98%;
-    --card-foreground: 222.2 47.4% 11.2%;
+    --card-foreground: 210 8% 5%;
     --primary: 17 100% 50%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
