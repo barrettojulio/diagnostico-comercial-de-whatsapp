@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, MessageSquarePlus } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
@@ -11,6 +11,7 @@ import AnimatedCart from './AnimatedCart';
 import QualifyChat, { type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
+import { Booking, DiagnosisResult, TIPS } from './Steps';
 
 type Answers = Partial<Record<FieldKey, string>>;
 
@@ -27,18 +28,19 @@ function Intro({ onStart }: { onStart: () => void }) {
     <div className="space-y-6">
       <AnimatedCart />
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-        ¿Qué tan bien estás aprovechando WhatsApp para vender?
+        Descubre cuántas ventas estás perdiendo en WhatsApp
       </h1>
+      <p className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">⭐ +20 negocios ya hicieron su diagnóstico</p>
       <p className="text-muted-foreground">
         Este diagnóstico está dirigido a tiendas online, negocios que comercializan productos físicos como ropa,
         calzado, tecnología, ferretería, repuestos, cosmética y artículos para el hogar.
       </p>
-      <p className="text-muted-foreground">Responde estas preguntas para identificar oportunidades de mejora.</p>
+      <p className="text-muted-foreground">Responde unas preguntas rápidas y recibe un diagnóstico personalizado con las oportunidades de mejora de tu negocio.</p>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Clock className="h-4 w-4" /> Te tomará aproximadamente 2 minutos.
+        <Clock className="h-4 w-4" /> Solo 2 minutos · Gratis
       </div>
       <Button size="lg" onClick={onStart} className="w-full sm:w-auto">
-        Comenzar <ArrowRight className="ml-2 h-4 w-4" />
+        Hacer mi diagnóstico <ArrowRight className="ml-2 h-4 w-4" />
       </Button>
     </div>
   );
@@ -50,7 +52,7 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
     <div className="space-y-5">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary"><q.icon className="h-5 w-5" /></span>
-        <p className="text-sm font-medium text-primary">Pregunta {index + 1} de {TOTAL}</p>
+        <p className="text-sm font-medium text-primary">Pregunta {index + 1} de {TOTAL}{index >= 3 && ' · ¡ya casi terminas!'}</p>
       </div>
       <h2 className="text-2xl font-semibold leading-snug">{q.title}<span className="ml-1 text-primary">*</span></h2>
       <div className="space-y-3" role="radiogroup">
@@ -80,12 +82,16 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
   );
 }
 
-function Done() {
+function Done({ booked }: { booked: string | null }) {
   return (
     <div className="space-y-4 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
-      <h2 className="text-2xl font-bold">¡Gracias por completar el diagnóstico!</h2>
-      <p className="text-muted-foreground">Hemos recibido tus respuestas. Pronto te compartiremos oportunidades de mejora para tus ventas por WhatsApp.</p>
+      <h2 className="text-2xl font-bold">{booked ? '¡Tu auditoría está agendada!' : '¡Gracias por completar el diagnóstico!'}</h2>
+      <p className="text-muted-foreground">
+        {booked
+          ? `Te esperamos el ${new Date(booked).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Te llegó una invitación a tu correo con el enlace de la videollamada.`
+          : 'Hemos recibido tus respuestas. Pronto te contactaremos para tu auditoría personalizada.'}
+      </p>
     </div>
   );
 }
@@ -97,9 +103,11 @@ function Discard() {
       <p className="text-muted-foreground">
         Por el momento, estamos enfocados en negocios que ya utilizan WhatsApp como canal de venta de sus productos y buscan mejorar su proceso comercial.
       </p>
-      <p className="text-muted-foreground">
-        Si quieres encontrar ideas, recomendaciones y estrategias para mejorar las ventas de tu negocio, te invito a visitar mi canal de YouTube.
-      </p>
+      <div className="space-y-2 rounded-xl border bg-card p-4 text-left">
+        <p className="font-semibold">3 consejos para vender más por WhatsApp hoy mismo:</p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">{TIPS.map((t) => <li key={t}>{t}</li>)}</ol>
+      </div>
+      <p className="text-muted-foreground">Encuentra más ideas y estrategias en mi canal de YouTube.</p>
       <Button asChild size="lg">
         <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">Ver canal de YouTube</a>
       </Button>
@@ -113,6 +121,18 @@ const CONSENT_STEP = QUESTIONS.length + 3;
 const COMMENT_STEP = QUESTIONS.length + 4;
 const TOTAL = QUESTIONS.length + 1;
 const CHAT_STEP = QUESTIONS.length + 5;
+const RESULT_STEP = QUESTIONS.length + 6;
+const BOOKING_STEP = QUESTIONS.length + 7;
+const SAVE_KEY = 'diag-wa-progress';
+const ORIGIN_KEY = 'diag-wa-origen';
+
+// Registra de dónde llega el lead (utm_source / ref / sitio de referencia)
+if (typeof window !== 'undefined' && !localStorage.getItem(ORIGIN_KEY)) {
+  const q = new URLSearchParams(window.location.search);
+  const o = [q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign')].filter(Boolean).join(' / ') || q.get('ref')
+    || (document.referrer ? new URL(document.referrer).hostname : 'directo');
+  localStorage.setItem(ORIGIN_KEY, o);
+}
 
 function Comment({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -142,7 +162,7 @@ function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () =
       </p>
       <div className="flex items-center justify-between pt-3">
         <Button variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
-        <Button disabled={sending} onClick={onSubmit}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar</Button>
+        <Button disabled={sending} onClick={onSubmit}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Quiero mi auditoría gratis</Button>
       </div>
     </div>
   );
@@ -151,25 +171,34 @@ const isDiscard = (a: Answers) =>
   a.vendePorWhatsApp === 'No' || a.disposicionAInvertir === 'No tengo previsto invertir por el momento.';
 
 export default function App() {
-  const [step, setStep] = useState(-1); // -1 intro, QUESTIONS.length = done
-  const [answers, setAnswers] = useState<Answers>({});
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; } })();
+  const resumable = saved && saved.step >= 0 && (saved.step < QUESTIONS.length || saved.step === COMMENT_STEP);
+  const [step, setStep] = useState<number>(resumable ? saved.step : -1); // -1 intro, QUESTIONS.length = done
+  const [answers, setAnswers] = useState<Answers>(resumable ? saved.answers ?? {} : {});
   const [sending, setSending] = useState(false);
   const [contact, setContact] = useState<Contact | null>(null);
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState<string>(resumable ? saved.comment ?? '' : '');
   const [chat, setChat] = useState<ChatResult | null>(null);
+  const [recordId, setRecordId] = useState('');
+  const [booked, setBooked] = useState<string | null>(null);
 
-  const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }, win?: Window | null) => {
+  useEffect(() => {
+    if (step >= 0 && (step < QUESTIONS.length || step === COMMENT_STEP)) localStorage.setItem(SAVE_KEY, JSON.stringify({ step, answers, comment }));
+    else if (step !== -1) localStorage.removeItem(SAVE_KEY);
+  }, [step, answers, comment]);
+
+  const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }) => {
     setSending(true);
     try {
-      await submitDiagnostico(final as Required<Answers>);
+      const { diagnostico, ...rest } = final;
+      const res = await submitDiagnostico({
+        ...(rest as Required<Answers>),
+        diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
+        origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
+      });
       if (isDiscard(final) || final.califica === false) setStep(DISCARD_STEP);
-      else {
-        if (win) win.location.href = REDIRECT_URL;
-        else window.open(REDIRECT_URL, '_blank', 'noopener');
-        setStep(QUESTIONS.length);
-      }
+      else { setRecordId(res.id); setStep(BOOKING_STEP); }
     } catch {
-      win?.close();
       toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
       setSending(false);
@@ -200,18 +229,26 @@ export default function App() {
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
             {step === -1 && <Intro onStart={() => setStep(0)} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
-            {step === QUESTIONS.length && <Done />}
+            {step === QUESTIONS.length && <Done booked={booked} />}
             {step === DISCARD_STEP && <Discard />}
+            {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} onNext={() => setStep(CONTACT_STEP)} />}
+            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} onBooked={(iso) => { setBooked(iso); setStep(QUESTIONS.length); }} />}
             {step === CHAT_STEP && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold">Último paso: cuéntanos un poco más</h2>
+                  <p className="text-muted-foreground">Unas preguntas rápidas para personalizar tu diagnóstico. Responde con tus palabras.</p>
+                </div>
               <QualifyChat onDone={(r) => {
                 setChat(r);
-                if (r.califica) setStep(CONTACT_STEP);
+                if (r.califica) setStep(r.diagnostico.length ? RESULT_STEP : CONTACT_STEP);
                 else submit({ ...answers, ...r, comentariosAdicionales: comment.trim() || undefined });
               }} />
+              </div>
             )}
             {step === COMMENT_STEP && <Comment value={comment} onChange={setComment} />}
             {step === CONSENT_STEP && (
-              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, ...chat, comentariosAdicionales: comment.trim() || undefined }, window.open('', '_blank'))} />
+              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, ...chat, comentariosAdicionales: comment.trim() || undefined })} />
             )}
             {step === CONTACT_STEP && (
               <ContactForm initial={contact} sending={sending} onBack={() => setStep(COMMENT_STEP)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />

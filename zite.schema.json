@@ -823,6 +823,56 @@
             "type": "long_text",
             "template": {}
           }
+        },
+        {
+          "id": "foAZzxJXaC9",
+          "sdkName": "resumenDelLead",
+          "definition": {
+            "name": "Resumen del Lead",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "feERMbXaAm6",
+          "sdkName": "diagnosticoPersonalizado",
+          "definition": {
+            "name": "Diagnóstico Personalizado",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fiRs1gBaPt8",
+          "sdkName": "origen",
+          "definition": {
+            "name": "Origen",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6mSruFPwQ8",
+          "sdkName": "citaAgendada",
+          "definition": {
+            "name": "Cita Agendada",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f8KcmEppa55",
+          "sdkName": "contactado",
+          "definition": {
+            "name": "Contactado",
+            "type": "checkbox",
+            "template": {}
+          }
         }
       ]
     }

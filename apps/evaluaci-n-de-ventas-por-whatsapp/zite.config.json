@@ -1,6 +1,10 @@
 {
   "accessMode": "external",
   "id": "5srgkunj23",
+  "integrationSettings": {
+    "email": { "fromName": "Nuevo lead calificado" },
+    "googleCalendar": { "calendarId": "primary" }
+  },
   "seoSettings": {
     "title": "",
     "description": "",

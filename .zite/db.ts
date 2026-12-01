@@ -171,6 +171,12 @@ export type DiagnosticosWhatsAppRecordType = {
   etapaDeCompra?: number;
   califica?: boolean;
   conversacionDelChat?: string;
+  resumenDelLead?: string;
+  diagnosticoPersonalizado?: string;
+  origen?: string;
+  /** "Cita Agendada". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  citaAgendada?: string;
+  contactado?: boolean;
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -189,6 +195,11 @@ export type DiagnosticosWhatsAppRecordInput = {
   etapaDeCompra: string | number | null;
   califica: string | boolean | null;
   conversacionDelChat: string | null;
+  resumenDelLead: string | null;
+  diagnosticoPersonalizado: string | null;
+  origen: string | null;
+  citaAgendada: string | Date | null;
+  contactado: string | boolean | null;
 };
 
 export interface ZiteAuthUser {

@@ -4,7 +4,7 @@ import { Bot, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { qualifyChat } from 'zitejs/api';
 
-export type ChatResult = { etapaDeCompra: number; califica: boolean; conversacionDelChat: string };
+export type ChatResult = { etapaDeCompra: number; califica: boolean; conversacionDelChat: string; diagnostico: string[]; resumenDelLead?: string };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -29,6 +29,8 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
           etapaDeCompra: etapa,
           califica: etapa >= 3,
           conversacionDelChat: all.map((m) => `${m.role === 'assistant' ? 'Asistente' : 'Cliente'}: ${m.content}`).join('\n'),
+          diagnostico: r.diagnostico ?? [],
+          resumenDelLead: r.resumen,
         }), 1800);
       }
     } catch {

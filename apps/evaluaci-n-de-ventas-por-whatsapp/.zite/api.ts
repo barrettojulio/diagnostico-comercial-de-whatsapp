@@ -2,8 +2,20 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _BookSlotEp } from '../src/api/bookSlot';
+import type { default as _GetSlotsEp } from '../src/api/getSlots';
 import type { default as _QualifyChatEp } from '../src/api/qualifyChat';
 import type { default as _SubmitDiagnosticoEp } from '../src/api/submitDiagnostico';
+
+type _BookSlotCfg = typeof _BookSlotEp;
+export type BookSlotInputType = NonNullable<_BookSlotCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_BookSlotCfg['execute']>[0]['input'];
+export type BookSlotOutputType = Awaited<ReturnType<_BookSlotCfg['execute']>>;
+export const bookSlot = createCaller<BookSlotInputType, BookSlotOutputType>('bookSlot');
+
+type _GetSlotsCfg = typeof _GetSlotsEp;
+export type GetSlotsInputType = NonNullable<_GetSlotsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetSlotsCfg['execute']>[0]['input'];
+export type GetSlotsOutputType = Awaited<ReturnType<_GetSlotsCfg['execute']>>;
+export const getSlots = createCaller<GetSlotsInputType, GetSlotsOutputType>('getSlots');
 
 type _QualifyChatCfg = typeof _QualifyChatEp;
 export type QualifyChatInputType = NonNullable<_QualifyChatCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_QualifyChatCfg['execute']>[0]['input'];
@@ -17,6 +29,8 @@ export const submitDiagnostico = createCaller<SubmitDiagnosticoInputType, Submit
 
 
 export const api = {
+  bookSlot,
+  getSlots,
   qualifyChat,
   submitDiagnostico,
 };
