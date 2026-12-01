@@ -171,7 +171,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           </div>
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
             {typing
-              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Fernanda está pensando…</>
+              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
               : finished
                 ? 'Diagnóstico listo'
                 : <><motion.span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} />Esperando respuesta</>}

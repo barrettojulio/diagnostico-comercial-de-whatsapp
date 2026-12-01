@@ -258,9 +258,13 @@ export default function App() {
   };
 
   const select = (v: string) => {
-    const next = { ...answers, [QUESTIONS[step].key]: v };
+    const question = QUESTIONS[step];
+    const next = { ...answers, [question.key]: v };
     setAnswers(next);
-    if (step < QUESTIONS.length - 1) setTimeout(goNext, 250);
+    const isNoInvestmentOption = question.key === 'disposicionAInvertir'
+      && v === question.options[question.options.length - 1];
+    if (isNoInvestmentOption) setTimeout(() => setStep(DISCARD_STEP), 250);
+    else if (step < QUESTIONS.length - 1) setTimeout(goNext, 250);
     else setTimeout(() => setStep(CHAT_STEP), 250);
   };
 
