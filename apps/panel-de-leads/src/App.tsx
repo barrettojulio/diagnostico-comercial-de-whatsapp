@@ -43,10 +43,27 @@ export default function App() {
   const sel = leads?.find((l) => l.id === selId) ?? null;
 
   const update = async (l: Lead, patch: LeadPatch) => {
+    if (patch.etapaCrm === 'Ganado') {
+      if (!l.califica) {
+        toast.error('Solo los leads calificados pueden marcarse como Ganado');
+        return;
+      }
+      if (typeof l.valorEstimado !== 'number' || !Number.isFinite(l.valorEstimado) || l.valorEstimado <= 0) {
+        toast.error('Actualiza el monto real de la venta antes de marcar el lead como Ganado');
+        return;
+      }
+    }
     const prev = l;
     const next = { ...l, ...patch, proximoSeguimiento: patch.proximoSeguimiento === null ? undefined : patch.proximoSeguimiento ?? l.proximoSeguimiento, valorEstimado: patch.valorEstimado === null ? undefined : patch.valorEstimado ?? l.valorEstimado } as Lead;
     setLeads((ls) => ls?.map((x) => (x.id === l.id ? next : x)) ?? null);
-    try { await updateLead({ id: l.id, ...patch }); if (patch.etapaCrm) setActivityKey((k) => k + 1); }
+    try {
+      const request = patch.etapaCrm === 'Ganado' ? { ...patch, valorEstimado: l.valorEstimado } : patch;
+      const result = await updateLead({ id: l.id, ...request });
+      if (patch.etapaCrm) setActivityKey((k) => k + 1);
+      if (result.purchaseTracking === 'failed') {
+        toast.error('El lead se guardó como Ganado, pero Purchase no llegó a Stape. Cambia la etapa y vuelve a Ganado para reintentar.');
+      }
+    }
     catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No se pudo guardar el cambio'); }
   };
 

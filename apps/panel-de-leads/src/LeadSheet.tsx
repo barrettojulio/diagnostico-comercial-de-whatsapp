@@ -41,7 +41,8 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey }: { le
                 <DatePicker value={fromDateOnly(lead.proximoSeguimiento)} onChange={(d) => onUpdate(lead, { proximoSeguimiento: toDateOnly(d) })} /></div>
               <div className="space-y-1"><p className="text-xs text-muted-foreground">Valor estimado (USD)</p>
                 <Input key={lead.id} type="number" min={0} defaultValue={lead.valorEstimado ?? ''}
-                  onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} /></div>
+                  onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} />
+                <p className="text-[11px] text-muted-foreground">Ingresa el monto cerrado antes de marcar Ganado.</p></div>
             </div>
             <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">

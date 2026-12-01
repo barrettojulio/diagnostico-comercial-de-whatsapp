@@ -15,7 +15,8 @@ type Answers = Partial<Record<FieldKey, string>>;
 
 // Google Tag Manager
 const GTM_ID = 'GTM-NVJ2FLNP';
-if (typeof window !== 'undefined' && !document.getElementById('gtm-script')) {
+function installGtm() {
+  if (typeof window === 'undefined' || document.getElementById('gtm-script')) return;
   const w = window as unknown as { dataLayer: unknown[] };
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
@@ -211,6 +212,10 @@ export default function App() {
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       });
+      installGtm();
+      const w = window as unknown as { dataLayer: unknown[] };
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ event: 'qualified_lead' });
       setRecordId(res.id);
       setStep(BOOKING_STEP);
     } catch {
