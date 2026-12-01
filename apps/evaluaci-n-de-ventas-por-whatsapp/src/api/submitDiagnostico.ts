@@ -30,7 +30,7 @@ export default createEndpoint({
   outputSchema: z.object({ success: z.boolean(), id: z.string() }),
   execute: async ({ input }) => {
     const rec = await zite.diagnosticosWhatsApp.create({ record: input });
-    if ((input.etapaDeCompra ?? 0) >= 4 && input.correo) {
+    if ((input.etapaDeCompra ?? 0) >= 4 && input.califica !== false && input.correo) {
       await Email.send({
         to: NOTIFY_TO,
         subject: `🔥 Lead etapa ${input.etapaDeCompra}: ${input.nombresCompletos ?? 'Sin nombre'}`,

@@ -49,7 +49,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey }: { le
               <Row k="Cita" v={lead.citaAgendada ? new Date(lead.citaAgendada).toLocaleString('es') : undefined} />
               {lead.whatsApp && <a className="text-sm font-medium text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${lead.whatsApp.replace(/\D/g, '')}`}>Escribir por WhatsApp</a>}
             </Section>
-            <Section title="Resumen (Claude)"><p className="whitespace-pre-wrap text-sm">{lead.resumenDelLead || '—'}</p></Section>
+            <Section title="Resumen y perfil de calificación (IA)"><p className="whitespace-pre-wrap text-sm">{lead.resumenDelLead || '—'}</p></Section>
             <Section title="Diagnóstico mostrado al lead"><p className="whitespace-pre-wrap text-sm">{lead.diagnosticoPersonalizado || '—'}</p></Section>
             <Section title="Respuestas">
               <Row k="Vende por WhatsApp" v={lead.vendePorWhatsApp} /><Row k="Tipo" v={lead.tipoDeWhatsApp} /><Row k="Productos" v={lead.comoMuestraProductos} />

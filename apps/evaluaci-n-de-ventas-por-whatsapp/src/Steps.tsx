@@ -4,12 +4,13 @@ import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { getSlots, bookSlot } from 'zitejs/api';
+import { SYSTEM_LEVEL_LABELS, SUPPLEMENTAL_SERVICE_LABELS, type QualificationProfile } from './QualifyChat';
 
-export function DiagnosisResult({ items, onNext }: { items: string[]; onNext: () => void }) {
+export function DiagnosisResult({ items, profile, onNext }: { items: string[]; profile: QualificationProfile; onNext: () => void }) {
   return (
     <div className="space-y-5">
       <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico</span>
-      <h2 className="text-2xl leading-snug">Detectamos {items.length || 'algunos'} puntos donde podrías estar perdiendo ventas</h2>
+      <h2 className="text-2xl leading-snug">Tu diagnóstico: oportunidades para vender mejor y reducir pérdidas</h2>
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3 rounded-xl border bg-card p-4 text-sm leading-relaxed">
@@ -17,8 +18,15 @@ export function DiagnosisResult({ items, onNext }: { items: string[]; onNext: ()
           </li>
         ))}
       </ul>
-      <p className="text-muted-foreground">En una auditoría gratuita te mostramos cómo resolverlos paso a paso en tu negocio.</p>
-      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Quiero mi auditoría gratis <ArrowRight className="ml-2 h-4 w-4" /></Button>
+      <div className="space-y-2 rounded-xl border bg-card p-4 text-sm">
+        <p><span className="font-semibold">Lo que ya tienes:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
+        <p><span className="font-semibold">Siguiente paso recomendado:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
+        {profile.serviciosComplementarios.length > 0 && (
+          <p><span className="font-semibold">También podrías revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')}. Lo revisaremos durante la reunión.</p>
+        )}
+      </div>
+      <p className="text-muted-foreground">En la reunión revisaremos tu sistema y tu proceso de ventas. Con esa información prepararemos una propuesta adecuada, basada en tus datos y sin inventar cifras.</p>
+      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Agendar reunión de diagnóstico <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
   );
 }
@@ -50,8 +58,8 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
   return (
     <div className="space-y-5">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
-      <h2 className="text-2xl">Agenda tu auditoría gratuita</h2>
-      <p className="text-muted-foreground">Elige el horario que mejor te quede (30 min, por videollamada). Horas en tu zona horaria.</p>
+      <h2 className="text-2xl">Agenda una reunión de diagnóstico</h2>
+      <p className="text-muted-foreground">Elige el horario que mejor te quede. En esta reunión de 30 minutos, por videollamada, revisaremos tu sistema y proceso de ventas para preparar una propuesta adecuada. Horas en tu zona horaria.</p>
       {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>
@@ -68,7 +76,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
             ))}
           </div>
         </>}
-      <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario de auditoría</a>
+      <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario para el diagnóstico</a>
     </div>
   );
 }

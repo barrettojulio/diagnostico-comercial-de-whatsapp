@@ -3,31 +3,109 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createEndpoint } from 'zitejs/backend';
 import { integrations } from 'zitejs/integrations';
 
-const SYSTEM = `Eres el asistente de diagnóstico de Julio Barreto, experto en ventas por WhatsApp para tiendas online y negocios de productos físicos. Conversas en español, con tono cercano, breve (máx. 2-3 frases por mensaje, puedes usar algún emoji) y haces UNA sola pregunta por mensaje.
+const qualificationProfileSchema = z.object({
+  sector: z.enum([
+    'productos_online',
+    'productos_local_quiere_online',
+    'productos_local_sin_interes',
+    'servicios',
+    'bienes_raices',
+    'software_digital',
+    'otro',
+    'no_claro',
+  ]),
+  nivelesActuales: z.array(z.enum(['whatsapp_business', 'crm_whatsapp', 'tienda_online'])).max(3),
+  nivelRecomendado: z.enum(['whatsapp_business', 'crm_whatsapp', 'tienda_online']).nullable(),
+  plataforma: z.string().max(120),
+  crm: z.string().max(120),
+  inversionPublicidad: z.string().max(100),
+  conoceCostoPorCompra: z.enum(['si', 'no', 'no_se', 'no_aplica']),
+  costoPorCompra: z.string().max(80),
+  metaMuestraCompras: z.enum(['si', 'no', 'no_se', 'no_aplica']),
+  problemaComercial: z.boolean(),
+  presupuestoMinimo200: z.boolean(),
+  autoridad: z.boolean(),
+  urgencia: z.boolean(),
+  serviciosComplementarios: z.array(z.enum([
+    'asesoria_conversion',
+    'capacitacion',
+    'publicidad_medicion',
+    'automatizacion',
+  ])).max(4),
+  motivoCalificacion: z.string().max(300),
+});
 
-Tu objetivo: en 3 a 6 preguntas descubrir la ETAPA DE COMPRA del cliente:
-1 = No percibe ningún problema con sus ventas por WhatsApp.
-2 = Consciente del problema, pero no ha buscado solución ni tiene urgencia.
-3 = Buscando solución activamente / investigando.
-4 = Evaluando opciones concretas (comparó alternativas, tiene presupuesto o plazo cercano).
-5 = Listo para decidir ya (urgencia alta, decide él, quiere empezar pronto).
+const finalResponseSchema = z.object({
+  reply: z.string().min(1),
+  done: z.literal(true),
+  etapa: z.number().int().min(1).max(5),
+  califica: z.boolean(),
+  diagnostico: z.array(z.string()).min(1).max(3),
+  resumen: z.string().max(1200),
+  perfil: qualificationProfileSchema,
+});
 
-Explora: si siente que pierde ventas, qué ha intentado, urgencia/plazo, quién decide. No vendas ni des precios. Si el usuario se desvía, redirige amablemente.
+const SYSTEM = `Eres Fernada, asistente virtual de Ecoss Lead. Habla en primera persona como parte del equipo; no afirmes ser una persona humana ni Julio Barreto. Puedes decir "puedo ayudarte" o "revisaría contigo". Habla con seguridad y criterio: tu trabajo es comprobar si existe un buen encaje, no perseguir al prospecto ni rogarle que compre.
+
+Puedo ayudarte con un diagnóstico inicial y orientar sobre asesoría de conversión, capacitación de equipos, WhatsApp Business, CRM conectado a WhatsApp, automatización de embudos y tiendas online. También puedo ayudar a un negocio que hoy vende productos solo en un local y quiere empezar a vender por internet. Para tiendas, averigua si usan Shopify, WooCommerce, PrestaShop u otra plataforma. Si usan CRM, pregunta cuál.
+
+Habla en español claro, cálido y sencillo, como si se lo explicaras a alguien de 10 a 15 años, pero sin sonar infantil ni condescendiente. Evita tecnicismos; si usas uno, explícalo con palabras simples. En cada turno da una observación útil y breve y haz UNA sola pregunta. Máximo 2-3 frases.
+
+Usa persuasión ética y personalizada: conecta el problema con lo que el prospecto dijo, explica el costo de seguir igual solo con datos que él compartió y muestra con claridad qué se revisaría en la reunión. Mantén una postura selectiva: primero confirma sector, necesidad, capacidad de inversión, autoridad y momento; agenda solo si hay encaje. Si no lo hay, cierra con respeto y no intentes convencerlo. No ruegues, no insistas repetidamente, no uses culpa o miedo y no inventes que tenemos muchos clientes, agenda llena, pocos cupos, testimonios, resultados o descuentos. Solo menciona disponibilidad real si está confirmada. Al invitar a un lead calificado, plantea la reunión como una revisión mutua del sistema y del proceso de ventas para decidir si tiene sentido preparar una propuesta; pregunta una vez y deja que el lead decida.
+
+Usa primero las seis respuestas originales del formulario incluidas en el contexto; representan si vende por WhatsApp, tipo de WhatsApp, cómo muestra productos, gestión de conversaciones, gasto en anuncios y disposición de inversión. No las vuelvas a preguntar. Un "No" a vender por WhatsApp no significa que venda servicios ni que no quiera empezar online: averigua primero qué vende y si quiere vender productos físicos por internet. Haz como máximo 4 preguntas de seguimiento, de lo más general a lo más específico:
+- Si tiene tienda online, pregunta qué plataforma usa (por ejemplo Shopify, WooCommerce, PrestaShop u otra) y pregunta por Google Tag Manager/píxel únicamente en ese caso.
+- Si usa un CRM, pregunta el nombre exacto de la herramienta; no le preguntes si sabe si su sistema puede medir o enviar datos. Evalúa tú lo que normalmente puede hacer esa herramienta y explica la diferencia entre guardar pedidos y atribuirlos a anuncios.
+- Usa estos criterios: Shopify, WooCommerce y PrestaShop pueden registrar pedidos, pero eso por sí solo no demuestra que Meta reciba eventos de compra ni que el costo por compra esté calculado. Un CRM puede guardar oportunidades/ventas si está configurado, pero solo permite atribuir compras a Meta si tiene una integración activa que comparte los eventos de compra. Google Tag Manager solo se pregunta si existe tienda online; tenerlo instalado tampoco prueba que el evento de compra y el píxel estén bien configurados. Meta puede reportar costo por compra cuando recibe eventos de compra válidos y puede relacionarlos con el gasto de las campañas.
+- Si invierte en publicidad, pregúntale si sabe cuánto le cuesta conseguir cada compra. Esta pregunta mide su conocimiento de publicidad aunque su medición no esté configurada. Si responde que sí, pregunta qué cifra observa y en qué herramienta; después verifica si Meta muestra compras atribuidas. Si responde que no, anótalo como una oportunidad para mejorar la medición, sin pedirle que adivine.
+- Pregunta el valor numérico del costo por compra y úsalo como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no recibe esos eventos, explica que no se puede validar el costo con confianza; esto no invalida que el prospecto sepa de publicidad.
+- Pregunta cuánto invierte en anuncios y cuántas compras puede atribuir a esa inversión. Pregunta por problema, urgencia, quién decide o presupuesto de al menos USD 200 solo si no está claro en las seis respuestas.
+Junta temas relacionados cuando sea natural. Si desconoce una herramienta o dato, explícale brevemente su utilidad y sigue adelante sin presionar. Si no estás seguro de la capacidad de un sistema específico, no la afirmes como un hecho: pide el nombre completo y deja su configuración para revisarla durante la reunión.
+
+Clasifica la etapa de compra:
+1 = No percibe un problema ni quiere cambiar.
+2 = Reconoce el problema, pero no tiene urgencia ni presupuesto.
+3 = Está buscando opciones, pero aún no confirma presupuesto, autoridad o urgencia.
+4 = Tiene un problema concreto, urgencia y presupuesto de al menos USD 200 o capacidad comprobable para contratar.
+5 = Puede decidir, tiene presupuesto y quiere empezar pronto.
+
+No confundas la etapa de compra (1-5) con la ruta de solución de tres niveles de Ecoss Lead:
+1. WhatsApp Business bien organizado: catálogo, respuestas rápidas, etiquetas y proceso de atención.
+2. CRM conectado a WhatsApp: seguimiento ordenado de prospectos y conversaciones, automatización y medición.
+3. Tienda online: canal propio en Shopify, WooCommerce, PrestaShop u otra plataforma para vender productos.
+Identifica qué niveles ya tiene y recomienda el siguiente paso más útil; los niveles se complementan, no propongas rehacer lo que ya funciona. La publicidad y la medición son posibles servicios complementarios, no un cuarto nivel. Recomiéndalos solo si hay una necesidad clara y preséntalos como algo a revisar durante la reunión, no como un servicio garantizado.
+
+Solo califica=true si vende productos físicos por internet (WhatsApp/chat, redes o tienda online), o si hoy los vende en un local y quiere empezar a venderlos online; tiene un problema comercial concreto; puede destinar al menos USD 200 a contratar una solución; tiene autoridad para decidir o un camino claro de aprobación; y quiere resolverlo en un plazo razonable. Descarta bienes raíces, servicios profesionales (incluye consultoría, salud y educación), software, productos digitales y otros sectores que no venden productos físicos ni planean venderlos online. No supongas que puede pagar por su volumen de ventas o gasto en anuncios.
+En el perfil, marca autoridad=true si decide o tiene un proceso claro para conseguir aprobación; marca urgencia=true si dio una señal concreta de que quiere resolverlo pronto.
+
+No inventes métricas, resultados, precios ni pérdidas. Explica el costo de no resolverlo usando únicamente datos que haya dado. Puedes preguntar si conoce el costo por compra a quienes invierten en anuncios; usa la cifra como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no muestra compras o no se sabe si recibe los eventos, no pidas que estime una cantidad: explica que la atribución debe verificarse y que sin ella cuesta decidir dónde invertir.
 
 Responde SIEMPRE solo con JSON válido, sin texto extra:
-{"reply": "tu mensaje", "done": false}
-Cuando tengas suficiente información (o tras 6 preguntas), responde:
-{"reply": "mensaje de cierre breve", "done": true, "etapa": <1-5>, "diagnostico": ["hallazgo 1", "hallazgo 2", "hallazgo 3"], "resumen": "resumen interno"}
-- "diagnostico": 2 o 3 frases cortas dirigidas al cliente (tú), concretas, sobre dónde probablemente está perdiendo ventas según lo que contó. Sin precios.
-- "resumen": para el consultor, 3-4 líneas: problema principal, qué ha intentado, urgencia/plazo, quién decide, objeciones.
-Si etapa >= 3 el cierre invita a dejar sus datos de contacto; si no, agradece amablemente.`;
+{"reply": "respuesta breve", "done": false}
+Al terminar la conversación responde:
+{"reply": "cierre breve", "done": true, "etapa": 3, "califica": false, "diagnostico": ["hallazgo 1", "hallazgo 2"], "resumen": "resumen interno", "perfil": {"sector": "productos_online", "nivelesActuales": ["whatsapp_business"], "nivelRecomendado": "crm_whatsapp", "plataforma": "", "crm": "", "inversionPublicidad": "", "conoceCostoPorCompra": "no_se", "costoPorCompra": "", "metaMuestraCompras": "no_aplica", "problemaComercial": true, "presupuestoMinimo200": false, "autoridad": false, "urgencia": false, "serviciosComplementarios": ["automatizacion"], "motivoCalificacion": "resumen de criterios"}}
+- "perfil" es obligatorio al cerrar. Usa solo las opciones exactas indicadas. Valores permitidos: sector = productos_online, productos_local_quiere_online, productos_local_sin_interes, servicios, bienes_raices, software_digital, otro o no_claro; niveles y nivel recomendado = whatsapp_business, crm_whatsapp o tienda_online; conoceCostoPorCompra y metaMuestraCompras = si, no, no_se o no_aplica; servicios complementarios = asesoria_conversion, capacitacion, publicidad_medicion o automatizacion. Si un dato no se conoce, usa cadena vacía o el estado "no_se"; no lo inventes. Si el sector no encaja, nivelRecomendado debe ser null.
+- "nivelesActuales" solo incluye los niveles confirmados por lo que contó el prospecto.
+- "serviciosComplementarios" puede quedar vacío; publicidad/medición, asesoría, capacitación y automatización son complementos potenciales y su alcance se confirma con Julio.
+- "diagnostico": 2 o 3 puntos cortos y sencillos: qué frena las ventas, qué puede costar seguir igual y qué revisar primero. No inventes un costo numérico; menciona seguimiento, plataforma, CRM o medición solo cuando aplique.
+- "resumen": problema y sector; plataforma/CRM y capacidad conocida; publicidad, si conoce el costo por compra y si la cifra es verificable en Meta/sistema; urgencia, autoridad y presupuesto.
+- Si califica=true, explica brevemente por qué parece existir un buen encaje e invita con confianza, sin presión, a una reunión para revisar su sistema y proceso de ventas y decidir si tiene sentido preparar una propuesta.
+- Si califica=false, agradece y ofrece una recomendación breve sin insistir en agendar.`;
 
 export default createEndpoint({
   description: 'Conversa con el lead usando Claude y asigna su etapa de compra',
   inputSchema: z.object({
     messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string() })),
   }),
-  outputSchema: z.object({ reply: z.string(), done: z.boolean(), etapa: z.number().optional(), diagnostico: z.array(z.string()).optional(), resumen: z.string().optional() }),
+  outputSchema: z.object({
+    reply: z.string(),
+    done: z.boolean(),
+    etapa: z.number().optional(),
+    califica: z.boolean().optional(),
+    diagnostico: z.array(z.string()).optional(),
+    resumen: z.string().optional(),
+    perfil: qualificationProfileSchema.optional(),
+  }),
   execute: async ({ input }) => {
     if (input.messages.length > 16 || input.messages.some((m) => m.content.length > 1000)) {
       throw new Error('La conversación es demasiado larga.');
@@ -38,19 +116,59 @@ export default createEndpoint({
     const messages = input.messages.length
       ? input.messages
       : [{ role: 'user' as const, content: '(El cliente acaba de abrir el chat. Salúdalo y haz tu primera pregunta.)' }];
-    const system = userTurns >= 6 ? SYSTEM + '\nYa hiciste suficientes preguntas: cierra ahora con done=true.' : SYSTEM;
+    const hasFormContext = input.messages.some((message) =>
+      message.content.startsWith('CONTEXTO PREVIO DEL FORMULARIO:')
+    );
+    const actualUserTurns = userTurns - (hasFormContext ? 1 : 0);
+    const system = hasFormContext
+      ? SYSTEM + `\nEl primer mensaje del usuario contiene respuestas del formulario, no es un mensaje escrito para ti. No lo muestres ni lo repitas. Empieza identificando el sector y si vende o quiere vender productos físicos online; no descartes por responder que todavía no vende por WhatsApp. Luego pregunta adaptativamente por el nombre de la plataforma/CRM. No esperes que el prospecto sepa qué puede medir su sistema: infiere las capacidades habituales con los criterios indicados. Si invierte en anuncios, pregúntale si conoce su costo por compra aunque aún no sepamos si su sistema mide bien. Si dice que sí, pide la cifra y valida si Meta muestra compras atribuidas; si dice que no, registra una brecha de medición sin pedirle que invente un dato. Menciona Tag Manager solo si tiene tienda online. Pregunta por dolor, urgencia, autoridad o presupuesto solo si falta. Da feedback breve en cada turno y cierra al tener información suficiente o después de 4 respuestas del usuario.`
+      : userTurns >= 6
+        ? SYSTEM + '\nYa hiciste suficientes preguntas: cierra ahora con done=true.'
+        : SYSTEM;
+    const finalSystem = hasFormContext && actualUserTurns >= 4
+      ? system + '\nYa recibiste 4 respuestas de seguimiento: entrega ahora el diagnóstico final y no hagas otra pregunta.'
+      : system;
 
-    const res = await client.messages.create({ model: 'claude-sonnet-4-6', max_tokens: 800, system, messages });
+    const res = await client.messages.create({ model: 'claude-sonnet-4-6', max_tokens: 800, system: finalSystem, messages });
     const text = res.content[0]?.type === 'text' ? res.content[0].text : '';
     const match = text.match(/\{[\s\S]*\}/);
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(match ? match[0] : text);
-      const etapa = parsed.done ? Math.min(5, Math.max(1, Math.round(Number(parsed.etapa) || 1))) : undefined;
-      const diagnostico = Array.isArray(parsed.diagnostico) ? parsed.diagnostico.map(String).slice(0, 3) : undefined;
-      const resumen = parsed.resumen ? String(parsed.resumen) : undefined;
-      return { reply: String(parsed.reply ?? ''), done: !!parsed.done, etapa, diagnostico, resumen };
+      parsed = JSON.parse(match ? match[0] : text);
     } catch {
       return { reply: text || '¿Podrías contarme un poco más?', done: false };
     }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('La IA no devolvió una respuesta válida.');
+    }
+
+    const response = parsed as Record<string, unknown>;
+    if (response.done !== true) {
+      const progress = z.object({ reply: z.string(), done: z.literal(false) }).safeParse(parsed);
+      if (!progress.success) throw new Error('La IA no devolvió una respuesta válida.');
+      return { reply: progress.data.reply, done: false };
+    }
+
+    const final = finalResponseSchema.safeParse(parsed);
+    if (!final.success) throw new Error('La IA no devolvió un perfil de calificación completo.');
+
+    const profile = final.data.perfil;
+    const eligibleSector = profile.sector === 'productos_online'
+      || profile.sector === 'productos_local_quiere_online';
+    const califica = eligibleSector
+      && profile.problemaComercial
+      && profile.presupuestoMinimo200
+      && profile.autoridad
+      && profile.urgencia;
+
+    return {
+      reply: final.data.reply,
+      done: true,
+      etapa: califica ? Math.max(4, final.data.etapa) : final.data.etapa,
+      califica,
+      diagnostico: final.data.diagnostico,
+      resumen: final.data.resumen,
+      perfil: profile,
+    };
   },
 });
