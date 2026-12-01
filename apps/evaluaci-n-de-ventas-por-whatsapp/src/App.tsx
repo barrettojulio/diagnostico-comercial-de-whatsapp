@@ -64,7 +64,7 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
   document.head.appendChild(meta);
 }
 
-function Intro({ onStart, onTestBooking, testBusy }: { onStart: () => void; onTestBooking: () => void; testBusy: boolean }) {
+function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart: () => void; onTestBooking: () => void; testBusy: boolean; showTestBooking: boolean }) {
   return (
     <div className="space-y-7">
       <span className="eyebrow">Diagnóstico · Ventas por WhatsApp</span>
@@ -90,7 +90,7 @@ function Intro({ onStart, onTestBooking, testBusy }: { onStart: () => void; onTe
         <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
           Hacer mi diagnóstico <ArrowUpRight className="ml-1 h-4 w-4" />
         </Button>
-        {import.meta.env.DEV && (
+        {showTestBooking && (
           <div className="space-y-2">
             <Button data-btn variant="outline" disabled={testBusy} onClick={onTestBooking} className="w-full sm:w-auto">
               {testBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -262,6 +262,11 @@ export default function App() {
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
   const [booked, setBooked] = useState<{ start: string; joinUrl: string } | null>(null);
+  const [showTestBooking, setShowTestBooking] = useState(false);
+
+  useEffect(() => {
+    setShowTestBooking(import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname));
+  }, []);
 
   const startTestBooking = async () => {
     setSending(true);
@@ -347,7 +352,7 @@ export default function App() {
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} onTestBooking={startTestBooking} testBusy={sending} />}
+            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} onTestBooking={startTestBooking} testBusy={sending} showTestBooking={showTestBooking} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done booked={booked} />}
             {step === DISCARD_STEP && <Discard />}
