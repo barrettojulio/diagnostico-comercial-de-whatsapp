@@ -151,6 +151,7 @@ export default function App() {
     const next = { ...answers, [QUESTIONS[step].key]: v };
     setAnswers(next);
     if (step < QUESTIONS.length - 1) setTimeout(() => goNext(next), 250);
+    else setTimeout(() => (isDiscard(next) ? submit(next) : setStep(CONTACT_STEP)), 250);
   };
 
   const goNext = (a: Answers) => {
