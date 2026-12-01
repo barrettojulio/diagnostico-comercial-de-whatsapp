@@ -182,7 +182,7 @@ function Discard() {
         </div>
       </section>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">También quiero invitarte al canal de YouTube de Julio, donde encontrarás más ideas y estrategias para seguir aprovechando oportunidades de crecimiento.</p>
+        <p className="text-sm text-muted-foreground">Visita el canal de YouTube de Julio, para encontrar más ideas y estrategias en ventas digitales.</p>
         <Button data-btn asChild size="lg">
           <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
             Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />
