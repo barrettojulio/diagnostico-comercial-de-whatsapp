@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, MessageCircle, MessageSquarePlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, MessageSquarePlus, ShoppingCart } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Textarea } from '@project/components/ui/textarea';
 import { Progress } from '@project/components/ui/progress';
@@ -24,7 +24,7 @@ function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
       <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-        <MessageCircle className="h-6 w-6" />
+        <ShoppingCart className="h-6 w-6" />
       </div>
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         ¿Qué tan bien estás aprovechando WhatsApp para vender?
