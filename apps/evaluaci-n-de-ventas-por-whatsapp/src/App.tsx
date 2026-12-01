@@ -159,14 +159,14 @@ function Discard() {
         <Lightbulb className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <p className="mono-label text-muted-foreground">RESULTADO DE TUS RESPUESTAS</p>
+        <p className="mono-label text-muted-foreground">POR AHORA, NO SEGUIRÉ CON TU DIAGNÓSTICO</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
-          Por lo que nos contaste, quizá este no sea el momento adecuado para contratar estos servicios. Mientras tanto, puedes avanzar con estas ideas prácticas:
+          Por lo que me contaste, quizá este no sea el momento adecuado para ayudarte. Mientras tanto, te comparto algunas ideas prácticas:
         </p>
       </div>
       <section className="space-y-3 text-left">
-        <h3 className="font-semibold">Ideas para aplicar ahora</h3>
+        <h3 className="font-semibold">Te recomiendo empezar por aquí</h3>
         <div className="space-y-3">
           {TIPS.map((tip, index) => {
             const TipIcon = DISCARD_TIP_ICONS[index] ?? Lightbulb;
@@ -182,7 +182,7 @@ function Discard() {
         </div>
       </section>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">Encuentra más ideas y estrategias en el canal de YouTube de Julio.</p>
+        <p className="text-sm text-muted-foreground">También te invito a visitar el canal de YouTube de Julio, donde encontrarás más ideas y estrategias.</p>
         <Button data-btn asChild size="lg">
           <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
             Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />

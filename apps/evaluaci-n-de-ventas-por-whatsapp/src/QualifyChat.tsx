@@ -120,7 +120,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
     const timer = window.setTimeout(() => {
       setMsgs([INTRO_MESSAGE]);
       void ask([]);
-    }, 650);
+    }, 5000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
