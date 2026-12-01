@@ -162,6 +162,10 @@ export type DiagnosticosWhatsAppRecordType = {
   gestionDeConversaciones?: "Yo atiendo todo." | "Tengo un equipo." | "Utilizo un CRM." | "No tengo un proceso organizado." | string;
   inversionEnPublicidad?: "No invierto actualmente." | "Menos de $150" | "Entre $150 y $500" | "Entre $501 y $1000" | "Más de $1000." | string;
   disposicionAInvertir?: "Sí, estoy dispuesto a invertir." | "Primero quisiera conocer la propuesta." | "No tengo previsto invertir por el momento." | string;
+  nombresCompletos?: string;
+  whatsApp?: string;
+  correo?: string;
+  ciudad?: string;
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -172,6 +176,10 @@ export type DiagnosticosWhatsAppRecordInput = {
   gestionDeConversaciones: "Yo atiendo todo." | "Tengo un equipo." | "Utilizo un CRM." | "No tengo un proceso organizado." | string | null;
   inversionEnPublicidad: "No invierto actualmente." | "Menos de $150" | "Entre $150 y $500" | "Entre $501 y $1000" | "Más de $1000." | string | null;
   disposicionAInvertir: "Sí, estoy dispuesto a invertir." | "Primero quisiera conocer la propuesta." | "No tengo previsto invertir por el momento." | string | null;
+  nombresCompletos: string | null;
+  whatsApp: string | null;
+  correo: string | null;
+  ciudad: string | null;
 };
 
 export interface ZiteAuthUser {

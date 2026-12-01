@@ -6,6 +6,7 @@ import { Progress } from '@project/components/ui/progress';
 import { Toaster } from '@project/components/ui/sonner';
 import { toast } from 'sonner';
 import { submitDiagnostico } from 'zitejs/api';
+import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
 
 type Answers = Partial<Record<FieldKey, string>>;
@@ -104,6 +105,7 @@ function Discard() {
 }
 
 const DISCARD_STEP = QUESTIONS.length + 1;
+const CONTACT_STEP = QUESTIONS.length + 2;
 const isDiscard = (a: Answers) =>
   a.vendePorWhatsApp === 'No' || a.disposicionAInvertir === 'No tengo previsto invertir por el momento.';
 
@@ -112,7 +114,7 @@ export default function App() {
   const [answers, setAnswers] = useState<Answers>({});
   const [sending, setSending] = useState(false);
 
-  const submit = async (final: Answers) => {
+  const submit = async (final: Answers & Partial<Contact>) => {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
@@ -149,6 +151,9 @@ export default function App() {
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done />}
             {step === DISCARD_STEP && <Discard />}
+            {step === CONTACT_STEP && (
+              <ContactForm sending={sending} onBack={() => setStep(QUESTIONS.length - 1)} onSubmit={(c) => submit({ ...answers, ...c })} />
+            )}
           </motion.div>
         </AnimatePresence>
         {inQuestions && (
@@ -157,8 +162,9 @@ export default function App() {
               <ArrowLeft className="mr-2 h-4 w-4" /> Atrás
             </Button>
             {isLast ? (
-              <Button disabled={!answers[QUESTIONS[step].key] || sending} onClick={() => submit(answers)}>
-                {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar
+              <Button disabled={!answers[QUESTIONS[step].key] || sending}
+                onClick={() => (isDiscard(answers) ? submit(answers) : setStep(CONTACT_STEP))}>
+                {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {isDiscard(answers) ? 'Enviar' : 'Siguiente'}
               </Button>
             ) : (
               <Button variant="outline" disabled={!answers[QUESTIONS[step].key]} onClick={() => goNext(answers)}>

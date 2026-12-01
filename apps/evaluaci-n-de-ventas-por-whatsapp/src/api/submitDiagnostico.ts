@@ -11,6 +11,10 @@ export default createEndpoint({
     gestionDeConversaciones: z.string().max(100).optional(),
     inversionEnPublicidad: z.string().max(100).optional(),
     disposicionAInvertir: z.string().max(100).optional(),
+    nombresCompletos: z.string().max(150).optional(),
+    whatsApp: z.string().max(30).optional(),
+    correo: z.string().max(150).optional(),
+    ciudad: z.string().max(100).optional(),
   }),
   outputSchema: z.object({ success: z.boolean() }),
   execute: async ({ input }) => {

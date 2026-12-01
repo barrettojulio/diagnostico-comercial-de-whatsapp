@@ -748,6 +748,42 @@
               "disableColors": false
             }
           }
+        },
+        {
+          "id": "ff3fhDmL5p7",
+          "sdkName": "nombresCompletos",
+          "definition": {
+            "name": "Nombres Completos",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjUn2E17LzU",
+          "sdkName": "whatsApp",
+          "definition": {
+            "name": "WhatsApp",
+            "type": "phone_number",
+            "template": {}
+          }
+        },
+        {
+          "id": "fftCZGay3e2",
+          "sdkName": "correo",
+          "definition": {
+            "name": "Correo",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2rtyxEQscC",
+          "sdkName": "ciudad",
+          "definition": {
+            "name": "Ciudad",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     }
