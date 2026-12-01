@@ -7,6 +7,11 @@
     "anthropic": {
       "type": "anthropic",
       "connectionId": "svc_592419"
+    },
+    "email": {
+      "type": "email",
+      "connectionId": "svc_395558",
+      "provider": "gmail"
     }
   }
 }
