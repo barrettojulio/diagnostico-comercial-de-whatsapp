@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { z } from 'zod';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
@@ -21,9 +21,9 @@ const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: st
   { key: 'ciudad', label: 'Ciudad', placeholder: 'Ej. Guayaquil', type: 'text' },
 ];
 
-export default function ContactForm({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
-  const [values, setValues] = useState<Contact>({ nombresCompletos: '', whatsApp: '', correo: '', ciudad: '' });
-  const [iso, setIso] = useState('EC');
+export default function ContactForm({ initial, sending, onBack, onSubmit }: { initial?: Contact | null; sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
+  const [values, setValues] = useState<Contact>({ nombresCompletos: initial?.nombresCompletos ?? '', whatsApp: initial?.whatsApp.split(' ').slice(1).join(' ') ?? '', correo: initial?.correo ?? '', ciudad: initial?.ciudad ?? '' });
+  const [iso, setIso] = useState<string>(() => COUNTRIES.find((c) => c.code === initial?.whatsApp.split(' ')[0])?.iso ?? 'EC');
   const [errors, setErrors] = useState<Partial<Record<keyof Contact, string>>>({});
 
   const handle = (e: React.FormEvent) => {
@@ -61,7 +61,7 @@ export default function ContactForm({ sending, onBack, onSubmit }: { sending: bo
       ))}
       <div className="flex items-center justify-between pt-3">
         <Button type="button" variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
-        <Button type="submit" disabled={sending}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar</Button>
+        <Button type="submit" disabled={sending}>Siguiente <ArrowRight className="ml-2 h-4 w-4" /></Button>
       </div>
     </form>
   );

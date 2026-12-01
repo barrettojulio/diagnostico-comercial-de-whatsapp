@@ -106,6 +106,23 @@ function Discard() {
 
 const DISCARD_STEP = QUESTIONS.length + 1;
 const CONTACT_STEP = QUESTIONS.length + 2;
+const CONSENT_STEP = QUESTIONS.length + 3;
+const REDIRECT_URL = 'https://juliobarreto.com/formulario-auditoria';
+
+function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: () => void }) {
+  return (
+    <div className="space-y-5">
+      <p className="text-lg leading-relaxed">
+        Se usarán estos datos para ayudarte con la auditoría personalizada. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
+      </p>
+      <p className="text-muted-foreground">Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.</p>
+      <div className="flex items-center justify-between pt-3">
+        <Button variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
+        <Button disabled={sending} onClick={onSubmit}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar</Button>
+      </div>
+    </div>
+  );
+}
 const isDiscard = (a: Answers) =>
   a.vendePorWhatsApp === 'No' || a.disposicionAInvertir === 'No tengo previsto invertir por el momento.';
 
@@ -113,12 +130,14 @@ export default function App() {
   const [step, setStep] = useState(-1); // -1 intro, QUESTIONS.length = done
   const [answers, setAnswers] = useState<Answers>({});
   const [sending, setSending] = useState(false);
+  const [contact, setContact] = useState<Contact | null>(null);
 
   const submit = async (final: Answers & Partial<Contact>) => {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
-      setStep(isDiscard(final) ? DISCARD_STEP : QUESTIONS.length);
+      if (isDiscard(final)) setStep(DISCARD_STEP);
+      else window.location.href = REDIRECT_URL;
     } catch {
       toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
@@ -151,8 +170,11 @@ export default function App() {
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done />}
             {step === DISCARD_STEP && <Discard />}
+            {step === CONSENT_STEP && (
+              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact })} />
+            )}
             {step === CONTACT_STEP && (
-              <ContactForm sending={sending} onBack={() => setStep(QUESTIONS.length - 1)} onSubmit={(c) => submit({ ...answers, ...c })} />
+              <ContactForm initial={contact} sending={sending} onBack={() => setStep(QUESTIONS.length - 1)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
             )}
           </motion.div>
         </AnimatePresence>
