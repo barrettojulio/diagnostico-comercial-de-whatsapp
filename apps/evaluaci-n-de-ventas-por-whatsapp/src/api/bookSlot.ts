@@ -4,7 +4,7 @@ import { zite } from 'zitejs/db';
 import { freeSlots, SLOT_MIN } from '../lib/calendar';
 
 export default createEndpoint({
-  description: 'Agenda la auditoría en Google Calendar para un lead calificado',
+  description: 'Agenda una reunión de diagnóstico en Google Calendar para un lead calificado',
   inputSchema: z.object({ recordId: z.string(), start: z.string() }),
   outputSchema: z.object({ success: z.boolean() }),
   execute: async ({ input }) => {
@@ -20,7 +20,7 @@ export default createEndpoint({
       sendUpdates: 'all',
       conferenceDataVersion: 1,
       requestBody: {
-        summary: `Auditoría WhatsApp – ${rec.nombresCompletos ?? rec.correo}`,
+        summary: `Diagnóstico comercial – ${rec.nombresCompletos ?? rec.correo}`,
         description: `<b>WhatsApp:</b> ${rec.whatsApp ?? '—'}<br><b>Etapa:</b> ${rec.etapaDeCompra ?? '—'}/5<br><br><b>Resumen:</b><br>${(rec.resumenDelLead ?? '').replace(/</g, '&lt;').replace(/\n/g, '<br>')}`,
         start: { dateTime: start },
         end: { dateTime: end },
@@ -28,7 +28,7 @@ export default createEndpoint({
         conferenceData: { createRequest: { requestId: `aud-${rec.id}`, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
       },
     });
-    await zite.diagnosticosWhatsApp.update({ id: rec.id, record: { citaAgendada: start, etapaCrm: 'Auditoría agendada' } });
+    await zite.diagnosticosWhatsApp.update({ id: rec.id, record: { citaAgendada: start, etapaCrm: 'Reunión de diagnóstico agendada' } });
     return { success: true };
   },
 });

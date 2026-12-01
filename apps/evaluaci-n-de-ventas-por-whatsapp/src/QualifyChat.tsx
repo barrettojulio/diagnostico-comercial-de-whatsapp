@@ -1,42 +1,102 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Send } from 'lucide-react';
-import { toast } from 'sonner';
-import { qualifyChat } from 'zitejs/api';
+import { qualifyChat, type QualifyChatOutputType } from 'zitejs/api';
 
-export type ChatResult = { etapaDeCompra: number; califica: boolean; conversacionDelChat: string; diagnostico: string[]; resumenDelLead?: string };
+export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
+export type SystemLevel = NonNullable<QualificationProfile['nivelRecomendado']>;
+export const SYSTEM_LEVEL_LABELS: Record<SystemLevel, string> = {
+  whatsapp_business: 'WhatsApp Business bien organizado',
+  crm_whatsapp: 'CRM conectado a WhatsApp',
+  tienda_online: 'Tienda online',
+};
+export const SECTOR_LABELS: Record<QualificationProfile['sector'], string> = {
+  productos_online: 'Vende productos físicos online',
+  productos_local_quiere_online: 'Vende productos en local y quiere empezar online',
+  productos_local_sin_interes: 'Vende productos en local sin interés online',
+  servicios: 'Servicios',
+  bienes_raices: 'Bienes raíces',
+  software_digital: 'Software o productos digitales',
+  otro: 'Otro sector no elegible',
+  no_claro: 'Sector no claro',
+};
+export const SUPPLEMENTAL_SERVICE_LABELS: Record<QualificationProfile['serviciosComplementarios'][number], string> = {
+  asesoria_conversion: 'Asesoría de conversión',
+  capacitacion: 'Capacitación del equipo',
+  publicidad_medicion: 'Revisión de publicidad y medición',
+  automatizacion: 'Automatización de seguimiento',
+};
+export const formatQualificationProfile = (profile: QualificationProfile) => [
+  `Sector: ${SECTOR_LABELS[profile.sector]}`,
+  `Niveles actuales: ${profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'No confirmados'}`,
+  `Nivel recomendado: ${profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica'}`,
+  `Plataforma: ${profile.plataforma || 'No informada'}; CRM: ${profile.crm || 'No informado'}`,
+  `Publicidad: ${profile.inversionPublicidad || 'No informada'}; conoce costo por compra: ${profile.conoceCostoPorCompra}; costo reportado: ${profile.costoPorCompra || 'No informado'}; Meta muestra compras atribuidas: ${profile.metaMuestraCompras}`,
+  `Calificación: problema ${profile.problemaComercial ? 'sí' : 'no'}, presupuesto ≥ USD 200 ${profile.presupuestoMinimo200 ? 'sí' : 'no'}, autoridad ${profile.autoridad ? 'sí' : 'no'}, urgencia ${profile.urgencia ? 'sí' : 'no'}`,
+  `Motivo: ${profile.motivoCalificacion}`,
+  `Complementos: ${profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ') || 'Ninguno'}`,
+].join('\n');
+
+export type ChatResult = {
+  etapaDeCompra: number;
+  califica: boolean;
+  conversacionDelChat: string;
+  diagnostico: string[];
+  resumenDelLead?: string;
+  perfil: QualificationProfile;
+};
 
 type Msg = { role: 'user' | 'assistant'; content: string };
+const MAX_FOLLOW_UPS = 4;
 
-export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => void }) {
+const isYesNoQuestion = (content: string) => {
+  const question = content.match(/¿([^?]+)\?/u)?.[1]?.trim();
+  if (!question || /\s+o\s+/iu.test(question)) return false;
+  return /^(?:sabes|conoces|tienes|usas|utilizas|vendes|inviertes|puedes|quieres|planeas|estás|has|hay|existe|cuentas con|te interesa|te gustaría)\b/iu.test(question);
+};
+
+export default function QualifyChat({ initialContext, onDone }: { initialContext: string; onDone: (r: ChatResult) => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
   const [text, setText] = useState('');
+  const [requestError, setRequestError] = useState(false);
+  const [failedHistory, setFailedHistory] = useState<Msg[] | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
   const ask = async (history: Msg[]) => {
     setTyping(true);
+    setRequestError(false);
+    setFailedHistory(null);
     try {
-      const r = await qualifyChat({ messages: history });
+      const r = await qualifyChat({
+        messages: [{ role: 'user', content: initialContext }, ...history],
+      });
+      let perfil: QualificationProfile | undefined;
+      if (r.done) {
+        if (!r.perfil) throw new Error('La IA no devolvió el perfil de calificación.');
+        perfil = r.perfil;
+      }
       const all: Msg[] = [...history, { role: 'assistant', content: r.reply }];
       setMsgs(all);
-      if (r.done) {
+      if (r.done && perfil) {
         setFinished(true);
         const etapa = r.etapa ?? 1;
         setTimeout(() => onDone({
           etapaDeCompra: etapa,
-          califica: etapa >= 3,
-          conversacionDelChat: all.map((m) => `${m.role === 'assistant' ? 'Asistente' : 'Cliente'}: ${m.content}`).join('\n'),
+          califica: r.califica ?? false,
+          conversacionDelChat: `${initialContext}\n\n${all.map((m) => `${m.role === 'assistant' ? 'Asistente' : 'Cliente'}: ${m.content}`).join('\n')}`,
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
+          perfil,
         }), 1800);
       }
     } catch {
-      toast.error('No se pudo obtener respuesta. Intenta de nuevo.');
       setMsgs(history.length ? history.slice(0, -1) : history);
       if (history.length) setText(history[history.length - 1].content);
+      setFailedHistory(history);
+      setRequestError(true);
     } finally {
       setTyping(false);
     }
@@ -53,8 +113,8 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [msgs, typing]);
 
-  const send = () => {
-    const t = text.trim();
+  const send = (message = text) => {
+    const t = message.trim();
     if (!t || typing || finished) return;
     const next: Msg[] = [...msgs, { role: 'user', content: t.slice(0, 1000) }];
     setMsgs(next);
@@ -62,45 +122,122 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
     ask(next);
   };
 
+  const retry = () => {
+    if (failedHistory === null || typing) return;
+    const history = failedHistory;
+    setMsgs(history);
+    setText('');
+    ask(history);
+  };
+
+  const followUpCount = Math.min(msgs.filter((message) => message.role === 'user').length, MAX_FOLLOW_UPS);
+  const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
+  const showQuickReplies = !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
+
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-      <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
-        <div>
-          <p className="font-semibold leading-tight">Asistente de diagnóstico</p>
-          <p className="text-xs opacity-80">{typing ? 'escribiendo…' : 'en línea'}</p>
-        </div>
+    <div className="space-y-3">
+      <div className="rounded-xl border bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+        Ya revisé tus respuestas. Te haré unas preguntas breves para completar tu diagnóstico.
       </div>
-      <div className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4">
-        <AnimatePresence initial={false}>
-          {msgs.map((m, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === 'assistant' ? 'self-start rounded-tl-sm bg-card text-foreground shadow-sm' : 'self-end rounded-tr-sm bg-primary text-primary-foreground'}`}>
-              {m.content}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        {typing && (
-          <div className="flex gap-1 self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-3 shadow-sm">
-            {[0, 1, 2].map((d) => (
-              <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground"
-                animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }} />
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold leading-tight">Fernada</p>
+            <p className="text-xs opacity-80">Asistente virtual de Ecoss Lead</p>
+          </div>
+          <span className="text-right text-xs opacity-80" role="status" aria-live="polite">{typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : 'Esperando tu respuesta'}</span>
+        </div>
+        <div className="border-b px-4 py-2.5">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>Preguntas de seguimiento</span>
+            <span>{followUpCount} de {MAX_FOLLOW_UPS} máx.</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Preguntas de seguimiento respondidas"
+            aria-valuemin={0}
+            aria-valuemax={MAX_FOLLOW_UPS}
+            aria-valuenow={followUpCount}
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(followUpCount / MAX_FOLLOW_UPS) * 100}%` }} />
+          </div>
+        </div>
+        <div
+          className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
+          role="log"
+          aria-label="Conversación con el asistente de diagnóstico"
+          aria-live="polite"
+          aria-relevant="additions"
+        >
+          <AnimatePresence initial={false}>
+            {msgs.map((m, i) => (
+              <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === 'assistant' ? 'self-start rounded-tl-sm bg-card text-foreground shadow-sm' : 'self-end rounded-tr-sm bg-primary text-primary-foreground'}`}>
+                {m.content}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {typing && (
+            <div className="flex gap-1 self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-3 shadow-sm" aria-label="El asistente está preparando una respuesta">
+              {[0, 1, 2].map((d) => (
+                <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden="true"
+                  animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }} />
+              ))}
+            </div>
+          )}
+          <div ref={endRef} />
+        </div>
+        {requestError && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-destructive/5 px-4 py-3 text-sm" role="alert">
+            <span>No se pudo obtener una respuesta. Puedes intentarlo de nuevo.</span>
+            <button type="button" onClick={retry} disabled={typing} className="font-medium text-primary underline underline-offset-4 disabled:opacity-50">
+              Reintentar
+            </button>
+          </div>
+        )}
+        {showQuickReplies && (
+          <div className="flex flex-wrap gap-2 border-t px-3 py-3" role="group" aria-label="Respuestas rápidas">
+            {['Sí', 'No', 'No lo sé'].map((reply) => (
+              <button key={reply} type="button" onClick={() => send(reply)} className="rounded-full border border-primary/30 bg-background px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                {reply}
+              </button>
             ))}
           </div>
         )}
-        <div ref={endRef} />
+        {!finished && (
+          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t p-3">
+            <div className="flex items-end gap-2">
+              <label className="sr-only" htmlFor="diagnostic-chat-input">Tu respuesta</label>
+              <textarea
+                id="diagnostic-chat-input"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                maxLength={1000}
+                rows={1}
+                placeholder="Escribe tu respuesta…"
+                disabled={typing}
+                className="max-h-28 min-h-11 flex-1 resize-y rounded-2xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-60"
+              />
+              <button type="submit" disabled={typing || !text.trim()} aria-label="Enviar respuesta"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-40">
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-1.5 flex justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+              <span>Enter para enviar · Shift+Enter para nueva línea</span>
+              <span aria-live="off">{text.length}/1000</span>
+            </div>
+          </form>
+        )}
       </div>
-      {!finished && (
-        <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-center gap-2 border-t p-3">
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000}
-            placeholder="Escribe tu respuesta…" disabled={typing}
-            className="flex-1 rounded-full border border-border bg-card px-4 py-2.5 text-sm outline-none focus:border-primary disabled:opacity-60" />
-          <button type="submit" disabled={typing || !text.trim()} aria-label="Enviar"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:opacity-40">
-            <Send className="h-4 w-4" />
-          </button>
-        </form>
-      )}
     </div>
   );
 }
