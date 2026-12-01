@@ -34,7 +34,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
 
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' });
 
-export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string; fallbackUrl: string; onBooked: (iso: string) => void }) {
+export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string; fallbackUrl: string; onBooked: (iso: string, joinUrl: string) => void }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [day, setDay] = useState('');
   const [busy, setBusy] = useState('');
@@ -51,7 +51,10 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
 
   const book = async (s: string) => {
     setBusy(s);
-    try { await bookSlot({ data: { recordId, start: s } }); onBooked(s); }
+    try {
+      const result = await bookSlot({ data: { recordId, start: s } });
+      onBooked(s, result.joinUrl);
+    }
     catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo agendar.'); load(); }
     finally { setBusy(''); }
   };
@@ -60,7 +63,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
     <div className="space-y-5">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
       <h2 className="text-2xl">Agenda una reunión de diagnóstico</h2>
-      <p className="text-muted-foreground">Elige el horario que mejor te quede. En esta reunión de 30 minutos, por videollamada, revisaremos tu sistema y proceso de ventas para preparar una propuesta adecuada. Horas en tu zona horaria.</p>
+      <p className="text-muted-foreground">Elige el horario que mejor te quede. En esta reunión de 30 minutos por Zoom, revisaremos tu sistema y proceso de ventas para preparar una propuesta adecuada. Horas en tu zona horaria.</p>
       {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>

@@ -138,16 +138,23 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
   );
 }
 
-function Done({ booked }: { booked: string | null }) {
+function Done({ booked }: { booked: { start: string; joinUrl: string } | null }) {
   return (
     <div className="space-y-4 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
       <h2 className="text-2xl">{booked ? '¡Tu reunión de diagnóstico está agendada!' : '¡Gracias por completar el diagnóstico!'}</h2>
       <p className="text-muted-foreground">
         {booked
-          ? `Te esperamos el ${new Date(booked).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Te llegó una invitación a tu correo con el enlace de la videollamada.`
+          ? `Te esperamos el ${new Date(booked.start).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Te envié una invitación a tu correo con el enlace de Zoom.`
           : 'Hemos recibido tus respuestas. Pronto te contactaremos para conversar sobre tu diagnóstico.'}
       </p>
+      {booked && (
+        <Button data-btn asChild size="lg">
+          <a href={booked.joinUrl} target="_blank" rel="noopener noreferrer">
+            Entrar a la reunión de Zoom <ArrowUpRight className="ml-2 h-4 w-4" />
+          </a>
+        </Button>
+      )}
     </div>
   );
 }
@@ -182,7 +189,7 @@ function Discard() {
         </div>
       </section>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">Visita el canal de YouTube de Julio, para encontrar más ideas y estrategias en ventas digitales.</p>
+        <p className="text-sm text-muted-foreground">Encontrar más ideas y estrategias en canal de YouTube de Julio.</p>
         <Button data-btn asChild size="lg">
           <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
             Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />
@@ -241,7 +248,7 @@ export default function App() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
-  const [booked, setBooked] = useState<string | null>(null);
+  const [booked, setBooked] = useState<{ start: string; joinUrl: string } | null>(null);
 
   useEffect(() => {
     if (step >= 0 && step < QUESTIONS.length) localStorage.setItem(SAVE_KEY, JSON.stringify({ step, answers }));
@@ -323,7 +330,7 @@ export default function App() {
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
-            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} onBooked={(iso) => { setBooked(iso); setStep(QUESTIONS.length); }} />}
+            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} onBooked={(iso, joinUrl) => { setBooked({ start: iso, joinUrl }); setStep(QUESTIONS.length); }} />}
             {step === CONSENT_STEP && (
               <Consent
                 sending={sending}

@@ -46,5 +46,5 @@ export async function freeSlots() {
       slots.push(new Date(s).toISOString());
     }
   }
-  return { slots: [...new Set(slots)], cal };
+  return { slots: [...new Set(slots)], cal, timeZone: tz };
 }
