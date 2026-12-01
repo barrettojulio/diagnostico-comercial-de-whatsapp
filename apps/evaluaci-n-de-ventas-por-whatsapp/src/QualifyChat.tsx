@@ -61,7 +61,9 @@ export default function QualifyChat({ onDone }: { onDone: (r: ChatResult) => voi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx]);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [msgs, typing]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [msgs, typing]);
 
   const reply = (i: number) => {
     setMsgs((m) => [...m, { from: 'user', text: STEPS[idx].options[i] }]);
