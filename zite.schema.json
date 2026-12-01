@@ -784,6 +784,15 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "fen9tBCAYot",
+          "sdkName": "comentariosAdicionales",
+          "definition": {
+            "name": "Comentarios Adicionales",
+            "type": "long_text",
+            "template": {}
+          }
         }
       ]
     }

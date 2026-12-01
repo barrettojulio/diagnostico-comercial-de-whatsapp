@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Loader2, MessageCircle, MessageSquarePlus } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
+import { Textarea } from '@project/components/ui/textarea';
 import { Progress } from '@project/components/ui/progress';
 import { Toaster } from '@project/components/ui/sonner';
 import { toast } from 'sonner';
@@ -10,9 +11,6 @@ import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
 
 type Answers = Partial<Record<FieldKey, string>>;
-
-const LOGO_URL =
-  'https://images.fillout.com/orgid-466459/flowpublicid-5srgkunj23/widgetid-default/dqQBRBSJo3M2pPb87SS5NW/Logotipo-Julio-Barreto-(1).png';
 
 // Pide a los buscadores que no indexen la app
 if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {
@@ -25,7 +23,9 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
 function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-6">
-      <img src={LOGO_URL} alt="Julio Barreto" className="h-8 w-auto object-contain opacity-80" />
+      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+        <MessageCircle className="h-6 w-6" />
+      </div>
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
         ¿Qué tan bien estás aprovechando WhatsApp para vender?
       </h1>
@@ -48,8 +48,11 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
   const q = QUESTIONS[index];
   return (
     <div className="space-y-5">
-      <p className="text-sm font-medium text-primary">Pregunta {index + 1} de {QUESTIONS.length}</p>
-      <h2 className="text-2xl font-semibold leading-snug">{q.title}</h2>
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary"><q.icon className="h-5 w-5" /></span>
+        <p className="text-sm font-medium text-primary">Pregunta {index + 1} de {TOTAL}</p>
+      </div>
+      <h2 className="text-2xl font-semibold leading-snug">{q.title}<span className="ml-1 text-primary">*</span></h2>
       <div className="space-y-3" role="radiogroup">
         {q.options.map((opt, i) => {
           const selected = value === opt;
@@ -107,6 +110,24 @@ function Discard() {
 const DISCARD_STEP = QUESTIONS.length + 1;
 const CONTACT_STEP = QUESTIONS.length + 2;
 const CONSENT_STEP = QUESTIONS.length + 3;
+const COMMENT_STEP = QUESTIONS.length + 4;
+const TOTAL = QUESTIONS.length + 1;
+
+function Comment({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary"><MessageSquarePlus className="h-5 w-5" /></span>
+        <p className="text-sm font-medium text-primary">Pregunta {TOTAL} de {TOTAL}</p>
+      </div>
+      <h2 className="text-2xl font-semibold leading-snug">
+        ¿Hay algo más que quieras contarnos sobre tu negocio o tus ventas por WhatsApp?
+        <span className="ml-2 text-base font-normal text-muted-foreground">(opcional)</span>
+      </h2>
+      <Textarea value={value} maxLength={2000} rows={5} className="bg-card" placeholder="Escribe aquí tu comentario..." onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
 const REDIRECT_URL = 'https://juliobarreto.com/formulario-auditoria';
 
 function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: () => void }) {
@@ -133,8 +154,9 @@ export default function App() {
   const [answers, setAnswers] = useState<Answers>({});
   const [sending, setSending] = useState(false);
   const [contact, setContact] = useState<Contact | null>(null);
+  const [comment, setComment] = useState('');
 
-  const submit = async (final: Answers & Partial<Contact>, win?: Window | null) => {
+  const submit = async (final: Answers & Partial<Contact> & { comentariosAdicionales?: string }, win?: Window | null) => {
     setSending(true);
     try {
       await submitDiagnostico(final as Required<Answers>);
@@ -156,7 +178,7 @@ export default function App() {
     const next = { ...answers, [QUESTIONS[step].key]: v };
     setAnswers(next);
     if (step < QUESTIONS.length - 1) setTimeout(() => goNext(next), 250);
-    else setTimeout(() => (isDiscard(next) ? submit(next) : setStep(CONTACT_STEP)), 250);
+    else setTimeout(() => (isDiscard(next) ? submit(next) : setStep(COMMENT_STEP)), 250);
   };
 
   const goNext = (a: Answers) => {
@@ -170,7 +192,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background">
       <Toaster />
-      {inQuestions && <Progress value={((step + 1) / QUESTIONS.length) * 100} className="h-1 rounded-none" />}
+      {(inQuestions || step === COMMENT_STEP) && <Progress value={((inQuestions ? step + 1 : TOTAL) / TOTAL) * 100} className="h-1 rounded-none" />}
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-12">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
@@ -178,14 +200,21 @@ export default function App() {
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === QUESTIONS.length && <Done />}
             {step === DISCARD_STEP && <Discard />}
+            {step === COMMENT_STEP && <Comment value={comment} onChange={setComment} />}
             {step === CONSENT_STEP && (
-              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact }, window.open('', '_blank'))} />
+              <Consent sending={sending} onBack={() => setStep(CONTACT_STEP)} onSubmit={() => submit({ ...answers, ...contact, comentariosAdicionales: comment.trim() || undefined }, window.open('', '_blank'))} />
             )}
             {step === CONTACT_STEP && (
-              <ContactForm initial={contact} sending={sending} onBack={() => setStep(QUESTIONS.length - 1)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
+              <ContactForm initial={contact} sending={sending} onBack={() => setStep(COMMENT_STEP)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
             )}
           </motion.div>
         </AnimatePresence>
+        {step === COMMENT_STEP && (
+          <div className="mt-8 flex items-center justify-between">
+            <Button variant="ghost" onClick={() => setStep(QUESTIONS.length - 1)}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
+            <Button variant="outline" onClick={() => setStep(CONTACT_STEP)}>{comment.trim() ? 'Siguiente' : 'Omitir'} <ArrowRight className="ml-2 h-4 w-4" /></Button>
+          </div>
+        )}
         {inQuestions && (
           <div className="mt-8 flex items-center justify-between">
             <Button variant="ghost" onClick={() => setStep((s) => s - 1)}>
@@ -193,7 +222,7 @@ export default function App() {
             </Button>
             {isLast ? (
               <Button disabled={!answers[QUESTIONS[step].key] || sending}
-                onClick={() => (isDiscard(answers) ? submit(answers) : setStep(CONTACT_STEP))}>
+                onClick={() => (isDiscard(answers) ? submit(answers) : setStep(COMMENT_STEP))}>
                 {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {isDiscard(answers) ? 'Enviar' : 'Siguiente'}
               </Button>
             ) : (

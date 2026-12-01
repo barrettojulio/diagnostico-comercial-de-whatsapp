@@ -15,6 +15,7 @@ export default createEndpoint({
     whatsApp: z.string().max(30).optional(),
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
+    comentariosAdicionales: z.string().max(2000).optional(),
   }),
   outputSchema: z.object({ success: z.boolean() }),
   execute: async ({ input }) => {

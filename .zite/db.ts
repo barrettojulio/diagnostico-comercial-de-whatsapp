@@ -166,6 +166,7 @@ export type DiagnosticosWhatsAppRecordType = {
   whatsApp?: string;
   correo?: string;
   ciudad?: string;
+  comentariosAdicionales?: string;
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -180,6 +181,7 @@ export type DiagnosticosWhatsAppRecordInput = {
   whatsApp: string | null;
   correo: string | null;
   ciudad: string | null;
+  comentariosAdicionales: string | null;
 };
 
 export interface ZiteAuthUser {
