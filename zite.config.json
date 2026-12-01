@@ -20,6 +20,10 @@
     "github": {
       "type": "github",
       "connectionId": "svc_592467"
+    },
+    "googleAnalytics": {
+      "type": "googleAnalytics",
+      "connectionId": "svc_592499"
     }
   }
 }
