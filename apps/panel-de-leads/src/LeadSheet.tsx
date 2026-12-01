@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import Activity from './Activity';
 import { STAGES } from './Kanban';
 import { fromDateOnly, toDateOnly } from './utils';
-import type { ListLeadsOutputType } from 'zitejs/api';
+import type { ListLeadsOutputType } from './functions/listLeads.functions';
 
 export type Lead = ListLeadsOutputType['leads'][0];
 

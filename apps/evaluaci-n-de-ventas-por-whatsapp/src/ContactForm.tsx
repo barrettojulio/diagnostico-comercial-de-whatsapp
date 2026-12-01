@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { AsYouType, isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@project/components/ui/button';

@@ -9,6 +9,10 @@ declare namespace NodeJS {
     ZITE_ANTHROPIC_ACCESS_TOKEN: string;
     /** googleCalendar access token (googleCalendar) */
     ZITE_GOOGLECALENDAR_ACCESS_TOKEN: string;
+    /** github access token (github) */
+    ZITE_GITHUB_ACCESS_TOKEN: string;
+    /** clickup access token (clickup) */
+    ZITE_CLICKUP_ACCESS_TOKEN: string;
     [key: string]: string | undefined;
   }
 }

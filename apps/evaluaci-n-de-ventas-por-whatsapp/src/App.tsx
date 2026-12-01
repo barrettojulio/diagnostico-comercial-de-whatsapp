@@ -3,9 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
-import { Toaster } from '@project/components/ui/sonner';
 import { toast } from 'sonner';
-import { submitDiagnostico } from 'zitejs/api';
+import { submitDiagnostico } from './functions/submitDiagnostico.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
@@ -204,13 +203,13 @@ export default function App() {
       const perfilResumen = perfil ? `PERFIL DE CALIFICACIÓN IA\n${formatQualificationProfile(perfil)}` : undefined;
       const resumenLibre = rest.resumenDelLead?.slice(0, Math.max(0, 2000 - (perfilResumen?.length ?? 0) - 2));
       const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
-      const res = await submitDiagnostico({
+      const res = await submitDiagnostico({ data: {
         ...(rest as Required<Answers>),
         califica: true,
         resumenDelLead: resumenDelLead || undefined,
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
-      });
+      } });
       setRecordId(res.id);
       setStep(BOOKING_STEP);
     } catch {
@@ -238,7 +237,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Toaster />
       {inQuestions && <Progress value={((step + 1) / TOTAL) * 100} className="h-1 rounded-none" />}
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">

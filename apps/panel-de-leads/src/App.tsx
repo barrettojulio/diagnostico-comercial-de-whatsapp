@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { BellRing, RefreshCw, Search } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { toast } from 'sonner';
-import { Toaster } from '@project/components/ui/sonner';
 import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
-import { listLeads, updateLead } from 'zitejs/api';
+import { listLeads } from './functions/listLeads.functions';
+import { updateLead } from './functions/updateLead.functions';
 import LeadSheet, { type Lead, type LeadPatch } from './LeadSheet';
 import Kanban from './Kanban';
 import LeadTable from './LeadTable';
@@ -24,7 +24,7 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false);
   const load = (manual = false) => {
     if (manual) setRefreshing(true);
-    return listLeads({ offset: 0 }).then((r) => setLeads(r.leads))
+    return listLeads({ data: { offset: 0 } }).then((r) => setLeads(r.leads))
       .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No se pudieron cargar los leads'); })
       .finally(() => setRefreshing(false));
   };
@@ -46,7 +46,7 @@ export default function App() {
     const prev = l;
     const next = { ...l, ...patch, proximoSeguimiento: patch.proximoSeguimiento === null ? undefined : patch.proximoSeguimiento ?? l.proximoSeguimiento, valorEstimado: patch.valorEstimado === null ? undefined : patch.valorEstimado ?? l.valorEstimado } as Lead;
     setLeads((ls) => ls?.map((x) => (x.id === l.id ? next : x)) ?? null);
-    try { await updateLead({ id: l.id, ...patch }); if (patch.etapaCrm) setActivityKey((k) => k + 1); }
+    try { await updateLead({ data: { id: l.id, ...patch } }); if (patch.etapaCrm) setActivityKey((k) => k + 1); }
     catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No se pudo guardar el cambio'); }
   };
 
@@ -61,7 +61,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Toaster />
       <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">CRM de Leads</h1>
