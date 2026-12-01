@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Send } from 'lucide-react';
+import { Bot, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from 'zitejs/api';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
@@ -47,7 +47,11 @@ export type ChatResult = {
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
-const MAX_FOLLOW_UPS = 4;
+type ResponseFeedback = 'like' | 'dislike';
+const INTRO_MESSAGE: Msg = {
+  role: 'assistant',
+  content: 'Ya revisé tus respuestas. Te haré unas preguntas breves para completar tu diagnóstico.',
+};
 
 const isYesNoQuestion = (content: string) => {
   const question = content.match(/¿([^?]+)\?/u)?.[1]?.trim();
@@ -56,13 +60,15 @@ const isYesNoQuestion = (content: string) => {
 };
 
 export default function QualifyChat({ initialContext, onDone }: { initialContext: string; onDone: (r: ChatResult) => void }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>([INTRO_MESSAGE]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
   const [failedHistory, setFailedHistory] = useState<Msg[] | null>(null);
+  const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
   const endRef = useRef<HTMLDivElement>(null);
+  const responseFeedbackRef = useRef<Record<number, ResponseFeedback>>({});
   const started = useRef(false);
 
   const ask = async (history: Msg[]) => {
@@ -78,22 +84,31 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         if (!r.perfil) throw new Error('La IA no devolvió el perfil de calificación.');
         perfil = r.perfil;
       }
-      const all: Msg[] = [...history, { role: 'assistant', content: r.reply }];
+      const visibleHistory = history.length ? history : [INTRO_MESSAGE];
+      const all: Msg[] = [...visibleHistory, { role: 'assistant', content: r.reply }];
       setMsgs(all);
       if (r.done && perfil) {
         setFinished(true);
         const etapa = r.etapa ?? 1;
+        const transcript = all.map((message, index) => {
+          const speaker = message.role === 'assistant' ? 'Fernada' : 'Cliente';
+          const feedback = responseFeedbackRef.current[index];
+          const feedbackNote = feedback
+            ? `\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
+            : '';
+          return `${speaker}: ${message.content}${feedbackNote}`;
+        }).join('\n');
         setTimeout(() => onDone({
           etapaDeCompra: etapa,
           califica: r.califica ?? false,
-          conversacionDelChat: `${initialContext}\n\n${all.map((m) => `${m.role === 'assistant' ? 'Asistente' : 'Cliente'}: ${m.content}`).join('\n')}`,
+          conversacionDelChat: `${initialContext}\n\n${transcript}`,
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
           perfil,
         }), 1800);
       }
     } catch {
-      setMsgs(history.length ? history.slice(0, -1) : history);
+      setMsgs(history.length ? history.slice(0, -1) : [INTRO_MESSAGE]);
       if (history.length) setText(history[history.length - 1].content);
       setFailedHistory(history);
       setRequestError(true);
@@ -125,21 +140,21 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   const retry = () => {
     if (failedHistory === null || typing) return;
     const history = failedHistory;
-    setMsgs(history);
+    setMsgs(history.length ? history : [INTRO_MESSAGE]);
     setText('');
     ask(history);
   };
 
-  const followUpCount = Math.min(msgs.filter((message) => message.role === 'user').length, MAX_FOLLOW_UPS);
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
   const showQuickReplies = !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
+  const rateResponse = (index: number, feedback: ResponseFeedback) => {
+    const updatedFeedback = { ...responseFeedbackRef.current, [index]: feedback };
+    responseFeedbackRef.current = updatedFeedback;
+    setResponseFeedback(updatedFeedback);
+  };
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-xl border bg-card px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-        Ya revisé tus respuestas. Te haré unas preguntas breves para completar tu diagnóstico.
-      </div>
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
         <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
@@ -148,34 +163,43 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           </div>
           <span className="text-right text-xs opacity-80" role="status" aria-live="polite">{typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : 'Esperando tu respuesta'}</span>
         </div>
-        <div className="border-b px-4 py-2.5">
-          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>Preguntas de seguimiento</span>
-            <span>{followUpCount} de {MAX_FOLLOW_UPS} máx.</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Preguntas de seguimiento respondidas"
-            aria-valuemin={0}
-            aria-valuemax={MAX_FOLLOW_UPS}
-            aria-valuenow={followUpCount}
-            className="h-1.5 overflow-hidden rounded-full bg-muted"
-          >
-            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(followUpCount / MAX_FOLLOW_UPS) * 100}%` }} />
-          </div>
-        </div>
         <div
           className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
           role="log"
-          aria-label="Conversación con el asistente de diagnóstico"
+          aria-label="Conversación con Fernada, asistente virtual de Ecoss Lead"
           aria-live="polite"
           aria-relevant="additions"
         >
           <AnimatePresence initial={false}>
             {msgs.map((m, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === 'assistant' ? 'self-start rounded-tl-sm bg-card text-foreground shadow-sm' : 'self-end rounded-tr-sm bg-primary text-primary-foreground'}`}>
-                {m.content}
+                className={`flex max-w-[85%] flex-col ${m.role === 'assistant' ? 'self-start' : 'self-end'}`}>
+                <div className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === 'assistant' ? 'rounded-tl-sm bg-card text-foreground shadow-sm' : 'rounded-tr-sm bg-primary text-primary-foreground'}`}>
+                  {m.content}
+                </div>
+                {m.role === 'assistant' && i > 0 && (
+                  <div className="mt-1 flex items-center gap-1 self-start">
+                    <span className="sr-only">Valora esta respuesta:</span>
+                    <button
+                      type="button"
+                      onClick={() => rateResponse(i, 'like')}
+                      aria-label="Me gustó esta respuesta"
+                      aria-pressed={responseFeedback[i] === 'like'}
+                      className={`rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${responseFeedback[i] === 'like' ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}
+                    >
+                      <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => rateResponse(i, 'dislike')}
+                      aria-label="No me gustó esta respuesta"
+                      aria-pressed={responseFeedback[i] === 'dislike'}
+                      className={`rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${responseFeedback[i] === 'dislike' ? 'text-destructive' : 'text-muted-foreground hover:text-destructive'}`}
+                    >
+                      <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </motion.div>
             ))}
           </AnimatePresence>
@@ -214,12 +238,6 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
                 id="diagnostic-chat-input"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    send();
-                  }
-                }}
                 maxLength={1000}
                 rows={1}
                 placeholder="Escribe tu respuesta…"
@@ -232,12 +250,11 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
               </button>
             </div>
             <div className="mt-1.5 flex justify-between gap-2 px-1 text-[11px] text-muted-foreground">
-              <span>Enter para enviar · Shift+Enter para nueva línea</span>
+              <span>Usa el botón para enviar</span>
               <span aria-live="off">{text.length}/1000</span>
             </div>
           </form>
         )}
-      </div>
     </div>
   );
 }
