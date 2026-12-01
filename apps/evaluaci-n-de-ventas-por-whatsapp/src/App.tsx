@@ -15,6 +15,19 @@ import { Booking, DiagnosisResult, TIPS } from './Steps';
 
 type Answers = Partial<Record<FieldKey, string>>;
 
+// Google Tag Manager
+const GTM_ID = 'GTM-NVJ2FLNP';
+if (typeof window !== 'undefined' && !document.getElementById('gtm-script')) {
+  const w = window as unknown as { dataLayer: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  const s = document.createElement('script');
+  s.id = 'gtm-script';
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+  document.head.appendChild(s);
+}
+
 // Pide a los buscadores que no indexen la app
 if (typeof document !== 'undefined' && !document.querySelector('meta[name="robots"]')) {
   const meta = document.createElement('meta');
