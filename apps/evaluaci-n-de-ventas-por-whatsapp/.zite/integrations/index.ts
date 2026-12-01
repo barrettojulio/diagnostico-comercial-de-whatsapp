@@ -17,8 +17,10 @@ import type { Connected, NeedsConnect } from 'zitejs/runtime';
 
 export type { Connected, NeedsConnect };
 
-export type IntegrationName = never;
+export type IntegrationName = 'anthropic';
 
-export type IntegrationByName = {};
+export type IntegrationByName = {
+  'anthropic': Connected;
+};
 
 export const integrations = createIntegrationsClient<IntegrationByName>();

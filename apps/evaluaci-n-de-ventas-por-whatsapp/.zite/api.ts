@@ -2,7 +2,13 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _QualifyChatEp } from '../src/api/qualifyChat';
 import type { default as _SubmitDiagnosticoEp } from '../src/api/submitDiagnostico';
+
+type _QualifyChatCfg = typeof _QualifyChatEp;
+export type QualifyChatInputType = NonNullable<_QualifyChatCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_QualifyChatCfg['execute']>[0]['input'];
+export type QualifyChatOutputType = Awaited<ReturnType<_QualifyChatCfg['execute']>>;
+export const qualifyChat = createCaller<QualifyChatInputType, QualifyChatOutputType>('qualifyChat');
 
 type _SubmitDiagnosticoCfg = typeof _SubmitDiagnosticoEp;
 export type SubmitDiagnosticoInputType = NonNullable<_SubmitDiagnosticoCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SubmitDiagnosticoCfg['execute']>[0]['input'];
@@ -11,5 +17,6 @@ export const submitDiagnostico = createCaller<SubmitDiagnosticoInputType, Submit
 
 
 export const api = {
+  qualifyChat,
   submitDiagnostico,
 };
