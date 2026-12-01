@@ -91,7 +91,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         setFinished(true);
         const etapa = r.etapa ?? 1;
         const transcript = all.map((message, index) => {
-          const speaker = message.role === 'assistant' ? 'Asistente virtual' : 'Cliente';
+          const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
           const feedback = responseFeedbackRef.current[index];
           const feedbackNote = feedback
             ? `\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
@@ -158,14 +158,14 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         <div className="flex items-center gap-3 border-b bg-foreground px-4 py-3 text-background">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-tight">Asistente virtual</p>
+            <p className="font-semibold leading-tight">Fernanda</p>
           </div>
           <span className="text-right text-xs opacity-80" role="status" aria-live="polite">{typing ? 'Respondiendo…' : finished ? 'Diagnóstico listo' : 'Esperando tu respuesta'}</span>
         </div>
         <div
           className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
           role="log"
-          aria-label="Conversación con el asistente virtual"
+          aria-label="Conversación con Fernanda"
           aria-live="polite"
           aria-relevant="additions"
         >
