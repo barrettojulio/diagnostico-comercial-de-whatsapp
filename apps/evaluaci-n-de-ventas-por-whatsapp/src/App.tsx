@@ -112,10 +112,9 @@ const REDIRECT_URL = 'https://juliobarreto.com/formulario-auditoria';
 function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: () => void }) {
   return (
     <div className="space-y-5">
-      <p className="text-lg leading-relaxed">
-        Se usarán estos datos para ayudarte con la auditoría personalizada. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
+      <p className="leading-relaxed text-muted-foreground">
+        Se usarán estos datos para ayudarte con la auditoría personalizada. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo. Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.
       </p>
-      <p className="text-muted-foreground">Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.</p>
       <div className="flex items-center justify-between pt-3">
         <Button variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
         <Button disabled={sending} onClick={onSubmit}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enviar</Button>
