@@ -12,6 +12,10 @@
       "type": "email",
       "connectionId": "svc_395558",
       "provider": "gmail"
+    },
+    "googleCalendar": {
+      "type": "googleCalendar",
+      "connectionId": "svc_320083"
     }
   }
 }
