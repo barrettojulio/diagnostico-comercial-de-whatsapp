@@ -9,11 +9,12 @@ import { STAGES } from './Kanban';
 import { fmtMoney } from './utils';
 
 const PAGE = 25;
+const inPipeline = (l: Lead) => !!l.califica || (l.califica == null && !!(l.correo || l.whatsApp));
 
 export default function LeadTable({ leads, rows: all, onOpen }: { leads: Lead[] | null; rows: Lead[]; onOpen: (l: Lead) => void }) {
   const [etapa, setEtapa] = useState('all');
   const [page, setPage] = useState(0);
-  const filtered = all.filter((l) => etapa === 'all' || (etapa === 'nocalifica' ? !l.califica : l.califica && l.etapaCrm === etapa));
+  const filtered = all.filter((l) => etapa === 'all' || (etapa === 'nocalifica' ? !inPipeline(l) : inPipeline(l) && l.etapaCrm === etapa));
   useEffect(() => setPage(0), [etapa, all.length]);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
   const rows = filtered.slice(page * PAGE, page * PAGE + PAGE);
@@ -33,7 +34,7 @@ export default function LeadTable({ leads, rows: all, onOpen }: { leads: Lead[] 
                   <TableCell className="whitespace-nowrap text-sm">{l.fecha ? new Date(l.fecha).toLocaleDateString('es') : '—'}</TableCell>
                   <TableCell><p className="font-medium">{l.nombresCompletos || '—'}</p><p className="text-xs text-muted-foreground">{l.correo}</p></TableCell>
                   <TableCell>{l.etapaDeCompra != null ? <Badge variant={l.etapaDeCompra >= 4 ? 'default' : 'secondary'}>{l.etapaDeCompra}/5</Badge> : '—'}</TableCell>
-                  <TableCell className="text-sm">{l.califica ? l.etapaCrm : 'No califica'}</TableCell>
+                  <TableCell className="text-sm">{inPipeline(l) ? l.etapaCrm : 'No califica'}</TableCell>
                   <TableCell className="text-sm">{l.valorEstimado != null ? fmtMoney(l.valorEstimado) : '—'}</TableCell>
                   <TableCell className="text-sm">{l.origen || '—'}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{l.citaAgendada ? new Date(l.citaAgendada).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</TableCell>

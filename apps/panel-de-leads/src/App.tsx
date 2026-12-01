@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BellRing, Search } from 'lucide-react';
+import { BellRing, RefreshCw, Search } from 'lucide-react';
+import { Button } from '@project/components/ui/button';
 import { toast } from 'sonner';
 import { Toaster } from '@project/components/ui/sonner';
 import { Input } from '@project/components/ui/input';
@@ -11,18 +12,34 @@ import Kanban from './Kanban';
 import LeadTable from './LeadTable';
 import { fmtMoney, isDue } from './utils';
 
+// En el embudo: leads que califican o que dejaron datos de contacto
+const inPipeline = (l: Lead) => !!l.califica || (l.califica == null && !!(l.correo || l.whatsApp));
+
 export default function App() {
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [q, setQ] = useState('');
   const [selId, setSelId] = useState<string | null>(null);
   const [activityKey, setActivityKey] = useState(0);
 
-  useEffect(() => { listLeads({ offset: 0 }).then((r) => setLeads(r.leads)).catch(() => { setLeads([]); toast.error('No se pudieron cargar los leads'); }); }, []);
+  const [refreshing, setRefreshing] = useState(false);
+  const load = (manual = false) => {
+    if (manual) setRefreshing(true);
+    return listLeads({ offset: 0 }).then((r) => setLeads(r.leads))
+      .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No se pudieron cargar los leads'); })
+      .finally(() => setRefreshing(false));
+  };
+  useEffect(() => {
+    load(true);
+    const id = setInterval(() => document.visibilityState === 'visible' && load(), 30000);
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => { clearInterval(id); window.removeEventListener('focus', onFocus); };
+  }, []);
 
   const search = useMemo(() => (leads ?? []).filter((l) =>
     `${l.nombresCompletos ?? ''} ${l.correo ?? ''} ${l.whatsApp ?? ''} ${l.ciudad ?? ''} ${l.origen ?? ''}`.toLowerCase().includes(q.toLowerCase())), [leads, q]);
-  const pipeline = search.filter((l) => l.califica);
-  const due = (leads ?? []).filter((l) => l.califica && isDue(l.proximoSeguimiento) && l.etapaCrm !== 'Ganado' && l.etapaCrm !== 'Perdido');
+  const pipeline = search.filter(inPipeline);
+  const due = (leads ?? []).filter((l) => inPipeline(l) && isDue(l.proximoSeguimiento) && l.etapaCrm !== 'Ganado' && l.etapaCrm !== 'Perdido');
   const sel = leads?.find((l) => l.id === selId) ?? null;
 
   const update = async (l: Lead, patch: LeadPatch) => {
@@ -34,7 +51,7 @@ export default function App() {
   };
 
   const ls = leads ?? [];
-  const open = ls.filter((l) => l.califica && l.etapaCrm !== 'Perdido' && l.etapaCrm !== 'Ganado');
+  const open = ls.filter((l) => inPipeline(l) && l.etapaCrm !== 'Perdido' && l.etapaCrm !== 'Ganado');
   const stats = [
     ['Leads totales', String(ls.length)],
     ['En embudo', String(open.length)],
@@ -46,7 +63,10 @@ export default function App() {
     <div className="min-h-screen bg-background">
       <Toaster />
       <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8">
-        <h1 className="text-2xl font-bold">CRM de Leads</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">CRM de Leads</h1>
+          <Button variant="outline" size="sm" onClick={() => load(true)} disabled={refreshing}><RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Actualizar</Button>
+        </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {stats.map(([k, v]) => <div key={k} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{k}</p><p className="text-2xl font-bold">{leads ? v : '–'}</p></div>)}
         </div>
