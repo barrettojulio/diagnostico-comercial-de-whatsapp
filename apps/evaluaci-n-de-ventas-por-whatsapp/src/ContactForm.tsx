@@ -47,7 +47,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
     <form onSubmit={handle} noValidate className="space-y-5">
       <div className="space-y-2">
         <h2 className="text-2xl font-semibold leading-snug">Información de contacto</h2>
-        <p className="text-muted-foreground">Usaremos tu información para preparar tu diagnóstico y compartirte contenido útil sobre ventas y marketing.</p>
+        <p className="text-muted-foreground">Usaré tu información para preparar tu diagnóstico y compartir contigo contenido útil sobre ventas y marketing.</p>
       </div>
       {FIELDS.map((f) => (
         <div key={f.key} className="space-y-1.5">
@@ -65,7 +65,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
           {errors[f.key] && <p className="text-sm text-destructive">{errors[f.key]}</p>}
         </div>
       ))}
-      <p className="text-xs text-muted-foreground">🔒 No te enviaremos spam; solo te contactaremos por tu diagnóstico.</p>
+      <p className="text-xs text-muted-foreground">🔒 No te enviaré spam; solo te escribiré sobre tu diagnóstico y contenido útil de ventas.</p>
       <div className="flex items-center justify-between pt-3">
         <Button data-btn type="button" variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
         <Button data-btn type="submit" disabled={sending}>Siguiente <ArrowRight className="ml-2 h-4 w-4" /></Button>

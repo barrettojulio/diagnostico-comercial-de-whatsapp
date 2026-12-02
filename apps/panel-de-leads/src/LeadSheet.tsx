@@ -61,7 +61,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
         if (result.synchronized) onBookingConfirmed();
       })
       .catch((error) => {
-        const message = error instanceof Error ? error.message : 'No pudimos consultar la pre-reserva.';
+        const message = error instanceof Error ? error.message : 'No pude consultar la pre-reserva.';
         if (active) setPendingError(message);
       })
       .finally(() => { if (active) setPendingLoading(false); });
@@ -76,10 +76,10 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
       setConfirmedStart(result.start);
       setBookingSynchronized(true);
       setPendingBooking(null);
-      toast.success('Confirmamos el pago y enviamos la invitación de Zoom al correo del lead.');
+      toast.success('Confirmé el pago y envié la invitación de Zoom al correo del lead.');
       onBookingConfirmed();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No pudimos confirmar el pago.');
+      toast.error(error instanceof Error ? error.message : 'No pude confirmar el pago.');
     } finally {
       setConfirmingPayment(false);
     }
@@ -113,7 +113,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                 <p className="text-[11px] text-muted-foreground">Registraremos una estimación; al marcar Ganado confirmarás el monto real.</p></div>
             </div>
             <Section title="Pago y pre-reserva">
-              {pendingLoading ? <p className="text-sm text-muted-foreground">Estamos consultando el estado del pago…</p>
+              {pendingLoading ? <p className="text-sm text-muted-foreground">Estoy consultando el estado del pago…</p>
                 : pendingError ? <p role="alert" className="text-sm text-destructive">{pendingError}</p>
                 : pendingBooking ? (
                   <div className="space-y-3 rounded-lg border p-3">
@@ -122,7 +122,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                     <Row k="Método" v={pendingBooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'PayPhone'} />
                     <Row k="Total por validar" v="USD 25,00 (IVA incluido)" />
                     <Row k="Vence" v={new Date(pendingBooking.expiresAt).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })} />
-                    <p className="text-xs text-muted-foreground">Antes de confirmar, verifica que recibimos el pago. Al confirmarlo, crearemos la reunión de Zoom y enviaremos la invitación.</p>
+                    <p className="text-xs text-muted-foreground">Antes de confirmar, verifica que el pago se haya recibido. Al confirmarlo, crearé la reunión de Zoom y enviaré la invitación.</p>
                     <Button data-btn className="w-full" disabled={confirmingPayment} onClick={confirm}>
                       {confirmingPayment && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       Confirmar pago recibido y enviar invitación
@@ -130,7 +130,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                   </div>
                 ) : appointmentForDisplay ? (
                   <p className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Cita confirmada: {new Date(appointmentForDisplay).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                ) : <p className="text-sm text-muted-foreground">No encontramos una pre-reserva pendiente de pago.</p>}
+                ) : <p className="text-sm text-muted-foreground">No hay una pre-reserva pendiente de pago.</p>}
             </Section>
             <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">
@@ -138,7 +138,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
               <Row k="Cita" v={appointmentForDisplay ? new Date(appointmentForDisplay).toLocaleString('es') : undefined} />
               {lead.whatsApp && <a className="text-sm font-medium text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${lead.whatsApp.replace(/\D/g, '')}`}>Escribir por WhatsApp</a>}
             </Section>
-            <Section title="Resumen y perfil de calificación (IA)"><p className="whitespace-pre-wrap text-sm">{lead.resumenDelLead || '—'}</p></Section>
+            <Section title="Resumen y perfil de calificación"><p className="whitespace-pre-wrap text-sm">{lead.resumenDelLead || '—'}</p></Section>
             <Section title="Diagnóstico mostrado al lead"><p className="whitespace-pre-wrap text-sm">{lead.diagnosticoPersonalizado || '—'}</p></Section>
             <Section title="Respuestas">
               <Row k="Vende por WhatsApp" v={lead.vendePorWhatsApp} /><Row k="Tipo" v={lead.tipoDeWhatsApp} /><Row k="Productos" v={lead.comoMuestraProductos} />
@@ -157,7 +157,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                   <AlertDialogHeader>
                     <AlertDialogTitle>¿Eliminar este lead?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Al eliminar a {lead.nombresCompletos || lead.correo || 'este lead'} del CRM, cancelaremos sus pre-reservas y citas de Google Calendar, y sus reuniones de Zoom asociadas. No podemos revertir un evento Purchase que ya enviamos a Stape.
+                      Al eliminar a {lead.nombresCompletos || lead.correo || 'este lead'} del CRM, cancelaré sus pre-reservas y citas de Google Calendar, además de sus reuniones de Zoom asociadas. No puedo revertir un evento Purchase que ya envié a Stape.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

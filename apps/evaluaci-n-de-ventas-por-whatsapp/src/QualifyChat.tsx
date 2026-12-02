@@ -50,7 +50,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const INTRO_MESSAGE: Msg = {
   role: 'assistant',
-  content: 'Hola, soy Fernanda, asistente virtual de Ecoss Lead. Ya revisamos tus respuestas y te haremos unas preguntas breves para darte un diagnóstico inicial.',
+  content: 'Hola, soy Fernanda. Ya leí tus respuestas y te haré unas preguntas breves para darte un diagnóstico inicial.',
 };
 
 const isYesNoQuestion = (content: string) => {
@@ -80,7 +80,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
       } });
       let perfil: QualificationProfile | undefined;
       if (r.done) {
-        if (!r.perfil) throw new Error('La IA no devolvió el perfil de calificación.');
+        if (!r.perfil) throw new Error('El chat no devolvió el perfil de calificación.');
         perfil = r.perfil;
       }
       const visibleHistory = history.length ? history : [INTRO_MESSAGE];
@@ -167,7 +167,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           </motion.span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">Fernanda</p>
-            <p className="text-xs opacity-80">Asistente virtual</p>
+            <p className="text-xs opacity-80">Diagnóstico personalizado</p>
           </div>
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
             {typing
@@ -229,7 +229,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         </div>
         {requestError && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-destructive/5 px-4 py-3 text-sm" role="alert">
-            <span>No pudimos obtener una respuesta. Inténtalo de nuevo.</span>
+            <span>No pude obtener una respuesta. Inténtalo de nuevo.</span>
             <button type="button" onClick={retry} disabled={typing} className="font-medium text-primary underline underline-offset-4 disabled:opacity-50">
               Reintentar
             </button>

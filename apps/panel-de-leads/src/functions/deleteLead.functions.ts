@@ -46,7 +46,7 @@ export const deleteLead = signedInFn({
     const calendar = await calendarClient();
     const events = await listLeadBookingEvents(calendar, data.id);
     if (events.some((event) => !event.id)) {
-      throw new Error('No pudimos identificar una reserva de este lead en Google Calendar; revisa el evento antes de eliminarlo.');
+      throw new Error('No pude identificar una reserva de este lead en Google Calendar; revisa el evento antes de eliminarlo.');
     }
 
     const confirmedEvents = events.filter((event) =>
@@ -54,7 +54,7 @@ export const deleteLead = signedInFn({
     );
     const meetingIds = confirmedEvents.map(getZoomMeetingId);
     if (meetingIds.some((meetingId) => meetingId === null)) {
-      throw new Error('No pudimos identificar una reunión de Zoom asociada; revisa el evento antes de eliminar el lead.');
+      throw new Error('No pude identificar una reunión de Zoom asociada; revisa el evento antes de eliminar el lead.');
     }
 
     const uniqueMeetingIds = new Set(meetingIds.filter((meetingId): meetingId is string => meetingId !== null));

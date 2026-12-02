@@ -69,30 +69,30 @@ function Intro({ onStart }: { onStart: () => void }) {
     <div className="space-y-7">
       <span className="eyebrow">Diagnóstico · Ventas por WhatsApp</span>
       <h1 className="text-[2.5rem] leading-[1.02] tracking-[-0.045em] sm:text-5xl">
-        Descubramos qué puede estar frenando tus ventas <span className="em-accent">online</span>.
+        Te mostraré qué puede estar frenando tus ventas <span className="em-accent">online</span>.
       </h1>
       <p className="max-w-md text-muted-foreground">
-        En Ecoss Lead ayudamos a negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
+        Trabajo con negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
         redes sociales o una tienda online: ropa, calzado, tecnología, ferretería, repuestos, cosmética y artículos para el hogar.
       </p>
-      <p className="max-w-md text-muted-foreground">Te haremos unas preguntas rápidas y prepararemos un diagnóstico inicial con IA para identificar oportunidades de mejora en tu negocio.</p>
+      <p className="max-w-md text-muted-foreground">Te haré unas preguntas rápidas y prepararé un diagnóstico inicial para identificar oportunidades de mejora en tu negocio.</p>
       <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border bg-border">
-        <div className="min-w-0 bg-card p-3 sm:p-4">
-          <p className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">20+</p>
+        <div className="flex min-h-[7.5rem] min-w-0 flex-col justify-center bg-card p-3 sm:min-h-[8rem] sm:p-4">
+          <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">20+</p>
           <p className="mono-label mt-1 text-muted-foreground">Negocios diagnosticados</p>
         </div>
-        <div className="flex min-w-0 flex-col justify-center bg-card p-3 sm:p-4">
+        <div className="flex min-h-[7.5rem] min-w-0 flex-col justify-center bg-card p-3 sm:min-h-[8rem] sm:p-4">
           <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">Sin costo</p>
           <p className="mono-label mt-1 text-muted-foreground">Diagnóstico inicial</p>
         </div>
-        <div className="min-w-0 bg-card p-3 sm:p-4">
-          <p className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">USD 25</p>
+        <div className="flex min-h-[7.5rem] min-w-0 flex-col justify-center bg-card p-3 sm:min-h-[8rem] sm:p-4">
+          <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">USD 25</p>
           <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo</p>
         </div>
       </div>
       <div className="space-y-3">
         <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
-          Iniciar mi diagnóstico con IA <ArrowUpRight className="ml-1 h-4 w-4" />
+          Empezar mi diagnóstico <ArrowUpRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
     </div>
@@ -100,12 +100,12 @@ function Intro({ onStart }: { onStart: () => void }) {
 }
 
 const QUESTION_PROGRESS_HINTS = [
-  'Empecemos por tus ventas',
-  'Conozcamos tu WhatsApp',
-  'Veamos tus productos',
-  'Ahora, tu proceso de pedidos',
-  'Hablemos de tus anuncios',
-  'Cerramos con tus planes',
+  'Empezaré por tus ventas',
+  'Te preguntaré por WhatsApp',
+  'Te preguntaré por tus productos',
+  'Revisaré tu proceso de pedidos',
+  'Te preguntaré por tus anuncios',
+  'Terminaré con tus planes',
 ];
 
 function Question({ index, value, onSelect }: { index: number; value?: string; onSelect: (v: string) => void }) {
@@ -151,14 +151,14 @@ function Discard() {
         <Lightbulb className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <p className="mono-label text-muted-foreground">POR AHORA, NO CONTINUAREMOS CON TU DIAGNÓSTICO</p>
+        <p className="mono-label text-muted-foreground">POR AHORA, NO CONTINUARÉ CON TU DIAGNÓSTICO</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
-          Por lo que nos contaste, creemos que quizá este no sea el momento adecuado para ayudarte. Mientras tanto, queremos compartirte algunas ideas prácticas:
+          Por lo que me contaste, creo que quizá este no sea el momento adecuado para ayudarte. Mientras tanto, quiero compartirte algunas ideas prácticas:
         </p>
       </div>
       <section className="space-y-3 text-left">
-        <h3 className="font-semibold">Si estuviéramos en tu lugar, empezaríamos por aquí</h3>
+        <h3 className="font-semibold">Si estuviera en tu lugar, empezaría por aquí</h3>
         <div className="space-y-3">
           {TIPS.map((tip, index) => {
             const TipIcon = DISCARD_TIP_ICONS[index] ?? Lightbulb;
@@ -174,10 +174,10 @@ function Discard() {
         </div>
       </section>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">También compartimos más ideas y estrategias en el canal de YouTube de Julio.</p>
+        <p className="text-sm text-muted-foreground">También comparto ideas y estrategias prácticas en YouTube.</p>
         <Button data-btn asChild size="lg">
           <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
-            Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />
+            Ver más ideas <ArrowUpRight className="ml-2 h-4 w-4" />
           </a>
         </Button>
       </div>
@@ -208,13 +208,13 @@ function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () =
   return (
     <div className="space-y-5">
       <p className="leading-relaxed text-muted-foreground">
-        Usaremos estos datos para preparar tu diagnóstico personalizado y enviarte contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
+        Usaré estos datos para preparar tu diagnóstico personalizado y enviarte contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
       </p>
       <p className="leading-relaxed text-muted-foreground">
-        Al continuar, aceptas que compartamos tu nombre, correo y WhatsApp con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
+        Al continuar, autorizas que comparta tu nombre, correo y WhatsApp con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
       </p>
       <p className="leading-relaxed text-muted-foreground">
-        Si ya no quieres recibir estos contenidos, podrás darte de baja con un solo clic desde cualquiera de nuestros correos; te facilitaremos el proceso.
+        Si ya no quieres recibir estos contenidos, podrás darte de baja con un solo clic desde cualquiera de los correos que te envíe.
       </p>
       <div className="flex items-center justify-between pt-3">
         <Button data-btn variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
@@ -249,7 +249,7 @@ export default function App() {
     setSending(true);
     try {
       const { diagnostico, perfil, ...rest } = final;
-      const perfilResumen = perfil ? `PERFIL DE CALIFICACIÓN IA\n${formatQualificationProfile(perfil)}` : undefined;
+      const perfilResumen = perfil ? `PERFIL DE CALIFICACIÓN\n${formatQualificationProfile(perfil)}` : undefined;
       const resumenLibre = rest.resumenDelLead?.slice(0, Math.max(0, 2000 - (perfilResumen?.length ?? 0) - 2));
       const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
       const res = await submitDiagnostico({ data: {
@@ -264,7 +264,7 @@ export default function App() {
       setRecordId(res.id);
       setStep(BOOKING_STEP);
     } catch {
-      toast.error('No pudimos enviar tus respuestas. Inténtalo de nuevo.');
+      toast.error('No pude enviar tus respuestas. Inténtalo de nuevo.');
     } finally {
       setSending(false);
     }

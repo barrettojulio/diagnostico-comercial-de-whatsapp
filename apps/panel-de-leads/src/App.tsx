@@ -30,7 +30,7 @@ export default function App() {
   const load = (manual = false) => {
     if (manual) setRefreshing(true);
     return listLeads({ data: { offset: 0 } }).then((r) => setLeads(r.leads))
-      .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No pudimos cargar los leads.'); })
+      .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No pude cargar los leads.'); })
       .finally(() => setRefreshing(false));
   };
   useEffect(() => {
@@ -59,17 +59,17 @@ export default function App() {
       const result = await updateLead({ data: { id: l.id, ...patch } });
       if (patch.etapaCrm) setActivityKey((k) => k + 1);
       if (result.purchaseTracking === 'failed') {
-        toast.error('Guardamos el lead como Ganado, pero no pudimos enviar Purchase a Stape. Cambia la etapa y vuelve a Ganado para reintentarlo.');
+        toast.error('Guardé el lead como Ganado, pero no pude enviar Purchase a Stape. Cambia la etapa y vuelve a Ganado para reintentarlo.');
       }
       return true;
     }
-    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No pudimos guardar el cambio.'); return false; }
+    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No pude guardar el cambio.'); return false; }
   };
 
   const update = (l: Lead, patch: LeadPatch) => {
     if (patch.etapaCrm === 'Ganado') {
       if (!l.califica) {
-        toast.error('Solo podemos marcar como Ganado a los leads calificados.');
+        toast.error('Solo puedo marcar como Ganado a los leads calificados.');
         return;
       }
       setWonLead(l);
@@ -99,10 +99,10 @@ export default function App() {
       setLeads((ls) => ls?.filter((item) => item.id !== l.id) ?? null);
       setActivityKey((k) => k + 1);
       if (selId === l.id) setSelId(null);
-      toast.success('Eliminamos el lead y cancelamos sus citas asociadas.');
+      toast.success('Eliminé el lead y cancelé sus citas asociadas.');
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No pudimos eliminar el lead.');
+      toast.error(error instanceof Error ? error.message : 'No pude eliminar el lead.');
       return false;
     }
   };
@@ -121,7 +121,7 @@ export default function App() {
       <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8">
         <div className="flex items-end justify-between gap-3">
           <div className="space-y-2">
-            <span className="eyebrow">Sistema de ventas · Ecoss Lead</span>
+            <span className="eyebrow">Sistema de ventas</span>
             <h1 className="text-2xl font-bold">CRM de leads</h1>
           </div>
           <Button data-btn variant="outline" size="sm" onClick={() => load(true)} disabled={refreshing}><RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Actualizar</Button>
@@ -164,7 +164,7 @@ export default function App() {
           <DialogHeader>
             <DialogTitle>Confirmar venta</DialogTitle>
             <DialogDescription>
-              Necesitamos que ingreses el monto real acordado con {wonLead?.nombresCompletos || 'este lead'}. Lo guardaremos con la etapa Ganado y lo usaremos para registrar la venta.
+              Necesito que ingreses el monto real acordado con {wonLead?.nombresCompletos || 'este lead'}. Lo guardaré con la etapa Ganado y lo usaré para registrar la venta.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(event) => void confirmWon(event)} className="space-y-4">

@@ -6,6 +6,7 @@ export const SLOT_MIN = 45;
 export const BUFFER_MIN = 15;
 const START_H = 9, END_H = 18, DAYS = 15;
 const MIDDAY_BREAK_HOUR = 13;
+const WORKING_HOURS = [[START_H, MIDDAY_BREAK_HOUR], [MIDDAY_BREAK_HOUR + 1, END_H]] as const;
 export const PAYMENT_HOLD_TYPE = 'ecoss-payment-hold';
 export const CONFIRMED_DIAGNOSIS_TYPE = 'ecoss-confirmed-diagnosis';
 const HOLD_LOOKAHEAD_MS = (DAYS + 2) * 86400_000;
@@ -27,6 +28,41 @@ function tzOffsetMs(ts: number, tz: string) {
 function zoned(y: number, m: number, d: number, h: number, min: number, tz: string) {
   const guess = Date.UTC(y, m, d, h, min);
   return guess - tzOffsetMs(guess, tz);
+}
+
+export function addBusinessHours(startTime: number, hours: number, tz: string) {
+  if (!Number.isFinite(startTime) || !Number.isFinite(hours) || hours <= 0) {
+    throw new Error('Necesito una hora de inicio y una duración válidas.');
+  }
+
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date(startTime));
+  const part = (type: string) => Number(dateParts.find((item) => item.type === type)?.value);
+  const year = part('year');
+  const month = part('month');
+  const day = part('day');
+  let remaining = hours * 3600_000;
+  let cursor = startTime;
+
+  for (let dayOffset = 0; dayOffset < 14 && remaining > 0; dayOffset++) {
+    const localDate = new Date(Date.UTC(year, month - 1, day + dayOffset));
+    const weekday = localDate.getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+
+    for (const [startHour, endHour] of WORKING_HOURS) {
+      const intervalStart = zoned(localDate.getUTCFullYear(), localDate.getUTCMonth(), localDate.getUTCDate(), startHour, 0, tz);
+      const intervalEnd = zoned(localDate.getUTCFullYear(), localDate.getUTCMonth(), localDate.getUTCDate(), endHour, 0, tz);
+      const segmentStart = Math.max(cursor, intervalStart);
+      const available = intervalEnd - segmentStart;
+      if (available <= 0) continue;
+      if (remaining <= available) return segmentStart + remaining;
+      remaining -= available;
+      cursor = intervalEnd;
+    }
+  }
+
+  throw new Error('No pude calcular el vencimiento dentro del horario laboral.');
 }
 
 async function listPaymentHoldEvents(cal: calendar_v3.Calendar, leadId?: string, now = Date.now()) {
@@ -180,7 +216,7 @@ export async function freeSlots() {
   const fb = await cal.freebusy.query({ requestBody: { timeMin: new Date(now).toISOString(), timeMax: new Date(end).toISOString(), items: [{ id: 'primary' }] } });
   const primaryCalendar = fb.data.calendars?.primary;
   if (!primaryCalendar || primaryCalendar.errors?.length) {
-    throw new Error('No pudimos consultar la disponibilidad de Google Calendar.');
+    throw new Error('No pude consultar la disponibilidad de Google Calendar.');
   }
   const calendarBusy = (primaryCalendar.busy ?? []).map((busy) => {
     const start = Date.parse(busy.start ?? '');

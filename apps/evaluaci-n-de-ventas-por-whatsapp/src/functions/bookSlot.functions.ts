@@ -6,6 +6,7 @@ import {
   getAppointmentSyncPatch,
   listConfirmedDiagnosisEvents,
   listPendingPaymentHolds,
+  addBusinessHours,
   PAYMENT_HOLD_TYPE,
   SLOT_MIN,
 } from '../lib/calendar';
@@ -29,7 +30,7 @@ export const bookSlot = publicFn({
   .handler(async ({ data: input }) => {
     const rec = await zite.diagnosticosWhatsApp.findOne({ id: input.recordId });
     if (!rec || !rec.califica || !rec.correo) throw new Error('No se puede agendar para este registro.');
-    const { slots, cal } = await freeSlots();
+    const { slots, cal, timeZone } = await freeSlots();
     const confirmedEvents = await listConfirmedDiagnosisEvents(cal, rec.id, rec.citaAgendada);
     if (confirmedEvents.length > 1) {
       throw new Error('Este lead tiene más de una cita confirmada; revisa Google Calendar y el CRM antes de agendar.');
@@ -53,7 +54,7 @@ export const bookSlot = publicFn({
     if (!slots.includes(start)) throw new Error('Ese horario ya no está disponible. Elige otro.');
     const end = new Date(Date.parse(start) + SLOT_MIN * 60_000).toISOString();
     const now = Date.now();
-    const expiresAt = Math.min(now + 8 * 3600_000, Date.parse(start) - 30 * 60_000);
+    const expiresAt = Math.min(addBusinessHours(now, 4, timeZone), Date.parse(start) - 30 * 60_000);
     const paymentMethodLabel = input.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'tarjeta mediante PayPhone';
     let calendarEventId: string | undefined;
     const holdDetails = {
@@ -99,7 +100,7 @@ export const bookSlot = publicFn({
       }
     }
     if (!calendarEventId) {
-      throw new Error('No pudimos renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
+      throw new Error('No pude renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
     }
     return { success: true, start, expiresAt: new Date(expiresAt).toISOString(), paymentMethod: input.paymentMethod };
   });

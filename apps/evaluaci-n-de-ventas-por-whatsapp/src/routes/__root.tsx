@@ -10,7 +10,7 @@ export const Route = createRootRouteWithContext<ZiteRouterContext>()({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' },
       { name: 'theme-color', content: '#F6F1E9' },
-      { title: 'Diagnóstico de ventas por WhatsApp | Julio Barreto' },
+      { title: 'Diagnóstico de ventas por WhatsApp' },
     ],
     links: [
       { rel: 'icon', type: 'image/png', href: 'https://images.fillout.com/orgid-466459/flowpublicid-5srgkunj23/widgetid-default/tov87n1z7WrxboZNguNEH2/Favicon-JB-v6.png' },
