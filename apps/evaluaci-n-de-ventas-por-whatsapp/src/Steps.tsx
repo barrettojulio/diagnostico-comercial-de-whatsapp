@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { es } from 'date-fns/locale';
-import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, Check, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, CalendarDays, Check, Clock3, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, buttonVariants } from '@project/components/ui/button';
 import { Calendar } from '@project/components/ui/calendar';
@@ -280,7 +280,16 @@ export function Booking({ recordId }: { recordId: string }) {
                     {chosenDate && (
                       <section className="space-y-3 rounded-xl border bg-card p-4">
                         <h3 className="font-semibold">Confirma la fecha y el total</h3>
-                        <p className="text-sm"><span className="font-medium">Fecha y hora elegidas:</span> {summaryDate(selectedSlot)}</p>
+                        <div className="space-y-2 text-sm">
+                          <p className="flex items-start gap-2">
+                            <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <span><span className="font-medium">Fecha:</span> {chosenDate.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                          </p>
+                          <p className="flex items-start gap-2">
+                            <Clock3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <span><span className="font-medium">Hora:</span> {chosenDate.toLocaleTimeString('es-EC', { hour: 'numeric', minute: '2-digit' })}</span>
+                          </p>
+                        </div>
                         <dl className="space-y-2 text-sm">
                           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Diagnóstico antes de IVA</dt><dd>USD 21,74</dd></div>
                           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
