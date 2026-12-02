@@ -82,10 +82,13 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
           <p className="mono-label mt-1 text-muted-foreground">Negocios diagnosticados</p>
         </div>
         <div className="bg-card p-4">
-          <p className="text-3xl font-semibold tracking-[-0.04em]">Gratis</p>
-          <p className="mono-label mt-1 text-muted-foreground">Sin compromiso</p>
+          <p className="text-3xl font-semibold tracking-[-0.04em]">USD 25</p>
+          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo opcional</p>
         </div>
       </div>
+      <p className="max-w-md text-sm text-muted-foreground">
+        El diagnóstico inicial por chat es gratuito. Si quieres profundizar, te ofrecemos una sesión completa por Zoom de 45 minutos por USD 25, IVA incluido; es opcional.
+      </p>
       <div className="space-y-3">
         <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
           Hacer mi diagnóstico <ArrowUpRight className="ml-1 h-4 w-4" />
