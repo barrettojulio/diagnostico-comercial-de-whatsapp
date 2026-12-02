@@ -40,6 +40,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
   const [pendingError, setPendingError] = useState('');
   const [confirmingPayment, setConfirmingPayment] = useState(false);
   const [confirmedStart, setConfirmedStart] = useState<string | null>(null);
+  const [bookingSynchronized, setBookingSynchronized] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -49,9 +50,16 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
     setPendingBooking(null);
     setPendingError('');
     setConfirmedStart(null);
+    setBookingSynchronized(false);
     setPendingLoading(true);
     getPendingBooking({ data: { leadId: lead.id } })
-      .then((result) => { if (active) setPendingBooking(result.hold); })
+      .then((result) => {
+        if (!active) return;
+        setPendingBooking(result.hold);
+        setConfirmedStart(result.appointmentStart);
+        setBookingSynchronized(true);
+        if (result.synchronized) onBookingConfirmed();
+      })
       .catch((error) => {
         const message = error instanceof Error ? error.message : 'No se pudo consultar la pre-reserva.';
         if (active) setPendingError(message);
@@ -66,6 +74,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
     try {
       const result = await confirmPayment({ data: { leadId: lead.id } });
       setConfirmedStart(result.start);
+      setBookingSynchronized(true);
       setPendingBooking(null);
       toast.success('Pago confirmado. La invitación de Zoom se envió al correo del lead.');
       onBookingConfirmed();
@@ -75,6 +84,10 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
       setConfirmingPayment(false);
     }
   };
+
+  const appointmentForDisplay = bookingSynchronized
+    ? confirmedStart
+    : confirmedStart ?? (lead?.citaAgendada ? new Date(lead.citaAgendada).toISOString() : null);
 
   return (
     <Sheet open={!!lead} onOpenChange={(o) => !o && onClose()}>
@@ -115,14 +128,14 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                       Confirmar pago recibido y enviar invitación
                     </Button>
                   </div>
-                ) : confirmedStart || lead.citaAgendada ? (
-                  <p className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Cita confirmada: {new Date(confirmedStart ?? lead.citaAgendada!).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                ) : appointmentForDisplay ? (
+                  <p className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Cita confirmada: {new Date(appointmentForDisplay).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                 ) : <p className="text-sm text-muted-foreground">No hay una pre-reserva pendiente de pago.</p>}
             </Section>
             <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">
               <Row k="WhatsApp" v={lead.whatsApp} /><Row k="Correo" v={lead.correo} /><Row k="Ciudad" v={lead.ciudad} /><Row k="Origen" v={lead.origen} />
-              <Row k="Cita" v={lead.citaAgendada ? new Date(lead.citaAgendada).toLocaleString('es') : undefined} />
+              <Row k="Cita" v={appointmentForDisplay ? new Date(appointmentForDisplay).toLocaleString('es') : undefined} />
               {lead.whatsApp && <a className="text-sm font-medium text-primary underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${lead.whatsApp.replace(/\D/g, '')}`}>Escribir por WhatsApp</a>}
             </Section>
             <Section title="Resumen y perfil de calificación (IA)"><p className="whitespace-pre-wrap text-sm">{lead.resumenDelLead || '—'}</p></Section>

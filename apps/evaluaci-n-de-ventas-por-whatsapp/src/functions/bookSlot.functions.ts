@@ -1,7 +1,14 @@
 import { z } from 'zod/v3';
 import { publicFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { freeSlots, listPendingPaymentHolds, PAYMENT_HOLD_TYPE, SLOT_MIN } from '../lib/calendar';
+import {
+  freeSlots,
+  getAppointmentSyncPatch,
+  listConfirmedDiagnosisEvents,
+  listPendingPaymentHolds,
+  PAYMENT_HOLD_TYPE,
+  SLOT_MIN,
+} from '../lib/calendar';
 
 function isCalendarConflict(error: unknown) {
   if (!error || typeof error !== 'object') return false;
@@ -22,8 +29,24 @@ export const bookSlot = publicFn({
   .handler(async ({ data: input }) => {
     const rec = await zite.diagnosticosWhatsApp.findOne({ id: input.recordId });
     if (!rec || !rec.califica || !rec.correo) throw new Error('No se puede agendar para este registro.');
-    if (rec.citaAgendada) throw new Error('Ya tienes una cita agendada.');
     const { slots, cal } = await freeSlots();
+    const confirmedEvents = await listConfirmedDiagnosisEvents(cal, rec.id, rec.citaAgendada);
+    if (confirmedEvents.length > 1) {
+      throw new Error('Este lead tiene más de una cita confirmada; revisa Google Calendar y el CRM antes de agendar.');
+    }
+    const confirmedStart = confirmedEvents[0]?.start?.dateTime ?? null;
+    const appointmentPatch = getAppointmentSyncPatch(rec, confirmedStart);
+    if (appointmentPatch) {
+      await zite.diagnosticosWhatsApp.update({ id: rec.id, record: appointmentPatch });
+    }
+    if (confirmedStart) throw new Error('Ya tienes una cita agendada.');
+    if (
+      rec.citaAgendada &&
+      Date.parse(rec.citaAgendada) > Date.now() &&
+      appointmentPatch?.citaAgendada !== null
+    ) {
+      throw new Error('Ya tienes una cita agendada.');
+    }
     const activeHolds = await listPendingPaymentHolds(cal, rec.id);
     if (activeHolds.length > 0) throw new Error('Ya tienes una pre-reserva pendiente. Envía el comprobante por WhatsApp para confirmarla.');
     const start = new Date(input.start).toISOString();
@@ -33,40 +56,50 @@ export const bookSlot = publicFn({
     const expiresAt = Math.min(now + 8 * 3600_000, Date.parse(start) - 30 * 60_000);
     const paymentMethodLabel = input.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'tarjeta mediante PayPhone';
     let calendarEventId: string | undefined;
-    try {
-      const event = await cal.events.insert({
-        calendarId: 'primary',
-        sendUpdates: 'none',
-        requestBody: {
-          id: `0${Date.parse(start).toString(16)}`,
-          summary: `Pre-reserva pendiente de pago – ${rec.nombresCompletos ?? rec.correo}`,
-          description: [
-            'Pre-reserva pendiente de validación manual del pago.',
-            `Método elegido: ${paymentMethodLabel}.`,
-            `WhatsApp: ${rec.whatsApp ?? '—'}`,
-            `Vence: ${new Date(expiresAt).toISOString()}`,
-          ].join('\n'),
-          status: 'tentative',
-          transparency: 'opaque',
-          start: { dateTime: start },
-          end: { dateTime: end },
-          extendedProperties: {
-            private: {
-              bookingType: PAYMENT_HOLD_TYPE,
-              leadId: rec.id,
-              holdExpiresAt: new Date(expiresAt).toISOString(),
-              paymentMethod: input.paymentMethod,
-            },
-          },
+    const holdDetails = {
+      summary: `Pre-reserva pendiente de pago – ${rec.nombresCompletos ?? rec.correo}`,
+      description: [
+        'Pre-reserva pendiente de validación manual del pago.',
+        `Método elegido: ${paymentMethodLabel}.`,
+        `WhatsApp: ${rec.whatsApp ?? '—'}`,
+        `Vence: ${new Date(expiresAt).toISOString()}`,
+      ].join('\n'),
+      status: 'tentative',
+      transparency: 'opaque',
+      start: { dateTime: start },
+      end: { dateTime: end },
+      extendedProperties: {
+        private: {
+          bookingType: PAYMENT_HOLD_TYPE,
+          leadId: rec.id,
+          holdExpiresAt: new Date(expiresAt).toISOString(),
+          paymentMethod: input.paymentMethod,
         },
-      });
-      calendarEventId = event.data.id ?? undefined;
-    } catch (error) {
-      if (isCalendarConflict(error)) {
-        throw new Error('Ese horario acaba de ser pre-reservado. Elige otro.');
+      },
+    };
+    const baseEventId = `0${Date.parse(start).toString(16)}`;
+    for (let generation = 0; generation < 100; generation++) {
+      try {
+        const event = await cal.events.insert({
+          calendarId: 'primary',
+          sendUpdates: 'none',
+          requestBody: {
+            ...holdDetails,
+            id: generation === 0 ? baseEventId : `${baseEventId}${generation.toString(32)}`,
+          },
+        });
+        calendarEventId = event.data.id ?? undefined;
+        break;
+      } catch (error) {
+        if (!isCalendarConflict(error)) throw error;
+        const refreshedSlots = (await freeSlots()).slots;
+        if (!refreshedSlots.includes(start)) {
+          throw new Error('Ese horario acaba de ser pre-reservado. Elige otro.');
+        }
       }
-      throw error;
     }
-    if (!calendarEventId) throw new Error('Google Calendar no devolvió el identificador de la pre-reserva.');
+    if (!calendarEventId) {
+      throw new Error('No se pudo renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
+    }
     return { success: true, start, expiresAt: new Date(expiresAt).toISOString(), paymentMethod: input.paymentMethod };
   });

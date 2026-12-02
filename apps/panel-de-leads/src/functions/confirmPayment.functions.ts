@@ -2,6 +2,9 @@ import { z } from 'zod/v3';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import {
+  CONFIRMED_DIAGNOSIS_TYPE,
+  getAppointmentSyncPatch,
+  listConfirmedDiagnosisEvents,
   calendarClient,
   cleanupExpiredPaymentHolds,
   listPendingPaymentHolds,
@@ -17,10 +20,26 @@ export const confirmPayment = signedInFn({
   .handler(async ({ data }) => {
     const lead = await zite.diagnosticosWhatsApp.findOne({ id: data.leadId });
     if (!lead || !lead.califica || !lead.correo) throw new Error('No se puede confirmar el pago para este lead.');
-    if (lead.citaAgendada) throw new Error('Este lead ya tiene una cita confirmada.');
 
     const cal = await calendarClient();
     await cleanupExpiredPaymentHolds(cal);
+    const confirmedEvents = await listConfirmedDiagnosisEvents(cal, lead.id, lead.citaAgendada);
+    if (confirmedEvents.length > 1) {
+      throw new Error('Este lead tiene más de una cita confirmada; revisa Google Calendar y el CRM antes de validar el pago.');
+    }
+    const confirmedStart = confirmedEvents[0]?.start?.dateTime ?? null;
+    const appointmentPatch = getAppointmentSyncPatch(lead, confirmedStart);
+    if (appointmentPatch) {
+      await zite.diagnosticosWhatsApp.update({ id: lead.id, record: appointmentPatch });
+    }
+    if (confirmedStart) throw new Error('Este lead ya tiene una cita confirmada.');
+    if (
+      lead.citaAgendada &&
+      Date.parse(lead.citaAgendada) > Date.now() &&
+      appointmentPatch?.citaAgendada !== null
+    ) {
+      throw new Error('Este lead ya tiene una cita confirmada.');
+    }
     const holds = await listPendingPaymentHolds(cal, data.leadId);
     if (holds.length !== 1) throw new Error('No hay una pre-reserva vigente que se pueda confirmar.');
     const hold = holds[0];
@@ -60,7 +79,7 @@ export const confirmPayment = signedInFn({
           start: hold.start,
           end: hold.end,
           attendees: [{ email: lead.correo, displayName: lead.nombresCompletos ?? undefined }],
-          extendedProperties: { private: { bookingType: 'ecoss-confirmed-diagnosis', leadId: lead.id } },
+          extendedProperties: { private: { bookingType: CONFIRMED_DIAGNOSIS_TYPE, leadId: lead.id } },
         },
       });
       await zite.diagnosticosWhatsApp.update({

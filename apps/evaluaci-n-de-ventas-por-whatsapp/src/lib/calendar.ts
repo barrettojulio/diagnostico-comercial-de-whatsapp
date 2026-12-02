@@ -7,6 +7,7 @@ export const BUFFER_MIN = 15;
 const START_H = 9, END_H = 18, DAYS = 15;
 const MIDDAY_BREAK_HOUR = 13;
 export const PAYMENT_HOLD_TYPE = 'ecoss-payment-hold';
+export const CONFIRMED_DIAGNOSIS_TYPE = 'ecoss-confirmed-diagnosis';
 const HOLD_LOOKAHEAD_MS = (DAYS + 2) * 86400_000;
 
 export async function calendarClient() {
@@ -57,6 +58,75 @@ export async function listPendingPaymentHolds(cal: calendar_v3.Calendar, leadId:
     const expiresAt = Date.parse(event.extendedProperties?.private?.holdExpiresAt ?? '');
     return Number.isFinite(expiresAt) && expiresAt > now;
   });
+}
+
+export async function listConfirmedDiagnosisEvents(
+  cal: calendar_v3.Calendar,
+  leadId: string,
+  expectedStart?: string | Date | null,
+  now = Date.now(),
+) {
+  const events: calendar_v3.Schema$Event[] = [];
+  let pageToken: string | undefined;
+  const expectedTime = expectedStart ? new Date(expectedStart).getTime() : NaN;
+  const timeMin = Number.isFinite(expectedTime) ? Math.min(now - 86400_000, expectedTime - 86400_000) : now - 86400_000;
+  const timeMax = Number.isFinite(expectedTime) ? Math.max(now + HOLD_LOOKAHEAD_MS, expectedTime + 86400_000) : now + HOLD_LOOKAHEAD_MS;
+  do {
+    const response = await cal.events.list({
+      calendarId: 'primary',
+      timeMin: new Date(timeMin).toISOString(),
+      timeMax: new Date(timeMax).toISOString(),
+      singleEvents: true,
+      showDeleted: false,
+      maxResults: 2500,
+      privateExtendedProperty: [
+        `bookingType=${CONFIRMED_DIAGNOSIS_TYPE}`,
+        `leadId=${leadId}`,
+      ],
+      pageToken,
+    });
+    events.push(...(response.data.items ?? []));
+    pageToken = response.data.nextPageToken ?? undefined;
+  } while (pageToken);
+  return events.filter((event) =>
+    event.status === 'confirmed' && !!event.start?.dateTime
+  );
+}
+
+export type AppointmentSyncRecord = {
+  citaAgendada?: string | Date | null;
+  etapaCrm?: string | null;
+  contactado?: boolean | string | null;
+};
+
+export function getAppointmentSyncPatch(
+  lead: AppointmentSyncRecord,
+  confirmedStart: string | null,
+  now = Date.now(),
+) {
+  const patch: { citaAgendada?: string | null; etapaCrm?: string } = {};
+  const storedDate = lead.citaAgendada instanceof Date
+    ? lead.citaAgendada
+    : lead.citaAgendada ? new Date(lead.citaAgendada) : null;
+  const storedStart = storedDate?.getTime() ?? NaN;
+
+  if (confirmedStart) {
+    const normalizedStart = new Date(confirmedStart).toISOString();
+    if (storedStart !== Date.parse(normalizedStart)) patch.citaAgendada = normalizedStart;
+    if (!['Auditoría agendada', 'Propuesta', 'Ganado', 'Perdido'].includes(lead.etapaCrm ?? '')) {
+      patch.etapaCrm = 'Auditoría agendada';
+    }
+  } else if (
+    Number.isFinite(storedStart) &&
+    storedStart > now
+  ) {
+    patch.citaAgendada = null;
+    if (lead.etapaCrm === 'Auditoría agendada') {
+      patch.etapaCrm = lead.contactado ? 'Contactado' : 'Nuevo';
+    }
+  }
+
+  return Object.keys(patch).length > 0 ? patch : null;
 }
 
 async function listAllPendingPaymentHolds(cal: calendar_v3.Calendar, now: number) {
