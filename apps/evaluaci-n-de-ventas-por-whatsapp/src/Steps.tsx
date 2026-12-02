@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { es } from 'date-fns/locale';
-import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, CalendarDays, Check, Clock3, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Banknote, CalendarDays, Check, Clock3, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, buttonVariants } from '@project/components/ui/button';
 import { Calendar } from '@project/components/ui/calendar';
@@ -193,7 +193,6 @@ export function Booking({ recordId }: { recordId: string }) {
 
   return (
     <div className="space-y-5">
-      {(prebooking || calendarStarted) && <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>}
       {prebooking ? (
         <>
           <h2 className="text-2xl">Pre-reserva pendiente de pago</h2>
