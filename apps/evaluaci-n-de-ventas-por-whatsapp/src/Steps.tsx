@@ -283,7 +283,7 @@ export function Booking({ recordId }: { recordId: string }) {
                   fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                   locale={es}
                   weekStartsOn={0}
-                  className="mx-auto w-full max-w-[32rem] p-0 sm:p-3"
+                  className="mx-auto w-full max-w-[30rem] p-0 sm:p-3"
                   classNames={{
                     months: 'flex w-full',
                     month: 'w-full space-y-5',
@@ -291,9 +291,9 @@ export function Booking({ recordId }: { recordId: string }) {
                     head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
                     row: 'flex w-full mt-2',
                     cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
-                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-10 w-10 p-0 text-base font-medium aria-selected:opacity-100 sm:h-14 sm:w-14 sm:text-lg`,
-                    day_selected: '!bg-orange-500 !text-white !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
-                    day_today: '!bg-orange-500 !text-white !opacity-100 !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
+                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-9 w-9 p-0 text-base font-medium aria-selected:opacity-100 sm:h-12 sm:w-12 sm:text-lg`,
+                    day_selected: '!bg-primary !text-primary-foreground !rounded-full hover:!bg-primary focus:!bg-primary',
+                    day_today: '!bg-primary !text-primary-foreground !opacity-100 !rounded-full hover:!bg-primary focus:!bg-primary',
                     day_disabled: 'text-muted-foreground line-through opacity-50',
                   }}
                   aria-label="Calendario para elegir un día"
