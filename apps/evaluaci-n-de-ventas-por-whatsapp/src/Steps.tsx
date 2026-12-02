@@ -296,7 +296,7 @@ export function Booking({ recordId }: { recordId: string }) {
                     head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
                     row: 'flex w-full mt-2',
                     cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
-                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-8 w-8 p-0 text-sm font-medium aria-selected:opacity-100 sm:h-9 sm:w-9 sm:text-base`,
+                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-8 w-8 !rounded-full p-0 text-sm font-medium aria-selected:opacity-100 hover:!rounded-full focus-visible:!rounded-full sm:h-9 sm:w-9 sm:text-base`,
                     day_selected: '!bg-primary !text-primary-foreground !rounded-full hover:!bg-primary focus:!bg-primary',
                     day_today: '!bg-primary !text-primary-foreground !opacity-100 !rounded-full hover:!bg-primary focus:!bg-primary',
                     day_disabled: 'text-muted-foreground line-through opacity-50',
