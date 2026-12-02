@@ -89,30 +89,23 @@ function DepositCreditNotice() {
 }
 
 function PaymentCardIcons() {
-  const cardClass = 'h-7 w-10 shrink-0';
   return (
-    <div role="group" aria-label="Tarjetas aceptadas" className="flex items-center gap-1.5">
-      <svg role="img" aria-label="Visa" viewBox="0 0 48 32" className={cardClass}>
-        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
-        <path d="M13 9h4l2 7.5L23 9h4l-7.5 14h-3.4L13 9z" fill="#1a1f71" />
+    <span role="group" aria-label="Tarjetas aceptadas" className="flex shrink-0 items-center gap-1">
+      <svg role="img" aria-label="Visa" viewBox="0 0 24 24" className="h-5 w-5 sm:h-6 sm:w-6">
+        <path fill="#1A1F71" d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z" />
       </svg>
-      <svg role="img" aria-label="Mastercard" viewBox="0 0 48 32" className={cardClass}>
-        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
-        <circle cx="20" cy="16" r="8" fill="#eb001b" />
-        <circle cx="28" cy="16" r="8" fill="#f79e1b" fillOpacity="0.9" />
+      <svg role="img" aria-label="Mastercard" viewBox="0 0 24 24" className="h-5 w-5 sm:h-6 sm:w-6">
+        <path fill="#EB001B" d="M11.343 18.031c.058.049.12.098.181.146-1.177.783-2.59 1.238-4.107 1.238C3.32 19.416 0 16.096 0 12c0-4.095 3.32-7.416 7.416-7.416 1.518 0 2.931.456 4.105 1.238-.06.051-.12.098-.165.15C9.6 7.489 8.595 9.688 8.595 12c0 2.311 1.001 4.51 2.748 6.031z" />
+        <path fill="#F79E1B" d="M16.584 4.584c-1.52 0-2.931.456-4.105 1.238.06.051.12.098.165.15C14.4 7.489 15.405 9.688 15.405 12c0 2.31-1.001 4.507-2.748 6.031-.058.049-.12.098-.181.146 1.177.783 2.588 1.238 4.107 1.238C20.68 19.416 24 16.096 24 12c0-4.094-3.32-7.416-7.416-7.416z" />
+        <path fill="#FF5F00" d="M12 6.174c-.096.075-.189.15-.28.231C10.156 7.764 9.169 9.765 9.169 12c0 2.236.987 4.236 2.551 5.595.09.08.185.158.28.232.096-.074.189-.152.28-.232 1.563-1.359 2.551-3.359 2.551-5.595 0-2.235-.987-4.236-2.551-5.595-.09-.08-.184-.156-.28-.231z" />
       </svg>
-      <svg role="img" aria-label="Diners Club" viewBox="0 0 48 32" className={cardClass}>
-        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
-        <circle cx="24" cy="16" r="10" fill="#0079be" />
-        <path d="M24 7v18M21 9c-2 2-3 4-3 7s1 5 3 7M27 9c2 2 3 4 3 7s-1 5-3 7" fill="none" stroke="white" strokeWidth="1.8" />
+      <svg role="img" aria-label="Diners Club" viewBox="0 0 24 24" className="h-5 w-5 sm:h-6 sm:w-6">
+        <path fill="#0079BE" d="M16.506 11.982a6.026 6.026 0 0 0-3.866-5.618V17.6a6.025 6.025 0 0 0 3.866-5.618zM8.33 17.598V6.365a6.03 6.03 0 0 0-3.863 5.617 6.028 6.028 0 0 0 3.863 5.616zm2.156-15.113A9.497 9.497 0 0 0 .99 11.982a9.495 9.495 0 0 0 9.495 9.494c5.245 0 9.495-4.25 9.496-9.494a9.499 9.499 0 0 0-9.496-9.497Zm-.023 19.888C4.723 22.4 0 17.75 0 12.09 0 5.905 4.723 1.626 10.463 1.627h2.69C18.822 1.627 24 5.903 24 12.09c0 5.658-5.176 10.283-10.848 10.283" />
       </svg>
-      <svg role="img" aria-label="Discover" viewBox="0 0 48 32" className={cardClass}>
-        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
-        <circle cx="24" cy="16" r="9" fill="#f58220" />
-        <path d="M15 16h18" stroke="white" strokeWidth="2.5" />
-        <circle cx="24" cy="16" r="3" fill="white" />
+      <svg role="img" aria-label="Discover" viewBox="0 0 24 24" className="h-5 w-5 sm:h-6 sm:w-6">
+        <path fill="#FF6000" d="M14.58 12a2.023 2.023 0 1 1-2.025-2.023h.002c1.118 0 2.023.906 2.023 2.023zm-5.2-2.001c-1.124 0-2.025.884-2.025 1.99 0 1.118.878 1.984 2.007 1.984.319 0 .593-.063.93-.221v-.873c-.296.297-.559.416-.895.416-.747 0-1.277-.542-1.277-1.312 0-.73.547-1.306 1.243-1.306.354 0 .622.126.93.428v-.873a1.898 1.898 0 0 0-.913-.233zm-3.352 1.545c-.445-.165-.576-.273-.576-.479 0-.239.233-.422.553-.422.222 0 .405.091.598.308l.388-.508a1.665 1.665 0 0 0-1.117-.422c-.673 0-1.186.467-1.186 1.089 0 .524.239.792.936 1.043.291.103.438.171.513.217a.456.456 0 0 1 .222.394c0 .308-.245.536-.576.536-.354 0-.639-.177-.809-.507l-.479.461c.342.502.752.724 1.317.724.771 0 1.311-.513 1.311-1.249-.002-.603-.252-.876-1.095-1.185zM24 10.3a.29.29 0 0 1-.288.291.29.29 0 0 1-.291-.291v-.003A.29.29 0 1 1 24 10.3zm-.059.001a.235.235 0 0 0-.231-.239.234.234 0 0 0-.232.239c0 .132.104.239.232.239a.235.235 0 0 0 .231-.239zM3.472 13.887h.742v-3.803h-.742v3.803zm12.702-1.248l-1.014-2.554h-.81l1.614 3.9h.399l1.643-3.9h-.804l-1.028 2.554zm2.166 1.248h2.104v-.644h-1.362v-1.027h1.312v-.644h-1.312v-.844h1.362v-.644H18.34v3.803zm5.409-3.557l.11.138h-.097l-.094-.13v.13h-.08v-.334h.107c.081 0 .126.036.126.103.001.046-.025.08-.072.093zm-.006-.092c0-.029-.021-.043-.06-.043h-.014v.087h.014c.039 0 .06-.014.06-.044zm-1.228 2.047l1.197 1.602H22.8l-1.027-1.528h-.097v1.528h-.741v-3.803h1.1c.855 0 1.346.411 1.346 1.123 0 .583-.308.965-.866 1.078zm.103-1.038c0-.37-.251-.563-.713-.563h-.228v1.152h.217c.473-.001.724-.207.724-.589zm-19.487.742a1.91 1.91 0 0 1-.69 1.46c-.365.303-.781.439-1.357.439H.001v-3.803H1.09c1.202 0 2.041.781 2.041 1.904zm-.764-.006c0-.364-.154-.718-.411-.947-.245-.222-.536-.308-1.015-.308H.742v2.515h.199c.479 0 .782-.092 1.015-.302.256-.228.411-.593.411-.958z" />
       </svg>
-    </div>
+    </span>
   );
 }
 
@@ -241,13 +234,13 @@ export function Booking({ recordId }: { recordId: string }) {
             </section>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2">
-                <CreditCard aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
-                <span className="text-sm text-muted-foreground">Tarjetas aceptadas</span>
-                <PaymentCardIcons />
-              </div>
               <Button data-btn asChild className="w-full">
-                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer"><CreditCard className="mr-2 h-4 w-4" /> Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
+                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer" className="flex flex-wrap items-center justify-center gap-2">
+                  <CreditCard aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  <span>Pagar USD 25,00 con PayPhone</span>
+                  <PaymentCardIcons />
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </a>
               </Button>
             </>
           )}
@@ -346,14 +339,13 @@ export function Booking({ recordId }: { recordId: string }) {
                               {busy === 'transfer' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
                               Transferencia o depósito
                             </Button>
-                            <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
-                              {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
-                              Tarjeta mediante PayPhone
-                            </Button>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs text-muted-foreground">Tarjetas aceptadas</span>
+                            <Button data-btn variant="outline" className="w-full justify-between" disabled={!!busy} onClick={() => choosePayment('payphone')}>
+                              <span className="flex items-center gap-2">
+                                {busy === 'payphone' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                                Tarjeta mediante PayPhone
+                              </span>
                               <PaymentCardIcons />
-                            </div>
+                            </Button>
                           </div>
                         )}
                       </section>
