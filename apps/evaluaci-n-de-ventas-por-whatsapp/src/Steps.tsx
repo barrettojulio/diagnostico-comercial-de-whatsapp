@@ -234,13 +234,13 @@ export function Booking({ recordId }: { recordId: string }) {
             </section>
           ) : (
             <>
+              <div className="flex flex-wrap items-center gap-2">
+                <CreditCard aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">Tarjetas aceptadas</span>
+                <PaymentCardIcons />
+              </div>
               <Button data-btn asChild className="w-full">
-                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer" className="flex flex-wrap items-center justify-center gap-2">
-                  <CreditCard aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  <span>Pagar USD 25,00 con PayPhone</span>
-                  <PaymentCardIcons />
-                  <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-                </a>
+                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer">Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
               </Button>
             </>
           )}
@@ -339,12 +339,9 @@ export function Booking({ recordId }: { recordId: string }) {
                               {busy === 'transfer' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
                               Transferencia o depósito
                             </Button>
-                            <Button data-btn variant="outline" className="w-full justify-between" disabled={!!busy} onClick={() => choosePayment('payphone')}>
-                              <span className="flex items-center gap-2">
-                                {busy === 'payphone' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                                Tarjeta mediante PayPhone
-                              </span>
-                              <PaymentCardIcons />
+                            <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
+                              {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                              Tarjeta mediante PayPhone
                             </Button>
                           </div>
                         )}
