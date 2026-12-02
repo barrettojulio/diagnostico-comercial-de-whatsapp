@@ -64,7 +64,7 @@ if (typeof document !== 'undefined' && !document.querySelector('meta[name="robot
   document.head.appendChild(meta);
 }
 
-function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart: () => void; onTestBooking: () => void; testBusy: boolean; showTestBooking: boolean }) {
+function Intro({ onStart }: { onStart: () => void }) {
   return (
     <div className="space-y-7">
       <span className="eyebrow">Diagnóstico · Ventas por WhatsApp</span>
@@ -82,8 +82,8 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
           <p className="mono-label mt-1 text-muted-foreground">Negocios diagnosticados</p>
         </div>
         <div className="flex min-w-0 flex-col justify-center bg-card p-3 sm:p-4">
-          <p className="text-sm font-semibold leading-tight sm:text-base">Diagnóstico inicial</p>
-          <p className="mono-label mt-1 text-muted-foreground">Sin costo</p>
+          <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">Sin costo</p>
+          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico inicial</p>
         </div>
         <div className="min-w-0 bg-card p-3 sm:p-4">
           <p className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">USD 25</p>
@@ -94,17 +94,6 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
         <Button data-btn size="lg" onClick={onStart} className="w-full sm:w-auto">
           Iniciar mi diagnóstico con IA <ArrowUpRight className="ml-1 h-4 w-4" />
         </Button>
-        {showTestBooking && (
-          <div className="space-y-2">
-            <Button data-btn variant="outline" disabled={testBusy} onClick={onTestBooking} className="w-full sm:w-auto">
-              {testBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Probar agenda de Zoom (temporal)
-            </Button>
-            <p className="max-w-md text-xs text-muted-foreground">
-              Crea un registro de prueba. La cita queda pre-reservada; Zoom y la invitación solo se crean después de validar el pago desde el CRM.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -243,27 +232,6 @@ export default function App() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
-  const showTestBooking = true;
-
-  const startTestBooking = async () => {
-    setSending(true);
-    try {
-      const result = await submitDiagnostico({ data: {
-        vendePorWhatsApp: 'Sí',
-        nombresCompletos: 'Prueba de agenda Zoom',
-        correo: 'ecosslead@gmail.com',
-        califica: true,
-        origen: 'Prueba temporal de agenda Zoom',
-      } });
-      setRecordId(result.id);
-      setStep(BOOKING_STEP);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No pudimos preparar la prueba de agenda.');
-    } finally {
-      setSending(false);
-    }
-  };
-
   useEffect(() => {
     if (step >= 0 && step < QUESTIONS.length) localStorage.setItem(SAVE_KEY, JSON.stringify({ step, answers }));
     else if (step !== -1) localStorage.removeItem(SAVE_KEY);
@@ -329,7 +297,7 @@ export default function App() {
       <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10">
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
-            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} onTestBooking={startTestBooking} testBusy={sending} showTestBooking={showTestBooking} />}
+            {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
             {step === DISCARD_STEP && <Discard />}
             {step === CHAT_STEP && (
