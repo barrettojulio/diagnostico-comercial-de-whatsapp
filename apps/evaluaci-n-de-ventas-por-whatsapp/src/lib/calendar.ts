@@ -1,10 +1,13 @@
 import { google } from 'googleapis';
+import type { calendar_v3 } from 'googleapis';
 import { integrations } from 'zitejs/integrations';
 
 export const SLOT_MIN = 45;
 export const BUFFER_MIN = 15;
-const START_H = 8, END_H = 18, DAYS = 15;
-const BLOCKED_START_HOURS = new Set([13, 14]);
+const START_H = 9, END_H = 18, DAYS = 15;
+const MIDDAY_BREAK_HOUR = 13;
+export const PAYMENT_HOLD_TYPE = 'ecoss-payment-hold';
+const HOLD_LOOKAHEAD_MS = (DAYS + 2) * 86400_000;
 
 export async function calendarClient() {
   const { accessToken } = await integrations.get('googleCalendar');
@@ -25,15 +28,73 @@ function zoned(y: number, m: number, d: number, h: number, min: number, tz: stri
   return guess - tzOffsetMs(guess, tz);
 }
 
-/** Free 45-min slots with a 15-min buffer, weekdays 8:00–18:00. */
+async function listPaymentHoldEvents(cal: calendar_v3.Calendar, leadId?: string, now = Date.now()) {
+  const events: calendar_v3.Schema$Event[] = [];
+  let pageToken: string | undefined;
+  do {
+    const response = await cal.events.list({
+      calendarId: 'primary',
+      timeMin: new Date(now).toISOString(),
+      timeMax: new Date(now + HOLD_LOOKAHEAD_MS).toISOString(),
+      singleEvents: true,
+      showDeleted: false,
+      maxResults: 2500,
+      privateExtendedProperty: [
+        `bookingType=${PAYMENT_HOLD_TYPE}`,
+        ...(leadId ? [`leadId=${leadId}`] : []),
+      ],
+      pageToken,
+    });
+    events.push(...(response.data.items ?? []));
+    pageToken = response.data.nextPageToken ?? undefined;
+  } while (pageToken);
+  return events.filter((event) => event.status !== 'cancelled');
+}
+
+export async function listPendingPaymentHolds(cal: calendar_v3.Calendar, leadId: string, now = Date.now()) {
+  const events = await listPaymentHoldEvents(cal, leadId, now);
+  return events.filter((event) => {
+    const expiresAt = Date.parse(event.extendedProperties?.private?.holdExpiresAt ?? '');
+    return Number.isFinite(expiresAt) && expiresAt > now;
+  });
+}
+
+async function listAllPendingPaymentHolds(cal: calendar_v3.Calendar, now: number) {
+  const events = await listPaymentHoldEvents(cal, undefined, now);
+  return events.filter((event) => {
+    const expiresAt = Date.parse(event.extendedProperties?.private?.holdExpiresAt ?? '');
+    return Number.isFinite(expiresAt) && expiresAt > now;
+  });
+}
+
+export async function cleanupExpiredPaymentHolds(cal: calendar_v3.Calendar, now = Date.now()) {
+  const events = await listPaymentHoldEvents(cal, undefined, now);
+  const expired = events.filter((event) => {
+    const expiresAt = Date.parse(event.extendedProperties?.private?.holdExpiresAt ?? '');
+    return Number.isFinite(expiresAt) && expiresAt <= now && event.id;
+  });
+  await Promise.all(expired.map((event) =>
+    cal.events.delete({ calendarId: 'primary', eventId: event.id!, sendUpdates: 'none' })
+  ));
+}
+
+/** Free 45-min weekday slots, 9:00–13:00 and 14:00–18:00, with 4h notice. */
 export async function freeSlots() {
   const cal = await calendarClient();
   const tz = (await cal.settings.get({ setting: 'timezone' })).data.value || 'America/Guayaquil';
   const now = Date.now();
-  const minStart = now + 3 * 3600_000;
+  await cleanupExpiredPaymentHolds(cal, now);
+  const minStart = now + 4 * 3600_000;
   const end = now + (DAYS + 2) * 86400_000;
   const fb = await cal.freebusy.query({ requestBody: { timeMin: new Date(now).toISOString(), timeMax: new Date(end).toISOString(), items: [{ id: 'primary' }] } });
-  const busy = (fb.data.calendars?.primary?.busy ?? []).map((b) => [Date.parse(b.start!), Date.parse(b.end!)]);
+  const calendarBusy = (fb.data.calendars?.primary?.busy ?? []).map((b) => [Date.parse(b.start!), Date.parse(b.end!)]);
+  const holds = await listAllPendingPaymentHolds(cal, now);
+  const holdBusy = holds.flatMap((event) => {
+    const start = event.start?.dateTime ? Date.parse(event.start.dateTime) : NaN;
+    const finish = event.end?.dateTime ? Date.parse(event.end.dateTime) : NaN;
+    return Number.isFinite(start) && Number.isFinite(finish) ? [[start, finish]] : [];
+  });
+  const busy = [...calendarBusy, ...holdBusy];
   const bufferedBusy = busy.map(([start, finish]) => [start - BUFFER_MIN * 60_000, finish + BUFFER_MIN * 60_000]);
   const allSlots: string[] = [];
   const slots: string[] = [];
@@ -44,12 +105,13 @@ export async function freeSlots() {
     if (g('weekday') === 'Sat' || g('weekday') === 'Sun') continue;
     for (let minute = START_H * 60; minute + SLOT_MIN <= END_H * 60; minute += SLOT_MIN + BUFFER_MIN) {
       const h = Math.floor(minute / 60);
+      if (h === MIDDAY_BREAK_HOUR) continue;
       const mm = minute % 60;
       const s = zoned(+g('year'), +g('month') - 1, +g('day'), h, mm, tz);
       const e = s + SLOT_MIN * 60_000;
       const iso = new Date(s).toISOString();
       allSlots.push(iso);
-      if (s < minStart || BLOCKED_START_HOURS.has(h) || bufferedBusy.some(([bs, be]) => s < be && e > bs)) continue;
+      if (s < minStart || bufferedBusy.some(([bs, be]) => s < be && e > bs)) continue;
       slots.push(iso);
     }
   }

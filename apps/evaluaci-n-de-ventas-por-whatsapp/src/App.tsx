@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Copy, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
@@ -97,7 +97,7 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
               Probar agenda de Zoom (temporal)
             </Button>
             <p className="max-w-md text-xs text-muted-foreground">
-              Crea un registro de prueba. Al elegir un horario, se creará una cita real y se enviará una invitación a ecosslead@gmail.com.
+              Crea un registro de prueba. La cita queda pre-reservada; Zoom y la invitación solo se crean después de validar el pago desde el CRM.
             </p>
           </div>
         )}
@@ -150,61 +150,6 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
     </div>
   );
 }
-
-function Done({ booked }: { booked: { start: string; joinUrl: string } | null }) {
-  const [copied, setCopied] = useState(false);
-  const copyPaymentDetails = async () => {
-    try {
-      await navigator.clipboard.writeText(PAYMENT_DETAILS);
-      setCopied(true);
-      toast.success('Datos bancarios copiados.');
-    } catch (error) {
-      toast.error(error instanceof Error ? `No se pudieron copiar los datos: ${error.message}` : 'No se pudieron copiar los datos bancarios.');
-    }
-  };
-
-  return (
-    <div className="space-y-4 text-center">
-      <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
-      <h2 className="text-2xl">{booked ? '¡Tu reunión de diagnóstico está agendada!' : '¡Gracias por completar el diagnóstico!'}</h2>
-      <p className="text-muted-foreground">
-        {booked
-          ? `Te esperamos el ${new Date(booked.start).toLocaleString('es', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Te envié una invitación a tu correo con el enlace de Zoom.`
-          : 'Hemos recibido tus respuestas. Pronto te contactaremos para conversar sobre tu diagnóstico.'}
-      </p>
-      {booked && (
-        <>
-          <section className="space-y-3 rounded-xl border bg-card p-4 text-left">
-            <h3 className="font-semibold">Inversión del diagnóstico completo: USD 20</h3>
-            <p className="text-sm text-muted-foreground">Puedes pagar por transferencia o depósito, o con tarjeta mediante PayPhone. Envía el comprobante para verificar y registrar el pago.</p>
-            <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs">{PAYMENT_DETAILS}</pre>
-            <Button data-btn type="button" variant="outline" className="w-full" onClick={copyPaymentDetails}>
-              {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-              {copied ? 'Datos copiados' : 'Copiar datos bancarios'}
-            </Button>
-            <Button data-btn asChild className="w-full">
-              <a href="https://ppls.me/G5IRn2yBXUbWNaxUk5Xw" target="_blank" rel="noopener noreferrer">Pagar con tarjeta (PayPhone) <ArrowUpRight className="ml-2 h-4 w-4" /></a>
-            </Button>
-            <p className="text-xs text-muted-foreground">Comprobante: ventas@ecosslead.com · 0991619873. Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, los USD 20 se abonan al servicio; luego el abono vence.</p>
-          </section>
-          <Button data-btn asChild size="lg">
-            <a href={booked.joinUrl} target="_blank" rel="noopener noreferrer">
-              Entrar a la reunión de Zoom <ArrowUpRight className="ml-2 h-4 w-4" />
-            </a>
-          </Button>
-        </>
-      )}
-    </div>
-  );
-}
-
-const PAYMENT_DETAILS = `Produbanco
-Tipo: Cuenta corriente
-Número de cuenta: 27059114441
-Titular: ECOSSLEAD S.A.S.
-RUC: 0195163782001
-Correo: ventas@ecosslead.com
-Celular: 0991619873`;
 
 function Discard() {
   return (
@@ -295,7 +240,6 @@ export default function App() {
   const [contact, setContact] = useState<Contact | null>(null);
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
-  const [booked, setBooked] = useState<{ start: string; joinUrl: string } | null>(null);
   const showTestBooking = true;
 
   const startTestBooking = async () => {
@@ -384,7 +328,6 @@ export default function App() {
           <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.25 }}>
             {step === -1 && <Intro onStart={() => { pushGtmEvent('form_start'); setStep(0); }} onTestBooking={startTestBooking} testBusy={sending} showTestBooking={showTestBooking} />}
             {inQuestions && <Question index={step} value={answers[QUESTIONS[step].key]} onSelect={select} />}
-            {step === QUESTIONS.length && <Done booked={booked} />}
             {step === DISCARD_STEP && <Discard />}
             {step === CHAT_STEP && (
               <QualifyChat
@@ -397,7 +340,7 @@ export default function App() {
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
-            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} onBooked={(iso, joinUrl) => { setBooked({ start: iso, joinUrl }); setStep(QUESTIONS.length); }} />}
+            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} />}
             {step === CONSENT_STEP && (
               <Consent
                 sending={sending}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { es } from 'date-fns/locale';
-import { ArrowRight, CalendarCheck, Loader2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, Check, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Calendar } from '@project/components/ui/calendar';
@@ -29,10 +29,10 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
         )}
       </div>
       <section className="space-y-2 rounded-xl border bg-accent/30 p-4 text-sm">
-        <h3 className="font-semibold">Diagnóstico completo · 45 minutos · USD 20</h3>
+        <h3 className="font-semibold">Diagnóstico completo · 45 minutos · USD 25 (IVA incluido)</h3>
         <p>En la sesión analizamos tus herramientas y tu forma de vender. Después recibirás un informe con próximos pasos.</p>
-        <p>Si contratas un servicio dentro de los 7 días posteriores a la entrega del informe, los USD 20 se abonan al servicio. Después de ese plazo, el abono vence.</p>
-        <p>Puedes agendar ahora y pagar después por transferencia o depósito, o con tarjeta.</p>
+        <p>El total es USD 25,00, con el 15% de IVA incluido. Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, ese total se abona al servicio; después vence.</p>
+        <p>Primero confirmarás la fecha y hora; luego eliges cómo pagar. La cita queda pre-reservada mientras verificamos el comprobante.</p>
       </section>
       <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
@@ -41,18 +41,33 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const slotDayKey = (iso: string) => dayKey(new Date(iso));
+const PAYMENT_DETAILS = `Produbanco
+Tipo: Cuenta corriente
+Número de cuenta: 27059114441
+Titular: ECOSSLEAD S.A.S.
+RUC: 0195163782001
+Correo: ventas@ecosslead.com
+Celular: 0979345683`;
+const PAYMENT_LINK = 'https://ppls.me/G5IRn2yBXUbWNaxUk5Xw';
+const WHATSAPP_NUMBER = '593979345683';
 
-export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string; fallbackUrl: string; onBooked: (iso: string, joinUrl: string) => void }) {
+export function Booking({ recordId, fallbackUrl }: { recordId: string; fallbackUrl: string }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [allSlots, setAllSlots] = useState<string[]>([]);
   const [day, setDay] = useState<Date>();
+  const [selectedSlot, setSelectedSlot] = useState('');
+  const [selectionConfirmed, setSelectionConfirmed] = useState(false);
+  const [prebooking, setPrebooking] = useState<{ start: string; expiresAt: string; paymentMethod: 'transfer' | 'payphone' } | null>(null);
   const [busy, setBusy] = useState('');
   const [slotError, setSlotError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   const load = () => {
     setSlots(null);
     setAllSlots([]);
     setDay(undefined);
+    setSelectedSlot('');
+    setSelectionConfirmed(false);
     setSlotError('');
     return getSlots({ data: {} }).then((r) => {
       setSlots(r.slots);
@@ -73,22 +88,83 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
   const availableSlots = useMemo(() => new Set(slots ?? []), [slots]);
   const availableDays = useMemo(() => new Set((slots ?? []).map(slotDayKey)), [slots]);
 
-  const book = async (s: string) => {
-    setBusy(s);
+  const choosePayment = async (paymentMethod: 'transfer' | 'payphone') => {
+    if (!selectedSlot) return;
+    setBusy(paymentMethod);
     try {
-      const result = await bookSlot({ data: { recordId, start: s } });
-      onBooked(s, result.joinUrl);
+      const result = await bookSlot({ data: { recordId, start: selectedSlot, paymentMethod } });
+      setPrebooking({ start: selectedSlot, expiresAt: result.expiresAt, paymentMethod });
     }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo agendar.'); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo crear la pre-reserva.'); load(); }
     finally { setBusy(''); }
   };
+
+  const copyPaymentDetails = async () => {
+    try {
+      await navigator.clipboard.writeText(PAYMENT_DETAILS);
+      setCopied(true);
+      toast.success('Datos bancarios copiados.');
+    } catch (error) {
+      toast.error(error instanceof Error ? `No se pudieron copiar los datos: ${error.message}` : 'No se pudieron copiar los datos bancarios.');
+    }
+  };
+
+  const whatsappMessage = prebooking
+    ? `Hola, ya realicé el pago de USD 25,00 para el diagnóstico completo. Mi cita es el ${new Date(prebooking.start).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Elegí ${prebooking.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'PayPhone'}. Adjunto el comprobante para validar la pre-reserva.`
+    : '';
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
+  const chosenDate = selectedSlot ? new Date(selectedSlot) : null;
+  const summaryDate = (iso: string) => new Date(iso).toLocaleString('es-EC', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
 
   return (
     <div className="space-y-5">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
-      <h2 className="text-2xl">Agenda una reunión de diagnóstico</h2>
-      <p className="text-muted-foreground">Elige primero el día y luego la hora. La reunión dura 45 minutos y dejamos 15 minutos entre citas. Los horarios son de 08:00 a 13:00 y de 14:00 a 18:00, en tu zona horaria.</p>
-      {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
+      {prebooking ? (
+        <>
+          <h2 className="text-2xl">Pre-reserva pendiente de pago</h2>
+          <p className="text-muted-foreground">Recibiremos tu comprobante por WhatsApp y lo validaremos manualmente. Solo después de confirmarlo crearemos la reunión de Zoom y enviaremos la invitación a tu correo.</p>
+          <section className="space-y-3 rounded-xl border bg-card p-4">
+            <h3 className="font-semibold">Resumen de tu pedido</h3>
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Diagnóstico antes de IVA</dt><dd>USD 21,74</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
+              <div className="flex justify-between gap-4 border-t pt-2 font-semibold"><dt>Total a pagar</dt><dd>USD 25,00</dd></div>
+            </dl>
+            <p className="text-sm"><span className="font-medium">Fecha y hora:</span> {summaryDate(prebooking.start)}</p>
+            <p className="text-sm"><span className="font-medium">Método:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</p>
+            <p className="text-sm text-muted-foreground">Retenemos el horario hasta {summaryDate(prebooking.expiresAt)} (máximo 8 horas; para citas próximas, hasta 30 minutos antes).</p>
+          </section>
+          {prebooking.paymentMethod === 'transfer' ? (
+            <section className="space-y-3 rounded-xl border bg-card p-4">
+              <h3 className="flex items-center gap-2 font-semibold"><Banknote className="h-4 w-4" /> Transferencia o depósito</h3>
+              <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs">{PAYMENT_DETAILS}</pre>
+              <Button data-btn type="button" variant="outline" className="w-full" onClick={copyPaymentDetails}>
+                {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                {copied ? 'Datos copiados' : 'Copiar datos bancarios'}
+              </Button>
+            </section>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">PayPhone acepta tarjetas Visa, Mastercard, Diners y Discover.</p>
+              <Button data-btn asChild className="w-full">
+                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer">Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
+              </Button>
+            </>
+          )}
+          <Button data-btn asChild size="lg" className="w-full">
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="mr-2 h-4 w-4" /> Ya pagué: enviar comprobante por WhatsApp
+            </a>
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">Al contratar un servicio dentro de los 7 días posteriores a recibir el informe, los USD 25,00 pagados se abonan al servicio.</p>
+        </>
+      ) : (
+        <>
+          <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
+          <p className="text-muted-foreground">En 45 minutos revisaremos tus herramientas y tu proceso de venta. Después recibirás un informe con próximos pasos. El total es USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
+          {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : slotError ? (
           <div role="alert" className="space-y-2">
             <p className="text-sm text-destructive">{slotError}</p>
@@ -100,7 +176,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
           <Calendar
             mode="single"
             selected={day}
-            onSelect={setDay}
+            onSelect={(nextDay) => { setDay(nextDay); setSelectedSlot(''); setSelectionConfirmed(false); }}
             disabled={(date) => !availableDays.has(dayKey(date))}
             fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
             locale={es}
@@ -113,6 +189,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
               head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-sm',
               row: 'flex w-full mt-2',
               cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent',
+              day_today: '!bg-orange-500 !text-white !opacity-100 rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
               day_disabled: 'text-muted-foreground line-through opacity-50',
             }}
             aria-label="Calendario para elegir un día"
@@ -125,16 +202,44 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
               {(days.get(dayKey(day)) ?? []).map((s) => {
                 const available = availableSlots.has(s);
                 return (
-                  <Button data-btn key={s} variant="outline" disabled={!available || !!busy} className={!available ? 'line-through' : undefined} onClick={() => book(s)}>
-                    {busy === s ? <Loader2 className="h-4 w-4 animate-spin" /> : new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                <Button data-btn key={s} variant={selectedSlot === s ? 'default' : 'outline'} disabled={!available || !!busy} className={!available ? 'line-through' : undefined} onClick={() => { setSelectedSlot(s); setSelectionConfirmed(false); }}>
+                  {new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
                   </Button>
                 );
               })}
               </div>
+            {chosenDate && (
+              <section className="space-y-3 rounded-xl border bg-card p-4">
+                <h3 className="font-semibold">Confirma la fecha y el total</h3>
+                <p className="text-sm"><span className="font-medium">Fecha y hora elegidas:</span> {summaryDate(selectedSlot)}</p>
+                <dl className="space-y-2 text-sm">
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Diagnóstico antes de IVA</dt><dd>USD 21,74</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
+                  <div className="flex justify-between gap-4 border-t pt-2 font-semibold"><dt>Total a pagar</dt><dd>USD 25,00</dd></div>
+                </dl>
+                {!selectionConfirmed ? (
+                  <Button data-btn className="w-full" onClick={() => setSelectionConfirmed(true)}>Confirmar esta fecha y hora</Button>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Elige cómo pagar para crear tu pre-reserva:</p>
+                    <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('transfer')}>
+                      {busy === 'transfer' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
+                      Transferencia o depósito
+                    </Button>
+                    <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
+                      {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                      Tarjeta mediante PayPhone · Visa, Mastercard, Diners y Discover
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
             </div>
           ) : <p role="status" className="text-sm text-muted-foreground">Selecciona un día disponible para ver los horarios.</p>}
         </>}
-      <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario para el diagnóstico</a>
+        <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario para el diagnóstico</a>
+        </>
+      )}
     </div>
   );
 }

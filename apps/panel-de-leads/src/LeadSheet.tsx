@@ -1,12 +1,18 @@
+import { useEffect, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@project/components/ui/sheet';
 import { Badge } from '@project/components/ui/badge';
+import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { DatePicker } from '@project/components/ui/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
+import { CheckCircle2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import Activity from './Activity';
 import { STAGES } from './Kanban';
 import { fromDateOnly, toDateOnly } from './utils';
 import type { ListLeadsOutputType } from './functions/listLeads.functions';
+import { getPendingBooking, type GetPendingBookingOutputType } from './functions/getPendingBooking.functions';
+import { confirmPayment } from './functions/confirmPayment.functions';
 
 export type Lead = ListLeadsOutputType['leads'][0];
 
@@ -20,7 +26,52 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export type LeadPatch = { etapaCrm?: string; proximoSeguimiento?: string | null; valorEstimado?: number | null };
 
-export default function LeadSheet({ lead, onClose, onUpdate, activityKey }: { lead: Lead | null; onClose: () => void; onUpdate: (l: Lead, p: LeadPatch) => void; activityKey: number }) {
+export default function LeadSheet({ lead, onClose, onUpdate, activityKey, onBookingConfirmed }: {
+  lead: Lead | null;
+  onClose: () => void;
+  onUpdate: (l: Lead, p: LeadPatch) => void;
+  activityKey: number;
+  onBookingConfirmed: () => void;
+}) {
+  const [pendingBooking, setPendingBooking] = useState<GetPendingBookingOutputType['hold']>(null);
+  const [pendingLoading, setPendingLoading] = useState(false);
+  const [pendingError, setPendingError] = useState('');
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [confirmedStart, setConfirmedStart] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lead) return;
+    let active = true;
+    setPendingBooking(null);
+    setPendingError('');
+    setConfirmedStart(null);
+    setPendingLoading(true);
+    getPendingBooking({ data: { leadId: lead.id } })
+      .then((result) => { if (active) setPendingBooking(result.hold); })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : 'No se pudo consultar la pre-reserva.';
+        if (active) setPendingError(message);
+      })
+      .finally(() => { if (active) setPendingLoading(false); });
+    return () => { active = false; };
+  }, [lead?.id]);
+
+  const confirm = async () => {
+    if (!lead) return;
+    setConfirmingPayment(true);
+    try {
+      const result = await confirmPayment({ data: { leadId: lead.id } });
+      setConfirmedStart(result.start);
+      setPendingBooking(null);
+      toast.success('Pago confirmado. La invitación de Zoom se envió al correo del lead.');
+      onBookingConfirmed();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo confirmar el pago.');
+    } finally {
+      setConfirmingPayment(false);
+    }
+  };
+
   return (
     <Sheet open={!!lead} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -44,6 +95,26 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey }: { le
                   onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} />
                 <p className="text-[11px] text-muted-foreground">Ingresa el monto cerrado antes de marcar Ganado.</p></div>
             </div>
+            <Section title="Pago y pre-reserva">
+              {pendingLoading ? <p className="text-sm text-muted-foreground">Consultando estado del pago…</p>
+                : pendingError ? <p role="alert" className="text-sm text-destructive">{pendingError}</p>
+                : pendingBooking ? (
+                  <div className="space-y-3 rounded-lg border p-3">
+                    <Badge variant="secondary">Pendiente de pago</Badge>
+                    <Row k="Fecha" v={new Date(pendingBooking.start).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })} />
+                    <Row k="Método" v={pendingBooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'PayPhone'} />
+                    <Row k="Total por validar" v="USD 25,00 (IVA incluido)" />
+                    <Row k="Vence" v={new Date(pendingBooking.expiresAt).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })} />
+                    <p className="text-xs text-muted-foreground">Confirma solo después de comprobar el pago recibido. La confirmación crea la reunión Zoom y envía la invitación.</p>
+                    <Button className="w-full" disabled={confirmingPayment} onClick={confirm}>
+                      {confirmingPayment && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Confirmar pago recibido y enviar invitación
+                    </Button>
+                  </div>
+                ) : confirmedStart || lead.citaAgendada ? (
+                  <p className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Cita confirmada: {new Date(confirmedStart ?? lead.citaAgendada!).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                ) : <p className="text-sm text-muted-foreground">No hay una pre-reserva pendiente de pago.</p>}
+            </Section>
             <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">
               <Row k="WhatsApp" v={lead.whatsApp} /><Row k="Correo" v={lead.correo} /><Row k="Ciudad" v={lead.ciudad} /><Row k="Origen" v={lead.origen} />

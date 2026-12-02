@@ -108,7 +108,13 @@ export default function App() {
           <TabsContent value="lista" className="mt-4"><LeadTable leads={leads} rows={search} onOpen={(l) => setSelId(l.id)} /></TabsContent>
         </Tabs>
       </div>
-      <LeadSheet lead={sel} onClose={() => setSelId(null)} onUpdate={update} activityKey={activityKey} />
+      <LeadSheet
+        lead={sel}
+        onClose={() => setSelId(null)}
+        onUpdate={update}
+        activityKey={activityKey}
+        onBookingConfirmed={() => { void load(); setActivityKey((k) => k + 1); }}
+      />
     </div>
   );
 }
