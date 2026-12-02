@@ -5,7 +5,8 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { DatePicker } from '@project/components/ui/date-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@project/components/ui/alert-dialog';
+import { CheckCircle2, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import Activity from './Activity';
 import { STAGES } from './Kanban';
@@ -26,10 +27,11 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export type LeadPatch = { etapaCrm?: string; proximoSeguimiento?: string | null; valorEstimado?: number | null };
 
-export default function LeadSheet({ lead, onClose, onUpdate, activityKey, onBookingConfirmed }: {
+export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityKey, onBookingConfirmed }: {
   lead: Lead | null;
   onClose: () => void;
   onUpdate: (l: Lead, p: LeadPatch) => void;
+  onDelete: (l: Lead) => Promise<boolean>;
   activityKey: number;
   onBookingConfirmed: () => void;
 }) {
@@ -38,6 +40,8 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey, onBook
   const [pendingError, setPendingError] = useState('');
   const [confirmingPayment, setConfirmingPayment] = useState(false);
   const [confirmedStart, setConfirmedStart] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!lead) return;
@@ -90,10 +94,10 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey, onBook
                   <SelectContent>{STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1"><p className="text-xs text-muted-foreground">Próximo seguimiento</p>
                 <DatePicker value={fromDateOnly(lead.proximoSeguimiento)} onChange={(d) => onUpdate(lead, { proximoSeguimiento: toDateOnly(d) })} /></div>
-              <div className="space-y-1"><p className="text-xs text-muted-foreground">Valor estimado (USD)</p>
+              <div className="space-y-1"><p className="text-xs text-muted-foreground">Monto del negocio (USD)</p>
                 <Input key={lead.id} type="number" min={0} defaultValue={lead.valorEstimado ?? ''}
                   onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} />
-                <p className="text-[11px] text-muted-foreground">Ingresa el monto cerrado antes de marcar Ganado.</p></div>
+                <p className="text-[11px] text-muted-foreground">Puedes registrar una estimación; al marcar Ganado confirmarás el monto real.</p></div>
             </div>
             <Section title="Pago y pre-reserva">
               {pendingLoading ? <p className="text-sm text-muted-foreground">Consultando estado del pago…</p>
@@ -129,6 +133,38 @@ export default function LeadSheet({ lead, onClose, onUpdate, activityKey, onBook
               <Row k="Comentarios" v={lead.comentariosAdicionales} />
             </Section>
             <Section title="Conversación"><p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs leading-relaxed">{lead.conversacionDelChat || '—'}</p></Section>
+            <div className="border-t pt-4">
+              <AlertDialog open={deleteOpen} onOpenChange={(open) => { if (!deleting) setDeleteOpen(open); }}>
+                <AlertDialogTrigger asChild>
+                  <Button type="button" variant="destructive" className="w-full">
+                    <Trash2 className="mr-2 h-4 w-4" /> Eliminar lead
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Eliminar este lead?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {lead.nombresCompletos || lead.correo || 'Este lead'} dejará de aparecer en el CRM y se liberará cualquier pre-reserva pendiente. Una cita o invitación de Zoom ya confirmada no se cancelará y un evento Purchase ya enviado a Stape no se revierte.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
+                    <Button type="button" variant="destructive" disabled={deleting} onClick={async () => {
+                      setDeleting(true);
+                      try {
+                        const deleted = await onDelete(lead);
+                        if (deleted) setDeleteOpen(false);
+                      } finally {
+                        setDeleting(false);
+                      }
+                    }}>
+                      {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Eliminar lead
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         </>}
       </SheetContent>

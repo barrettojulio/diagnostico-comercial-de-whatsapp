@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BellRing, RefreshCw, Search } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { BellRing, Loader2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
 import { toast } from 'sonner';
 import { Input } from '@project/components/ui/input';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import { listLeads } from './functions/listLeads.functions';
 import { updateLead } from './functions/updateLead.functions';
+import { deleteLead } from './functions/deleteLead.functions';
 import LeadSheet, { type Lead, type LeadPatch } from './LeadSheet';
 import Kanban from './Kanban';
 import LeadTable from './LeadTable';
@@ -20,6 +22,9 @@ export default function App() {
   const [q, setQ] = useState('');
   const [selId, setSelId] = useState<string | null>(null);
   const [activityKey, setActivityKey] = useState(0);
+  const [wonLead, setWonLead] = useState<Lead | null>(null);
+  const [saleAmount, setSaleAmount] = useState('');
+  const [savingWon, setSavingWon] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const load = (manual = false) => {
@@ -42,29 +47,64 @@ export default function App() {
   const due = (leads ?? []).filter((l) => inPipeline(l) && isDue(l.proximoSeguimiento) && l.etapaCrm !== 'Ganado' && l.etapaCrm !== 'Perdido');
   const sel = leads?.find((l) => l.id === selId) ?? null;
 
-  const update = async (l: Lead, patch: LeadPatch) => {
-    if (patch.etapaCrm === 'Ganado') {
-      if (!l.califica) {
-        toast.error('Solo los leads calificados pueden marcarse como Ganado');
-        return;
-      }
-      if (typeof l.valorEstimado !== 'number' || !Number.isFinite(l.valorEstimado) || l.valorEstimado <= 0) {
-        toast.error('Actualiza el monto real de la venta antes de marcar el lead como Ganado');
-        return;
-      }
+  const persistUpdate = async (l: Lead, patch: LeadPatch) => {
+    if (patch.etapaCrm === 'Ganado' && (typeof patch.valorEstimado !== 'number' || !Number.isFinite(patch.valorEstimado) || patch.valorEstimado <= 0)) {
+      toast.error('Ingresa un monto real de venta mayor a cero.');
+      return false;
     }
     const prev = l;
     const next = { ...l, ...patch, proximoSeguimiento: patch.proximoSeguimiento === null ? undefined : patch.proximoSeguimiento ?? l.proximoSeguimiento, valorEstimado: patch.valorEstimado === null ? undefined : patch.valorEstimado ?? l.valorEstimado } as Lead;
     setLeads((ls) => ls?.map((x) => (x.id === l.id ? next : x)) ?? null);
     try {
-      const request = patch.etapaCrm === 'Ganado' ? { ...patch, valorEstimado: l.valorEstimado } : patch;
-      const result = await updateLead({ data: { id: l.id, ...request } });
+      const result = await updateLead({ data: { id: l.id, ...patch } });
       if (patch.etapaCrm) setActivityKey((k) => k + 1);
       if (result.purchaseTracking === 'failed') {
         toast.error('El lead se guardó como Ganado, pero Purchase no llegó a Stape. Cambia la etapa y vuelve a Ganado para reintentar.');
       }
+      return true;
     }
-    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No se pudo guardar el cambio'); }
+    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No se pudo guardar el cambio'); return false; }
+  };
+
+  const update = (l: Lead, patch: LeadPatch) => {
+    if (patch.etapaCrm === 'Ganado') {
+      if (!l.califica) {
+        toast.error('Solo los leads calificados pueden marcarse como Ganado');
+        return;
+      }
+      setWonLead(l);
+      setSaleAmount('');
+      return;
+    }
+    void persistUpdate(l, patch);
+  };
+
+  const confirmWon = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!wonLead) return;
+    const amount = Number(saleAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.error('Ingresa el monto real de la venta, mayor a cero.');
+      return;
+    }
+    setSavingWon(true);
+    const saved = await persistUpdate(wonLead, { etapaCrm: 'Ganado', valorEstimado: amount });
+    setSavingWon(false);
+    if (saved) setWonLead(null);
+  };
+
+  const removeLead = async (l: Lead) => {
+    try {
+      await deleteLead({ data: { id: l.id } });
+      setLeads((ls) => ls?.filter((item) => item.id !== l.id) ?? null);
+      setActivityKey((k) => k + 1);
+      if (selId === l.id) setSelId(null);
+      toast.success('Lead eliminado del CRM.');
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'No se pudo eliminar el lead.');
+      return false;
+    }
   };
 
   const ls = leads ?? [];
@@ -112,9 +152,43 @@ export default function App() {
         lead={sel}
         onClose={() => setSelId(null)}
         onUpdate={update}
+        onDelete={removeLead}
         activityKey={activityKey}
         onBookingConfirmed={() => { void load(); setActivityKey((k) => k + 1); }}
       />
+      <Dialog open={!!wonLead} onOpenChange={(open) => { if (!open && !savingWon) setWonLead(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar venta</DialogTitle>
+            <DialogDescription>
+              Ingresa el monto real acordado con {wonLead?.nombresCompletos || 'este lead'}. Se guardará junto con la etapa Ganado y se usará para registrar la venta.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(event) => void confirmWon(event)} className="space-y-4">
+            <label htmlFor="sale-amount" className="block space-y-2 text-sm font-medium">
+              Monto real de la venta (USD)
+              <Input
+                id="sale-amount"
+                autoFocus
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={saleAmount}
+                onChange={(event) => setSaleAmount(event.target.value)}
+                placeholder="Ej. 500.00"
+              />
+            </label>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={savingWon} onClick={() => setWonLead(null)}>Cancelar</Button>
+              <Button type="submit" disabled={savingWon || !saleAmount}>
+                {savingWon && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Guardar monto y marcar Ganado
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
