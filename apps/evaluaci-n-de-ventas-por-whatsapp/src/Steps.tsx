@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { es } from 'date-fns/locale';
 import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, Check, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@project/components/ui/button';
+import { Button, buttonVariants } from '@project/components/ui/button';
 import { Calendar } from '@project/components/ui/calendar';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { getSlots } from './functions/getSlots.functions';
@@ -30,8 +30,9 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
       </div>
       <section className="space-y-2 rounded-xl border bg-accent/30 p-4 text-sm">
         <h3 className="font-semibold">Diagnóstico completo · 45 minutos · USD 25 (IVA incluido)</h3>
-        <p>En la sesión analizamos tus herramientas y tu forma de vender. Después recibirás un informe con próximos pasos.</p>
-        <p>El total es USD 25,00, con el 15% de IVA incluido. Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, ese total se abona al servicio; después vence.</p>
+        <DiagnosisIncludes />
+        <p>El total es USD 25,00, con el 15% de IVA incluido.</p>
+        <DepositCreditNotice />
         <p>Primero confirmarás la fecha y hora; luego eliges cómo pagar. La cita queda pre-reservada mientras verificamos el comprobante.</p>
       </section>
       <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
@@ -41,6 +42,33 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const slotDayKey = (iso: string) => dayKey(new Date(iso));
+function DiagnosisIncludes() {
+  const items = [
+    'Revisión de las herramientas que usas para vender.',
+    'Análisis de tu proceso y forma de venta.',
+    'Informe posterior con próximos pasos recomendados.',
+  ];
+
+  return (
+    <ul className="space-y-2 text-sm">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DepositCreditNotice() {
+  return (
+    <p className="text-sm">
+      Los USD 25,00 pagados por el diagnóstico se descuentan del precio de un servicio de Ecoss Lead si lo contratas dentro de los 7 días posteriores a recibir el informe. No es un reembolso en efectivo; después de ese plazo, el abono vence.
+    </p>
+  );
+}
+
 const PAYMENT_DETAILS = `Produbanco
 Tipo: Cuenta corriente
 Número de cuenta: 27059114441
@@ -51,7 +79,7 @@ Celular: 0979345683`;
 const PAYMENT_LINK = 'https://ppls.me/G5IRn2yBXUbWNaxUk5Xw';
 const WHATSAPP_NUMBER = '593979345683';
 
-export function Booking({ recordId, fallbackUrl }: { recordId: string; fallbackUrl: string }) {
+export function Booking({ recordId }: { recordId: string }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [allSlots, setAllSlots] = useState<string[]>([]);
   const [day, setDay] = useState<Date>();
@@ -158,12 +186,20 @@ export function Booking({ recordId, fallbackUrl }: { recordId: string; fallbackU
               <MessageCircle className="mr-2 h-4 w-4" /> Ya pagué: enviar comprobante por WhatsApp
             </a>
           </Button>
-          <p className="text-center text-xs text-muted-foreground">Al contratar un servicio dentro de los 7 días posteriores a recibir el informe, los USD 25,00 pagados se abonan al servicio.</p>
+          <section className="rounded-xl border bg-accent/30 p-4">
+            <h3 className="mb-2 font-semibold">Tu abono de USD 25,00</h3>
+            <DepositCreditNotice />
+          </section>
         </>
       ) : (
         <>
           <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
-          <p className="text-muted-foreground">En 45 minutos revisaremos tus herramientas y tu proceso de venta. Después recibirás un informe con próximos pasos. El total es USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
+          <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
+          <section className="space-y-3 rounded-xl border bg-card p-4">
+            <h3 className="font-semibold">Qué incluye el diagnóstico</h3>
+            <DiagnosisIncludes />
+            <DepositCreditNotice />
+          </section>
           {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : slotError ? (
           <div role="alert" className="space-y-2">
@@ -180,21 +216,22 @@ export function Booking({ recordId, fallbackUrl }: { recordId: string; fallbackU
             disabled={(date) => !availableDays.has(dayKey(date))}
             fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
             locale={es}
-            weekStartsOn={1}
-            className="mx-auto w-full max-w-full p-0 sm:p-3"
+            weekStartsOn={0}
+            className="mx-auto w-full max-w-[32rem] p-0 sm:p-3"
             classNames={{
               months: 'flex w-full',
-              month: 'w-full space-y-4',
+              month: 'w-full space-y-5',
               head_row: 'flex w-full',
-              head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-sm',
+              head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
               row: 'flex w-full mt-2',
-              cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent',
-              day_today: '!bg-orange-500 !text-white !opacity-100 rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
+              cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
+              day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-10 w-10 p-0 text-base font-medium aria-selected:opacity-100 sm:h-14 sm:w-14 sm:text-lg`,
+              day_selected: '!bg-orange-500 !text-white !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
+              day_today: '!bg-orange-500 !text-white !opacity-100 !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
               day_disabled: 'text-muted-foreground line-through opacity-50',
             }}
             aria-label="Calendario para elegir un día"
           />
-          <p className="text-xs text-muted-foreground">Los fines de semana, las fechas sin cupos y las que están fuera de los próximos 15 días aparecen bloqueadas. Puedes avanzar para consultar otros meses.</p>
           {day ? (
             <div className="space-y-3">
               <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
@@ -237,7 +274,6 @@ export function Booking({ recordId, fallbackUrl }: { recordId: string; fallbackU
             </div>
           ) : <p role="status" className="text-sm text-muted-foreground">Selecciona un día disponible para ver los horarios.</p>}
         </>}
-        <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-muted-foreground underline underline-offset-4">Prefiero completar el formulario para el diagnóstico</a>
         </>
       )}
     </div>

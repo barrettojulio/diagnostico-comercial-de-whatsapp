@@ -210,7 +210,6 @@ if (typeof window !== 'undefined' && !localStorage.getItem(ORIGIN_KEY)) {
   localStorage.setItem(ORIGIN_KEY, o);
 }
 
-const REDIRECT_URL = 'https://juliobarreto.com/formulario-auditoria';
 
 function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: () => void }) {
   return (
@@ -340,7 +339,7 @@ export default function App() {
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
-            {step === BOOKING_STEP && <Booking recordId={recordId} fallbackUrl={REDIRECT_URL} />}
+            {step === BOOKING_STEP && <Booking recordId={recordId} />}
             {step === CONSENT_STEP && (
               <Consent
                 sending={sending}
