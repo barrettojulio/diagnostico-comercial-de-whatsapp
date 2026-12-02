@@ -69,13 +69,13 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
     <div className="space-y-7">
       <span className="eyebrow">Diagnóstico · Ventas por WhatsApp</span>
       <h1 className="text-[2.5rem] leading-[1.02] tracking-[-0.045em] sm:text-5xl">
-        Descubre qué puede estar frenando tus ventas <span className="em-accent">online</span>.
+        Descubramos qué puede estar frenando tus ventas <span className="em-accent">online</span>.
       </h1>
       <p className="max-w-md text-muted-foreground">
-        Este diagnóstico está dirigido a negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
+        En Ecoss Lead ayudamos a negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
         redes sociales o una tienda online: ropa, calzado, tecnología, ferretería, repuestos, cosmética y artículos para el hogar.
       </p>
-      <p className="max-w-md text-muted-foreground">Responde unas preguntas rápidas y recibe un diagnóstico personalizado con las oportunidades de mejora de tu negocio.</p>
+      <p className="max-w-md text-muted-foreground">Te haremos unas preguntas rápidas y prepararemos un diagnóstico personalizado con las oportunidades de mejora de tu negocio.</p>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border">
         <div className="bg-card p-4">
           <p className="text-3xl font-semibold tracking-[-0.04em]">20+</p>
@@ -158,14 +158,14 @@ function Discard() {
         <Lightbulb className="h-7 w-7" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <p className="mono-label text-muted-foreground">POR AHORA, NO SEGUIRÉ CON TU DIAGNÓSTICO</p>
+        <p className="mono-label text-muted-foreground">POR AHORA, NO CONTINUAREMOS CON TU DIAGNÓSTICO</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
-          Por lo que me contaste, quizá este no sea el momento adecuado para ayudarte. Mientras tanto, quiero compartirte algunas ideas prácticas:
+          Por lo que nos contaste, creemos que quizá este no sea el momento adecuado para ayudarte. Mientras tanto, queremos compartirte algunas ideas prácticas:
         </p>
       </div>
       <section className="space-y-3 text-left">
-        <h3 className="font-semibold">Si estuviera en tu lugar, empezaría por aquí</h3>
+        <h3 className="font-semibold">Si estuviéramos en tu lugar, empezaríamos por aquí</h3>
         <div className="space-y-3">
           {TIPS.map((tip, index) => {
             const TipIcon = DISCARD_TIP_ICONS[index] ?? Lightbulb;
@@ -181,7 +181,7 @@ function Discard() {
         </div>
       </section>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">Encontrar más ideas y estrategias en canal de YouTube de Julio.</p>
+        <p className="text-sm text-muted-foreground">También compartimos más ideas y estrategias en el canal de YouTube de Julio.</p>
         <Button data-btn asChild size="lg">
           <a href="https://www.youtube.com/@barrettojulio" target="_blank" rel="noopener noreferrer">
             Ver canal de YouTube <ArrowUpRight className="ml-2 h-4 w-4" />
@@ -215,13 +215,13 @@ function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () =
   return (
     <div className="space-y-5">
       <p className="leading-relaxed text-muted-foreground">
-        Se usarán estos datos para preparar tu diagnóstico personalizado. También te enviaremos contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
+        Usaremos estos datos para preparar tu diagnóstico personalizado y enviarte contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
       </p>
       <p className="leading-relaxed text-muted-foreground">
-        Al continuar, aceptas que tu nombre, correo y WhatsApp se compartan con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
+        Al continuar, aceptas que compartamos tu nombre, correo y WhatsApp con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
       </p>
       <p className="leading-relaxed text-muted-foreground">
-        Puedes darte de baja en cualquier momento con un solo clic desde cualquier correo que recibas.
+        Si ya no quieres recibir estos contenidos, podrás darte de baja con un solo clic desde cualquiera de nuestros correos; te facilitaremos el proceso.
       </p>
       <div className="flex items-center justify-between pt-3">
         <Button data-btn variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
@@ -254,7 +254,7 @@ export default function App() {
       setRecordId(result.id);
       setStep(BOOKING_STEP);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No se pudo preparar la prueba de agenda.');
+      toast.error(error instanceof Error ? error.message : 'No pudimos preparar la prueba de agenda.');
     } finally {
       setSending(false);
     }

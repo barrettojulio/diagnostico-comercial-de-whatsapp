@@ -23,7 +23,7 @@ export default function Activity({ leadId, refreshKey }: { leadId: string; refre
     if (!nota.trim()) return;
     setSaving(true);
     try { await addActivity({ data: { leadId, tipo, nota: nota.trim() } }); setNota(''); await load(); }
-    catch { toast.error('No se pudo guardar la nota'); }
+    catch { toast.error('No pudimos guardar la nota.'); }
     finally { setSaving(false); }
   };
 
@@ -34,10 +34,10 @@ export default function Activity({ leadId, refreshKey }: { leadId: string; refre
         <div className="flex gap-2">
           <Select value={tipo} onValueChange={setTipo}><SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
             <SelectContent>{TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select>
-          <Button className="ml-auto" disabled={saving || !nota.trim()} onClick={save}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Guardar</Button>
+          <Button data-btn className="ml-auto" disabled={saving || !nota.trim()} onClick={save}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Guardar</Button>
         </div>
       </div>
-      {items === null ? <Skeleton className="h-16" /> : items.length === 0 ? <p className="text-sm text-muted-foreground">Sin actividad todavía.</p> : (
+      {items === null ? <Skeleton className="h-16" /> : items.length === 0 ? <p className="text-sm text-muted-foreground">Aún no registramos actividad.</p> : (
         <ol className="space-y-3 border-l pl-4">
           {items.map((a) => (
             <li key={a.id} className="relative">

@@ -31,7 +31,7 @@ export const getPendingBooking = signedInFn({
     const holds = await listPendingPaymentHolds(cal, data.leadId);
     if (confirmedStart && holds.length > 0) {
       if (holds.some((hold) => !hold.id)) {
-        throw new Error('No se pudo identificar una pre-reserva duplicada; revisa Google Calendar antes de continuar.');
+        throw new Error('No pudimos identificar una pre-reserva duplicada; revisa Google Calendar antes de continuar.');
       }
       await Promise.all(holds.map((hold) =>
         cal.events.delete({ calendarId: 'primary', eventId: hold.id!, sendUpdates: 'none' })

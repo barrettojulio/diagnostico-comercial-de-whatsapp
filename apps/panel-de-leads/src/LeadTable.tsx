@@ -28,7 +28,7 @@ export default function LeadTable({ leads, rows: all, onOpen }: { leads: Lead[] 
           <TableHeader><TableRow><TableHead>Fecha</TableHead><TableHead>Nombre</TableHead><TableHead>Compra</TableHead><TableHead>Etapa CRM</TableHead><TableHead>Valor</TableHead><TableHead>Origen</TableHead><TableHead>Cita</TableHead></TableRow></TableHeader>
           <TableBody>
             {!leads ? Array.from({ length: 5 }).map((_, i) => <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-6" /></TableCell></TableRow>)
-              : rows.length === 0 ? <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">Sin leads</TableCell></TableRow>
+              : rows.length === 0 ? <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">No encontramos leads con estos filtros.</TableCell></TableRow>
               : rows.map((l) => (
                 <TableRow key={l.id} className="cursor-pointer" onClick={() => onOpen(l)}>
                   <TableCell className="whitespace-nowrap text-sm">{l.fecha ? new Date(l.fecha).toLocaleDateString('es') : '—'}</TableCell>
@@ -45,8 +45,8 @@ export default function LeadTable({ leads, rows: all, onOpen }: { leads: Lead[] 
       </div>
       <div className="flex items-center justify-end gap-2 text-sm">
         <span className="text-muted-foreground">Página {page + 1} de {pages}</span>
-        <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</Button>
-        <Button variant="outline" size="sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Siguiente</Button>
+        <Button data-btn variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)}>Anterior</Button>
+        <Button data-btn variant="outline" size="sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Siguiente</Button>
       </div>
     </div>
   );

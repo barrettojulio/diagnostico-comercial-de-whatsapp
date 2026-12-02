@@ -61,7 +61,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
         if (result.synchronized) onBookingConfirmed();
       })
       .catch((error) => {
-        const message = error instanceof Error ? error.message : 'No se pudo consultar la pre-reserva.';
+        const message = error instanceof Error ? error.message : 'No pudimos consultar la pre-reserva.';
         if (active) setPendingError(message);
       })
       .finally(() => { if (active) setPendingLoading(false); });
@@ -76,10 +76,10 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
       setConfirmedStart(result.start);
       setBookingSynchronized(true);
       setPendingBooking(null);
-      toast.success('Pago confirmado. La invitación de Zoom se envió al correo del lead.');
+      toast.success('Confirmamos el pago y enviamos la invitación de Zoom al correo del lead.');
       onBookingConfirmed();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No se pudo confirmar el pago.');
+      toast.error(error instanceof Error ? error.message : 'No pudimos confirmar el pago.');
     } finally {
       setConfirmingPayment(false);
     }
@@ -110,10 +110,10 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
               <div className="space-y-1"><p className="text-xs text-muted-foreground">Monto del negocio (USD)</p>
                 <Input key={lead.id} type="number" min={0} defaultValue={lead.valorEstimado ?? ''}
                   onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} />
-                <p className="text-[11px] text-muted-foreground">Puedes registrar una estimación; al marcar Ganado confirmarás el monto real.</p></div>
+                <p className="text-[11px] text-muted-foreground">Registraremos una estimación; al marcar Ganado confirmarás el monto real.</p></div>
             </div>
             <Section title="Pago y pre-reserva">
-              {pendingLoading ? <p className="text-sm text-muted-foreground">Consultando estado del pago…</p>
+              {pendingLoading ? <p className="text-sm text-muted-foreground">Estamos consultando el estado del pago…</p>
                 : pendingError ? <p role="alert" className="text-sm text-destructive">{pendingError}</p>
                 : pendingBooking ? (
                   <div className="space-y-3 rounded-lg border p-3">
@@ -122,15 +122,15 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                     <Row k="Método" v={pendingBooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'PayPhone'} />
                     <Row k="Total por validar" v="USD 25,00 (IVA incluido)" />
                     <Row k="Vence" v={new Date(pendingBooking.expiresAt).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })} />
-                    <p className="text-xs text-muted-foreground">Confirma solo después de comprobar el pago recibido. La confirmación crea la reunión Zoom y envía la invitación.</p>
-                    <Button className="w-full" disabled={confirmingPayment} onClick={confirm}>
+                    <p className="text-xs text-muted-foreground">Antes de confirmar, verifica que recibimos el pago. Al confirmarlo, crearemos la reunión de Zoom y enviaremos la invitación.</p>
+                    <Button data-btn className="w-full" disabled={confirmingPayment} onClick={confirm}>
                       {confirmingPayment && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       Confirmar pago recibido y enviar invitación
                     </Button>
                   </div>
                 ) : appointmentForDisplay ? (
                   <p className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 text-primary" />Cita confirmada: {new Date(appointmentForDisplay).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                ) : <p className="text-sm text-muted-foreground">No hay una pre-reserva pendiente de pago.</p>}
+                ) : <p className="text-sm text-muted-foreground">No encontramos una pre-reserva pendiente de pago.</p>}
             </Section>
             <Section title="Notas y actividad"><Activity leadId={lead.id} refreshKey={activityKey} /></Section>
             <Section title="Contacto">
@@ -149,7 +149,7 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
             <div className="border-t pt-4">
               <AlertDialog open={deleteOpen} onOpenChange={(open) => { if (!deleting) setDeleteOpen(open); }}>
                 <AlertDialogTrigger asChild>
-                  <Button type="button" variant="destructive" className="w-full">
+                  <Button data-btn type="button" variant="destructive" className="w-full">
                     <Trash2 className="mr-2 h-4 w-4" /> Eliminar lead
                   </Button>
                 </AlertDialogTrigger>
@@ -157,12 +157,12 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                   <AlertDialogHeader>
                     <AlertDialogTitle>¿Eliminar este lead?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      {lead.nombresCompletos || lead.correo || 'Este lead'} dejará de aparecer en el CRM y se liberará cualquier pre-reserva pendiente. Una cita o invitación de Zoom ya confirmada no se cancelará y un evento Purchase ya enviado a Stape no se revierte.
+                      Al eliminar a {lead.nombresCompletos || lead.correo || 'este lead'} del CRM, cancelaremos sus pre-reservas y citas de Google Calendar, y sus reuniones de Zoom asociadas. No podemos revertir un evento Purchase que ya enviamos a Stape.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
-                    <Button type="button" variant="destructive" disabled={deleting} onClick={async () => {
+                    <AlertDialogCancel data-btn disabled={deleting}>Cancelar</AlertDialogCancel>
+                    <Button data-btn type="button" variant="destructive" disabled={deleting} onClick={async () => {
                       setDeleting(true);
                       try {
                         const deleted = await onDelete(lead);

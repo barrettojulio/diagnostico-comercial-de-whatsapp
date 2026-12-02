@@ -99,7 +99,7 @@ export const bookSlot = publicFn({
       }
     }
     if (!calendarEventId) {
-      throw new Error('No se pudo renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
+      throw new Error('No pudimos renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
     }
     return { success: true, start, expiresAt: new Date(expiresAt).toISOString(), paymentMethod: input.paymentMethod };
   });

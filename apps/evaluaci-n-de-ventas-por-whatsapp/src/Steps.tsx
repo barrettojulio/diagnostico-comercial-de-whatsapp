@@ -13,7 +13,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
   return (
     <div className="space-y-5">
       <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico inicial</span>
-      <h2 className="text-2xl leading-snug">Hallazgos iniciales para vender mejor</h2>
+      <h2 className="text-2xl leading-snug">Esto es lo que vemos para ayudarte a vender mejor</h2>
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3 rounded-xl border bg-card p-4 text-sm leading-relaxed">
@@ -22,10 +22,10 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
         ))}
       </ul>
       <div className="space-y-2 rounded-xl border bg-card p-4 text-sm">
-        <p><span className="font-semibold">Lo que ya tienes:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
-        <p><span className="font-semibold">Siguiente paso recomendado:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
+        <p><span className="font-semibold">Lo que identificamos:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
+        <p><span className="font-semibold">Lo que te recomendamos:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
         {profile.serviciosComplementarios.length > 0 && (
-          <p><span className="font-semibold">También podrías revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')}. Lo revisaremos durante la reunión.</p>
+          <p><span className="font-semibold">También podemos revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')} durante la reunión.</p>
         )}
       </div>
       <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 text-sm sm:p-6">
@@ -35,7 +35,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
         <DiagnosisIncludes />
         <p>El total es USD 25,00, con el 15% de IVA incluido.</p>
         <DepositCreditNotice />
-        <p>Primero confirmarás la fecha y hora; luego eliges cómo pagar. La cita queda pre-reservada mientras verificamos el comprobante.</p>
+        <p>Primero confirmarás la fecha y hora y elegirás cómo pagar. Mantendremos tu cita pre-reservada mientras verificamos el comprobante.</p>
       </section>
       <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
@@ -47,20 +47,20 @@ const slotDayKey = (iso: string) => dayKey(new Date(iso));
 function DiagnosisIncludes() {
   const items = [
     {
-      title: 'Revisión de herramientas y canales',
-      description: 'Analizamos las herramientas que usas hoy para atender y dar seguimiento a tus prospectos.',
+      title: 'Revisaremos tus herramientas y canales',
+      description: 'Analizaremos las herramientas que usas hoy para atender y dar seguimiento a tus prospectos.',
     },
     {
-      title: 'Análisis de tu proceso de venta',
-      description: 'Revisamos cómo presentas tu oferta y acompañas al cliente hasta la decisión de compra.',
+      title: 'Analizaremos tu proceso de venta',
+      description: 'Revisaremos cómo presentas tu oferta y acompañas al cliente hasta la decisión de compra.',
     },
     {
-      title: 'Informe con próximos pasos',
-      description: 'Recibirás recomendaciones claras sobre qué conviene mejorar primero.',
+      title: 'Te entregaremos un informe con próximos pasos',
+      description: 'Compartiremos recomendaciones claras sobre qué conviene mejorar primero.',
     },
     {
-      title: 'Grabación disponible por 30 días',
-      description: 'Podrás repasar la sesión durante los 30 días posteriores.',
+      title: 'Mantendremos disponible la grabación por 30 días',
+      description: 'Podrás volver a ver la sesión durante los 30 días posteriores.',
     },
   ];
 
@@ -87,7 +87,7 @@ function DiagnosisIncludes() {
 function DepositCreditNotice() {
   return (
     <p className="text-sm">
-      Los USD 25,00 pagados por el diagnóstico se pueden utilizar como abono para un servicio de Ecoss Lead si lo contratas dentro de los 7 días posteriores a recibir el informe. No es un reembolso en efectivo. Si usas el abono, el diagnóstico te sale gratis; después de ese plazo, el abono vence.
+      Si contratas uno de nuestros servicios dentro de los 7 días posteriores a recibir el informe, aceptaremos los USD 25,00 como abono. No haremos un reembolso en efectivo. Al aplicar el abono, el diagnóstico te sale gratis; después de ese plazo, vence.
     </p>
   );
 }
@@ -149,7 +149,7 @@ export function Booking({ recordId }: { recordId: string }) {
     }).catch((error) => {
       setSlots([]);
       setAllSlots([]);
-      setSlotError(error instanceof Error ? error.message : 'No se pudieron cargar los horarios.');
+      setSlotError(error instanceof Error ? error.message : 'No pudimos cargar los horarios.');
     });
   };
   useEffect(() => { load(); }, []);
@@ -172,7 +172,7 @@ export function Booking({ recordId }: { recordId: string }) {
       const result = await bookSlot({ data: { recordId, start: selectedSlot, paymentMethod } });
       setPrebooking({ start: selectedSlot, expiresAt: result.expiresAt, paymentMethod });
     }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'No se pudo crear la pre-reserva.'); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'No pudimos crear la pre-reserva.'); load(); }
     finally { setBusy(''); }
   };
 
@@ -180,9 +180,9 @@ export function Booking({ recordId }: { recordId: string }) {
     try {
       await navigator.clipboard.writeText(PAYMENT_DETAILS);
       setCopied(true);
-      toast.success('Datos bancarios copiados.');
+      toast.success('Copiamos los datos bancarios.');
     } catch (error) {
-      toast.error(error instanceof Error ? `No se pudieron copiar los datos: ${error.message}` : 'No se pudieron copiar los datos bancarios.');
+      toast.error(error instanceof Error ? `No pudimos copiar los datos: ${error.message}` : 'No pudimos copiar los datos bancarios.');
     }
   };
 
@@ -224,7 +224,7 @@ export function Booking({ recordId }: { recordId: string }) {
                 <span><span className="font-medium">Forma de pago:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</span>
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">El horario se retiene hasta {summaryDate(prebooking.expiresAt)}. Si el pago no se confirma antes de ese momento, la pre-reserva se cancela automáticamente.</p>
+            <p className="text-sm text-muted-foreground">Mantendremos tu horario hasta {summaryDate(prebooking.expiresAt)}. Si no confirmamos el pago antes de ese momento, cancelaremos automáticamente la pre-reserva.</p>
           </section>
           {prebooking.paymentMethod === 'transfer' ? (
             <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -263,22 +263,22 @@ export function Booking({ recordId }: { recordId: string }) {
             <h4 className="border-t pt-4 font-semibold">Inversión total de $25</h4>
             <DepositCreditNotice />
             <Button data-btn size="lg" className="w-full" onClick={() => setCalendarStarted(true)}>
-              Agendar diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" />
+              Agendemos el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </section>
           {calendarStarted && (
             <div ref={calendarRef} className="w-full min-w-0 scroll-mt-6 space-y-5">
-              <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
-              <p className="text-muted-foreground">Agenda tu próximo diagnóstico para conocer las oportunidades de mejora dentro de tu negocio.</p>
+              <h2 className="text-2xl">Agendemos tu diagnóstico completo</h2>
+              <p className="text-muted-foreground">Agendemos tu próximo diagnóstico para conocer las oportunidades de mejora dentro de tu negocio.</p>
               {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
               : slotError ? (
                 <div role="alert" className="space-y-2">
                   <p className="text-sm text-destructive">{slotError}</p>
                   <Button data-btn variant="outline" onClick={load}>Reintentar</Button>
                 </div>
-              ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
+              ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No encontramos horarios disponibles en este momento.</p>
               : <>
-                {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No hay fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
+                {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No encontramos fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
                 {!day && availableDays.size > 0 && <p role="status" className="text-sm font-medium">Selecciona un día disponible para ver los horarios.</p>}
                 <Calendar
                   mode="single"
@@ -363,7 +363,7 @@ export function Booking({ recordId }: { recordId: string }) {
 }
 
 export const TIPS = [
-  'Guardaría respuestas rápidas para precios, envíos y formas de pago para responder con agilidad.',
-  'Mantendría actualizado el catálogo de WhatsApp Business con fotos, precios y stock para que tus clientes puedan decidir sin esperar.',
-  'Retomaría la conversación con quienes preguntaron y aún no compraron dentro de 24–48 horas.',
+  'Guardaríamos respuestas rápidas para precios, envíos y formas de pago para responder con agilidad.',
+  'Mantendríamos actualizado el catálogo de WhatsApp Business con fotos, precios y stock para que tus clientes puedan decidir sin esperar.',
+  'Retomaríamos la conversación con quienes preguntaron y aún no compraron dentro de 24–48 horas.',
 ];

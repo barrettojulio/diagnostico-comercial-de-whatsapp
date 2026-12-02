@@ -79,6 +79,6 @@ export async function deleteZoomMeeting(meetingId: string) {
   });
 
   if (!response.ok && response.status !== 404) {
-    throw new Error(`Zoom no pudo cancelar la reunión creada durante una reserva fallida (HTTP ${response.status}).`);
+    throw new Error(`Zoom no pudo cancelar la reunión (HTTP ${response.status}).`);
   }
 }

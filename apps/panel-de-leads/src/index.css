@@ -1,5 +1,5 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -18,18 +18,18 @@
     --foreground: 210 8% 5%;
     --muted: 37 30% 90%;
     --muted-foreground: 40 9% 27%;
-    --popover: 40 50% 98%;
-    --popover-foreground: 222.2 47.4% 11.2%;
-    --border: 35 25% 84%;
-    --input: 35 25% 84%;
-    --card: 40 50% 98%;
+    --popover: 0 0% 98%;
+    --popover-foreground: 210 8% 5%;
+    --border: 35 15% 84%;
+    --input: 35 15% 84%;
+    --card: 0 0% 98%;
     --card-foreground: 210 8% 5%;
     --primary: 17 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --accent: 17 100% 95%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 38 41% 89%;
+    --secondary-foreground: 210 8% 5%;
+    --accent: 38 41% 89%;
+    --accent-foreground: 210 8% 5%;
     --destructive: 0 74% 46%;
     --destructive-foreground: 210 40% 98%;
     --ring: 17 100% 50%;
@@ -56,7 +56,7 @@
 
     /* Font families */
     --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
-    --font-mono: 'Courier New', monospace;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
     /* Shadow configuration */
     --shadow-x: 0px;
@@ -91,4 +91,63 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+@layer base {
+  body {
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+  h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+  }
+  ::selection {
+    background: #3165cf;
+    color: #fbfbfb;
+  }
+  input, textarea, [role="combobox"] {
+    border-radius: 10px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--foreground));
+  }
+  .eyebrow::before {
+    content: '';
+    width: 18px;
+    height: 2px;
+    background: hsl(var(--primary));
+  }
+  .em-accent {
+    font-style: italic;
+    color: hsl(var(--primary));
+  }
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+[data-btn] {
+  min-height: 45px;
+  padding-inline: 20px;
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }

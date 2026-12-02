@@ -8,9 +8,9 @@ import { Label } from '@project/components/ui/label';
 import CountryCodePicker, { COUNTRIES } from './CountryCodePicker';
 
 const schema = z.object({
-  nombresCompletos: z.string().trim().min(3, 'Escribe tu nombre y apellido').max(150),
-  whatsApp: z.string().trim().min(1, 'Escribe tu número de WhatsApp').max(25),
-  correo: z.string().trim().email('Escribe un correo válido').max(150),
+  nombresCompletos: z.string().trim().min(3, 'Necesitamos tu nombre y apellido').max(150),
+  whatsApp: z.string().trim().min(1, 'Necesitamos tu número de WhatsApp').max(25),
+  correo: z.string().trim().email('Necesitamos un correo válido').max(150),
   ciudad: z.string().trim().max(100).optional(),
 });
 export type Contact = z.infer<typeof schema>;
@@ -37,7 +37,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
     const r = schema.safeParse(values);
     const errs: typeof errors = {};
     if (!r.success) r.error.issues.forEach((i) => (errs[i.path[0] as keyof Contact] ??= i.message));
-    if (!errs.whatsApp && !isValidPhoneNumber(values.whatsApp, iso as CountryCode)) errs.whatsApp = 'Escribe un número de WhatsApp válido para el país elegido';
+    if (!errs.whatsApp && !isValidPhoneNumber(values.whatsApp, iso as CountryCode)) errs.whatsApp = 'Necesitamos un número de WhatsApp válido para el país elegido';
     if (!r.success || Object.keys(errs).length) return setErrors(errs);
     setErrors({});
     onSubmit({ ...r.data, whatsApp: `${COUNTRIES.find((c) => c.iso === iso)?.code} ${r.data.whatsApp}`, ciudad: r.data.ciudad || undefined });
@@ -47,7 +47,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
     <form onSubmit={handle} noValidate className="space-y-5">
       <div className="space-y-2">
         <h2 className="text-2xl font-semibold leading-snug">Información de contacto</h2>
-        <p className="text-muted-foreground">Usaremos tu información para enviarte contenido de próximos eventos, marketing y ventas.</p>
+        <p className="text-muted-foreground">Usaremos tu información para preparar tu diagnóstico y compartirte contenido útil sobre ventas y marketing.</p>
       </div>
       {FIELDS.map((f) => (
         <div key={f.key} className="space-y-1.5">
@@ -65,7 +65,7 @@ export default function ContactForm({ initial, sending, onBack, onSubmit }: { in
           {errors[f.key] && <p className="text-sm text-destructive">{errors[f.key]}</p>}
         </div>
       ))}
-      <p className="text-xs text-muted-foreground">🔒 Sin spam. Solo te contactaremos por tu diagnóstico.</p>
+      <p className="text-xs text-muted-foreground">🔒 No te enviaremos spam; solo te contactaremos por tu diagnóstico.</p>
       <div className="flex items-center justify-between pt-3">
         <Button data-btn type="button" variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
         <Button data-btn type="submit" disabled={sending}>Siguiente <ArrowRight className="ml-2 h-4 w-4" /></Button>

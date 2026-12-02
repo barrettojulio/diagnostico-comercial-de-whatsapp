@@ -30,7 +30,7 @@ export default function App() {
   const load = (manual = false) => {
     if (manual) setRefreshing(true);
     return listLeads({ data: { offset: 0 } }).then((r) => setLeads(r.leads))
-      .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No se pudieron cargar los leads'); })
+      .catch(() => { setLeads((l) => l ?? []); if (manual) toast.error('No pudimos cargar los leads.'); })
       .finally(() => setRefreshing(false));
   };
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function App() {
 
   const persistUpdate = async (l: Lead, patch: LeadPatch) => {
     if (patch.etapaCrm === 'Ganado' && (typeof patch.valorEstimado !== 'number' || !Number.isFinite(patch.valorEstimado) || patch.valorEstimado <= 0)) {
-      toast.error('Ingresa un monto real de venta mayor a cero.');
+      toast.error('Necesitamos un monto real de venta mayor a cero.');
       return false;
     }
     const prev = l;
@@ -59,17 +59,17 @@ export default function App() {
       const result = await updateLead({ data: { id: l.id, ...patch } });
       if (patch.etapaCrm) setActivityKey((k) => k + 1);
       if (result.purchaseTracking === 'failed') {
-        toast.error('El lead se guardó como Ganado, pero Purchase no llegó a Stape. Cambia la etapa y vuelve a Ganado para reintentar.');
+        toast.error('Guardamos el lead como Ganado, pero no pudimos enviar Purchase a Stape. Cambia la etapa y vuelve a Ganado para reintentarlo.');
       }
       return true;
     }
-    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No se pudo guardar el cambio'); return false; }
+    catch { setLeads((ls) => ls?.map((x) => (x.id === l.id ? prev : x)) ?? null); toast.error('No pudimos guardar el cambio.'); return false; }
   };
 
   const update = (l: Lead, patch: LeadPatch) => {
     if (patch.etapaCrm === 'Ganado') {
       if (!l.califica) {
-        toast.error('Solo los leads calificados pueden marcarse como Ganado');
+        toast.error('Solo podemos marcar como Ganado a los leads calificados.');
         return;
       }
       setWonLead(l);
@@ -84,7 +84,7 @@ export default function App() {
     if (!wonLead) return;
     const amount = Number(saleAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
-      toast.error('Ingresa el monto real de la venta, mayor a cero.');
+      toast.error('Necesitamos el monto real de la venta, mayor a cero.');
       return;
     }
     setSavingWon(true);
@@ -99,10 +99,10 @@ export default function App() {
       setLeads((ls) => ls?.filter((item) => item.id !== l.id) ?? null);
       setActivityKey((k) => k + 1);
       if (selId === l.id) setSelId(null);
-      toast.success('Lead eliminado del CRM.');
+      toast.success('Eliminamos el lead y cancelamos sus citas asociadas.');
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'No se pudo eliminar el lead.');
+      toast.error(error instanceof Error ? error.message : 'No pudimos eliminar el lead.');
       return false;
     }
   };
@@ -119,12 +119,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">CRM de Leads</h1>
-          <Button variant="outline" size="sm" onClick={() => load(true)} disabled={refreshing}><RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Actualizar</Button>
+        <div className="flex items-end justify-between gap-3">
+          <div className="space-y-2">
+            <span className="eyebrow">Sistema de ventas · Ecoss Lead</span>
+            <h1 className="text-2xl font-bold">CRM de leads</h1>
+          </div>
+          <Button data-btn variant="outline" size="sm" onClick={() => load(true)} disabled={refreshing}><RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Actualizar</Button>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {stats.map(([k, v]) => <div key={k} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{k}</p><p className="text-2xl font-bold">{leads ? v : '–'}</p></div>)}
+          {stats.map(([k, v]) => <div key={k} className="rounded-xl border bg-card p-4"><p className="mono-label text-muted-foreground">{k}</p><p className="mt-2 text-2xl font-bold">{leads ? v : '–'}</p></div>)}
         </div>
         {due.length > 0 && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
@@ -161,7 +164,7 @@ export default function App() {
           <DialogHeader>
             <DialogTitle>Confirmar venta</DialogTitle>
             <DialogDescription>
-              Ingresa el monto real acordado con {wonLead?.nombresCompletos || 'este lead'}. Se guardará junto con la etapa Ganado y se usará para registrar la venta.
+              Necesitamos que ingreses el monto real acordado con {wonLead?.nombresCompletos || 'este lead'}. Lo guardaremos con la etapa Ganado y lo usaremos para registrar la venta.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(event) => void confirmWon(event)} className="space-y-4">
@@ -180,8 +183,8 @@ export default function App() {
               />
             </label>
             <DialogFooter>
-              <Button type="button" variant="outline" disabled={savingWon} onClick={() => setWonLead(null)}>Cancelar</Button>
-              <Button type="submit" disabled={savingWon || !saleAmount}>
+              <Button data-btn type="button" variant="outline" disabled={savingWon} onClick={() => setWonLead(null)}>Cancelar</Button>
+              <Button data-btn type="submit" disabled={savingWon || !saleAmount}>
                 {savingWon && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Guardar monto y marcar Ganado
               </Button>

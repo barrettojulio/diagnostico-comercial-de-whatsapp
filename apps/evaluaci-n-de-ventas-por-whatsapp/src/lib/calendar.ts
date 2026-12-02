@@ -93,6 +93,27 @@ export async function listConfirmedDiagnosisEvents(
   );
 }
 
+export async function listLeadBookingEvents(cal: calendar_v3.Calendar, leadId: string) {
+  const events: calendar_v3.Schema$Event[] = [];
+  let pageToken: string | undefined;
+  do {
+    const response = await cal.events.list({
+      calendarId: 'primary',
+      singleEvents: true,
+      showDeleted: false,
+      maxResults: 2500,
+      privateExtendedProperty: [`leadId=${leadId}`],
+      pageToken,
+    });
+    events.push(...(response.data.items ?? []));
+    pageToken = response.data.nextPageToken ?? undefined;
+  } while (pageToken);
+  return events.filter((event) => {
+    const bookingType = event.extendedProperties?.private?.bookingType;
+    return bookingType === PAYMENT_HOLD_TYPE || bookingType === CONFIRMED_DIAGNOSIS_TYPE;
+  });
+}
+
 export type AppointmentSyncRecord = {
   citaAgendada?: string | Date | null;
   etapaCrm?: string | null;
@@ -157,7 +178,18 @@ export async function freeSlots() {
   const minStart = now + 4 * 3600_000;
   const end = now + (DAYS + 2) * 86400_000;
   const fb = await cal.freebusy.query({ requestBody: { timeMin: new Date(now).toISOString(), timeMax: new Date(end).toISOString(), items: [{ id: 'primary' }] } });
-  const calendarBusy = (fb.data.calendars?.primary?.busy ?? []).map((b) => [Date.parse(b.start!), Date.parse(b.end!)]);
+  const primaryCalendar = fb.data.calendars?.primary;
+  if (!primaryCalendar || primaryCalendar.errors?.length) {
+    throw new Error('No pudimos consultar la disponibilidad de Google Calendar.');
+  }
+  const calendarBusy = (primaryCalendar.busy ?? []).map((busy) => {
+    const start = Date.parse(busy.start ?? '');
+    const finish = Date.parse(busy.end ?? '');
+    if (!Number.isFinite(start) || !Number.isFinite(finish) || finish <= start) {
+      throw new Error('Google Calendar devolvió un bloqueo de horario no válido.');
+    }
+    return [start, finish];
+  });
   const holds = await listAllPendingPaymentHolds(cal, now);
   const holdBusy = holds.flatMap((event) => {
     const start = event.start?.dateTime ? Date.parse(event.start.dateTime) : NaN;
