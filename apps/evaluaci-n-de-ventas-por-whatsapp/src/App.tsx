@@ -76,15 +76,18 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
         redes sociales o una tienda online: ropa, calzado, tecnología, ferretería, repuestos, cosmética y artículos para el hogar.
       </p>
       <p className="max-w-md text-muted-foreground">Te haremos unas preguntas rápidas y prepararemos un diagnóstico inicial con IA para identificar oportunidades de mejora en tu negocio.</p>
-      <p className="max-w-md text-muted-foreground">Este diagnóstico inicial es gratuito. Si vemos que hay encaje y quieres profundizar, te ofreceremos una sesión completa por Zoom de 45 minutos por USD 25, con IVA incluido.</p>
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border">
-        <div className="bg-card p-4">
-          <p className="text-3xl font-semibold tracking-[-0.04em]">20+</p>
+      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border bg-border">
+        <div className="min-w-0 bg-card p-3 sm:p-4">
+          <p className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">20+</p>
           <p className="mono-label mt-1 text-muted-foreground">Negocios diagnosticados</p>
         </div>
-        <div className="bg-card p-4">
-          <p className="text-3xl font-semibold tracking-[-0.04em]">USD 25</p>
-          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo · IVA incluido</p>
+        <div className="flex min-w-0 flex-col justify-center bg-card p-3 sm:p-4">
+          <p className="text-sm font-semibold leading-tight sm:text-base">Diagnóstico inicial</p>
+          <p className="mono-label mt-1 text-muted-foreground">Sin costo</p>
+        </div>
+        <div className="min-w-0 bg-card p-3 sm:p-4">
+          <p className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">USD 25</p>
+          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo</p>
         </div>
       </div>
       <div className="space-y-3">
