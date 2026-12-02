@@ -28,8 +28,10 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
           <p><span className="font-semibold">También podrías revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')}. Lo revisaremos durante la reunión.</p>
         )}
       </div>
-      <section className="space-y-2 rounded-xl border bg-accent/30 p-4 text-sm">
-        <h3 className="font-semibold">Diagnóstico completo · 45 minutos · USD 25 (IVA incluido)</h3>
+      <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 text-sm sm:p-6">
+        <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
+        <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
+        <p className="text-muted-foreground">Sesión de 45 minutos · IVA incluido</p>
         <DiagnosisIncludes />
         <p>El total es USD 25,00, con el 15% de IVA incluido.</p>
         <DepositCreditNotice />
@@ -44,20 +46,37 @@ const dayKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() +
 const slotDayKey = (iso: string) => dayKey(new Date(iso));
 function DiagnosisIncludes() {
   const items = [
-    'Revisión de las herramientas que usas para vender.',
-    'Análisis de tu proceso y forma de venta.',
-    'Informe posterior con próximos pasos recomendados.',
+    {
+      title: 'Revisión de herramientas y canales',
+      description: 'Analizamos las herramientas que usas hoy para atender y dar seguimiento a tus prospectos.',
+    },
+    {
+      title: 'Análisis de tu proceso de venta',
+      description: 'Revisamos cómo presentas tu oferta y acompañas al cliente hasta la decisión de compra.',
+    },
+    {
+      title: 'Informe con próximos pasos',
+      description: 'Recibirás recomendaciones claras sobre qué conviene mejorar primero.',
+    },
   ];
 
   return (
-    <ul className="space-y-2 text-sm">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-2">
-          <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold">Incluye</h3>
+      <ul className="space-y-4">
+        {items.map(({ title, description }) => (
+          <li key={title} className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Check aria-hidden="true" className="h-4 w-4 stroke-[3]" />
+            </span>
+            <span className="space-y-1">
+              <span className="block font-semibold">{title}</span>
+              <span className="block leading-relaxed text-muted-foreground">{description}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -195,9 +214,11 @@ export function Booking({ recordId }: { recordId: string }) {
         <>
           <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
           <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
-          <section className="space-y-3 rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">Qué incluye el diagnóstico</h3>
+          <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 sm:p-6">
+            <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
+            <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
             <DiagnosisIncludes />
+            <h4 className="border-t pt-4 font-semibold">Tu abono de USD 25,00</h4>
             <DepositCreditNotice />
           </section>
           {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
@@ -209,6 +230,7 @@ export function Booking({ recordId }: { recordId: string }) {
         ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
         : <>
           {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No hay fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
+          {!day && availableDays.size > 0 && <p role="status" className="text-sm font-medium">Selecciona un día disponible para ver los horarios.</p>}
           <Calendar
             mode="single"
             selected={day}
@@ -272,7 +294,7 @@ export function Booking({ recordId }: { recordId: string }) {
               </section>
             )}
             </div>
-          ) : <p role="status" className="text-sm text-muted-foreground">Selecciona un día disponible para ver los horarios.</p>}
+          ) : null}
         </>}
         </>
       )}
