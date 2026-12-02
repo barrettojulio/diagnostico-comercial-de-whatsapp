@@ -88,6 +88,34 @@ function DepositCreditNotice() {
   );
 }
 
+function PaymentCardIcons() {
+  const cardClass = 'h-7 w-10 shrink-0';
+  return (
+    <div role="group" aria-label="Tarjetas aceptadas" className="flex items-center gap-1.5">
+      <svg role="img" aria-label="Visa" viewBox="0 0 48 32" className={cardClass}>
+        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
+        <path d="M13 9h4l2 7.5L23 9h4l-7.5 14h-3.4L13 9z" fill="#1a1f71" />
+      </svg>
+      <svg role="img" aria-label="Mastercard" viewBox="0 0 48 32" className={cardClass}>
+        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
+        <circle cx="20" cy="16" r="8" fill="#eb001b" />
+        <circle cx="28" cy="16" r="8" fill="#f79e1b" fillOpacity="0.9" />
+      </svg>
+      <svg role="img" aria-label="Diners Club" viewBox="0 0 48 32" className={cardClass}>
+        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
+        <circle cx="24" cy="16" r="10" fill="#0079be" />
+        <path d="M24 7v18M21 9c-2 2-3 4-3 7s1 5 3 7M27 9c2 2 3 4 3 7s-1 5-3 7" fill="none" stroke="white" strokeWidth="1.8" />
+      </svg>
+      <svg role="img" aria-label="Discover" viewBox="0 0 48 32" className={cardClass}>
+        <rect x="1" y="1" width="46" height="30" rx="4" fill="white" stroke="#d6d3d1" />
+        <circle cx="24" cy="16" r="9" fill="#f58220" />
+        <path d="M15 16h18" stroke="white" strokeWidth="2.5" />
+        <circle cx="24" cy="16" r="3" fill="white" />
+      </svg>
+    </div>
+  );
+}
+
 const PAYMENT_DETAILS = `Produbanco
 Tipo: Cuenta corriente
 Número de cuenta: 27059114441
@@ -213,7 +241,11 @@ export function Booking({ recordId }: { recordId: string }) {
             </section>
           ) : (
             <>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" /> PayPhone acepta tarjetas Visa, Mastercard, Diners y Discover.</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <CreditCard aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">Tarjetas aceptadas</span>
+                <PaymentCardIcons />
+              </div>
               <Button data-btn asChild className="w-full">
                 <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer"><CreditCard className="mr-2 h-4 w-4" /> Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
               </Button>
@@ -316,8 +348,12 @@ export function Booking({ recordId }: { recordId: string }) {
                             </Button>
                             <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
                               {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
-                              Tarjeta mediante PayPhone · Visa, Mastercard, Diners y Discover
+                              Tarjeta mediante PayPhone
                             </Button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs text-muted-foreground">Tarjetas aceptadas</span>
+                              <PaymentCardIcons />
+                            </div>
                           </div>
                         )}
                       </section>
