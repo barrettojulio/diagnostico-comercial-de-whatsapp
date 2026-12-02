@@ -83,8 +83,8 @@ function Intro({ onStart, onTestBooking, testBusy, showTestBooking }: { onStart:
           <p className="mono-label mt-1 text-muted-foreground">Negocios diagnosticados</p>
         </div>
         <div className="bg-card p-4">
-          <p className="text-3xl font-semibold tracking-[-0.04em]">Gratis</p>
-          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico inicial con IA</p>
+          <p className="text-3xl font-semibold tracking-[-0.04em]">USD 25</p>
+          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo · IVA incluido</p>
         </div>
       </div>
       <div className="space-y-3">
