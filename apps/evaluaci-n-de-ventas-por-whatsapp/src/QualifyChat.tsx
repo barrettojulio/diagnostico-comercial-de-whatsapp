@@ -104,7 +104,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
           perfil,
-        }), 1800);
+        }), r.califica ? 6000 : 7000);
       }
     } catch {
       setMsgs(history.length ? history.slice(0, -1) : [INTRO_MESSAGE]);
@@ -120,7 +120,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
     const timer = window.setTimeout(() => {
       setMsgs([INTRO_MESSAGE]);
       void ask([]);
-    }, 3000);
+    }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
