@@ -184,8 +184,22 @@ export function Booking({ recordId }: { recordId: string }) {
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
               <div className="flex justify-between gap-4 border-t pt-2 font-semibold"><dt>Total a pagar</dt><dd>USD 25,00</dd></div>
             </dl>
-            <p className="text-sm"><span className="font-medium">Fecha y hora:</span> {summaryDate(prebooking.start)}</p>
-            <p className="text-sm"><span className="font-medium">Método:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</p>
+            <div className="space-y-2 text-sm">
+              <p className="flex items-start gap-2">
+                <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span><span className="font-medium">Fecha:</span> {new Date(prebooking.start).toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              </p>
+              <p className="flex items-start gap-2">
+                <Clock3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span><span className="font-medium">Hora:</span> {new Date(prebooking.start).toLocaleTimeString('es-EC', { hour: 'numeric', minute: '2-digit' })}</span>
+              </p>
+              <p className="flex items-start gap-2">
+                {prebooking.paymentMethod === 'transfer'
+                  ? <Banknote aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  : <CreditCard aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />}
+                <span><span className="font-medium">Forma de pago:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</span>
+              </p>
+            </div>
             <p className="text-sm text-muted-foreground">Retenemos el horario hasta {summaryDate(prebooking.expiresAt)} (máximo 8 horas; para citas próximas, hasta 30 minutos antes).</p>
           </section>
           {prebooking.paymentMethod === 'transfer' ? (
@@ -199,9 +213,9 @@ export function Booking({ recordId }: { recordId: string }) {
             </section>
           ) : (
             <>
-              <p className="text-sm text-muted-foreground">PayPhone acepta tarjetas Visa, Mastercard, Diners y Discover.</p>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" /> PayPhone acepta tarjetas Visa, Mastercard, Diners y Discover.</p>
               <Button data-btn asChild className="w-full">
-                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer">Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
+                <a href={PAYMENT_LINK} target="_blank" rel="noopener noreferrer"><CreditCard className="mr-2 h-4 w-4" /> Pagar USD 25,00 con PayPhone <ArrowUpRight className="ml-2 h-4 w-4" /></a>
               </Button>
             </>
           )}
@@ -210,10 +224,6 @@ export function Booking({ recordId }: { recordId: string }) {
               <MessageCircle className="mr-2 h-4 w-4" /> Ya pagué: enviar comprobante por WhatsApp
             </a>
           </Button>
-          <section className="rounded-xl border bg-accent/30 p-4">
-            <h3 className="mb-2 font-semibold">Tu abono de USD 25,00</h3>
-            <DepositCreditNotice />
-          </section>
         </>
       ) : (
         <>
