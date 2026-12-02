@@ -212,8 +212,6 @@ export function Booking({ recordId }: { recordId: string }) {
         </>
       ) : (
         <>
-          <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
-          <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
           <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 sm:p-6">
             <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
             <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
@@ -221,6 +219,8 @@ export function Booking({ recordId }: { recordId: string }) {
             <h4 className="border-t pt-4 font-semibold">Tu abono de USD 25,00</h4>
             <DepositCreditNotice />
           </section>
+          <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
+          <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
           {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : slotError ? (
           <div role="alert" className="space-y-2">
