@@ -31,7 +31,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
       <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 text-sm sm:p-6">
         <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
         <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
-        <p className="text-muted-foreground">Sesión de 45 minutos · IVA incluido</p>
+        <p className="text-muted-foreground">Sesión en vivo de 45 minutos por Zoom · IVA incluido</p>
         <DiagnosisIncludes />
         <p>El total es USD 25,00, con el 15% de IVA incluido.</p>
         <DepositCreditNotice />
@@ -58,6 +58,10 @@ function DiagnosisIncludes() {
       title: 'Informe con próximos pasos',
       description: 'Recibirás recomendaciones claras sobre qué conviene mejorar primero.',
     },
+    {
+      title: 'Grabación disponible por 30 días',
+      description: 'Podrás repasar la sesión durante los 30 días posteriores.',
+    },
   ];
 
   return (
@@ -83,7 +87,7 @@ function DiagnosisIncludes() {
 function DepositCreditNotice() {
   return (
     <p className="text-sm">
-      Los USD 25,00 pagados por el diagnóstico se descuentan del precio de un servicio de Ecoss Lead si lo contratas dentro de los 7 días posteriores a recibir el informe. No es un reembolso en efectivo; después de ese plazo, el abono vence.
+      Los USD 25,00 pagados por el diagnóstico se pueden utilizar como abono para un servicio de Ecoss Lead si lo contratas dentro de los 7 días posteriores a recibir el informe. No es un reembolso en efectivo. Si usas el abono, el diagnóstico te sale gratis; después de ese plazo, el abono vence.
     </p>
   );
 }
@@ -196,7 +200,7 @@ export function Booking({ recordId }: { recordId: string }) {
       {prebooking ? (
         <>
           <h2 className="text-2xl">Pre-reserva pendiente de pago</h2>
-          <p className="text-muted-foreground">Recibiremos tu comprobante por WhatsApp y lo validaremos manualmente. Solo después de confirmarlo crearemos la reunión de Zoom y enviaremos la invitación a tu correo.</p>
+          <p className="text-muted-foreground">Recibiremos tu comprobante por WhatsApp y lo validaremos. Solo después de confirmarlo reservaremos la reunión de Zoom y enviaremos la invitación a tu correo.</p>
           <section className="space-y-3 rounded-xl border bg-card p-4">
             <h3 className="font-semibold">Resumen de tu pedido</h3>
             <dl className="space-y-2 text-sm">
@@ -220,7 +224,7 @@ export function Booking({ recordId }: { recordId: string }) {
                 <span><span className="font-medium">Forma de pago:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</span>
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">Retenemos el horario hasta {summaryDate(prebooking.expiresAt)} (máximo 8 horas; para citas próximas, hasta 30 minutos antes).</p>
+            <p className="text-sm text-muted-foreground">El horario se retiene hasta {summaryDate(prebooking.expiresAt)}. Si el pago no se confirma antes de ese momento, la pre-reserva se cancela automáticamente, tanto para transferencia como para pago con tarjeta.</p>
           </section>
           {prebooking.paymentMethod === 'transfer' ? (
             <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -254,17 +258,18 @@ export function Booking({ recordId }: { recordId: string }) {
           <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 sm:p-6">
             <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
             <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
+            <p className="text-muted-foreground">Sesión en vivo de 45 minutos por Zoom</p>
             <DiagnosisIncludes />
-            <h4 className="border-t pt-4 font-semibold">Tu abono de USD 25,00</h4>
+            <h4 className="border-t pt-4 font-semibold">Inversión total de $25</h4>
             <DepositCreditNotice />
             <Button data-btn size="lg" className="w-full" onClick={() => setCalendarStarted(true)}>
               Agendar diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </section>
           {calendarStarted && (
-            <div ref={calendarRef} className="scroll-mt-6 space-y-5">
+            <div ref={calendarRef} className="w-full min-w-0 scroll-mt-6 space-y-5">
               <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
-              <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
+              <p className="text-muted-foreground">Agenda tu próximo diagnóstico para conocer las oportunidades de mejora dentro de tu negocio.</p>
               {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
               : slotError ? (
                 <div role="alert" className="space-y-2">
@@ -283,7 +288,7 @@ export function Booking({ recordId }: { recordId: string }) {
                   fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                   locale={es}
                   weekStartsOn={0}
-                  className="mx-auto w-full max-w-[30rem] p-0 sm:p-3"
+                  className="mx-auto w-full min-w-0 max-w-full p-0 sm:max-w-[30rem] sm:p-3"
                   classNames={{
                     months: 'flex w-full',
                     month: 'w-full space-y-5',
