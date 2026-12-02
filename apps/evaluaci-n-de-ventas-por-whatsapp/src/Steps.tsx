@@ -224,7 +224,7 @@ export function Booking({ recordId }: { recordId: string }) {
                 <span><span className="font-medium">Forma de pago:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</span>
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">El horario se retiene hasta {summaryDate(prebooking.expiresAt)}. Si el pago no se confirma antes de ese momento, la pre-reserva se cancela automáticamente, tanto para transferencia como para pago con tarjeta.</p>
+            <p className="text-sm text-muted-foreground">El horario se retiene hasta {summaryDate(prebooking.expiresAt)}. Si el pago no se confirma antes de ese momento, la pre-reserva se cancela automáticamente.</p>
           </section>
           {prebooking.paymentMethod === 'transfer' ? (
             <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -288,7 +288,7 @@ export function Booking({ recordId }: { recordId: string }) {
                   fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                   locale={es}
                   weekStartsOn={0}
-                  className="mx-auto w-full min-w-0 max-w-full p-0 sm:max-w-[30rem] sm:p-3"
+                  className="mx-auto w-full min-w-0 max-w-full p-0 sm:max-w-[36rem] sm:p-3"
                   classNames={{
                     months: 'flex w-full',
                     month: 'w-full space-y-5',
@@ -296,7 +296,7 @@ export function Booking({ recordId }: { recordId: string }) {
                     head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
                     row: 'flex w-full mt-2',
                     cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
-                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-9 w-9 p-0 text-base font-medium aria-selected:opacity-100 sm:h-12 sm:w-12 sm:text-lg`,
+                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-8 w-8 p-0 text-sm font-medium aria-selected:opacity-100 sm:h-9 sm:w-9 sm:text-base`,
                     day_selected: '!bg-primary !text-primary-foreground !rounded-full hover:!bg-primary focus:!bg-primary',
                     day_today: '!bg-primary !text-primary-foreground !opacity-100 !rounded-full hover:!bg-primary focus:!bg-primary',
                     day_disabled: 'text-muted-foreground line-through opacity-50',
