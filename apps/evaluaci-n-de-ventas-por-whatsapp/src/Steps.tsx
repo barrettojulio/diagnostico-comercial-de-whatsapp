@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { es } from 'date-fns/locale';
 import { ArrowRight, ArrowUpRight, Banknote, CalendarCheck, Check, Copy, CreditCard, Loader2, MessageCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -109,6 +109,7 @@ export function Booking({ recordId }: { recordId: string }) {
   const [busy, setBusy] = useState('');
   const [slotError, setSlotError] = useState('');
   const [copied, setCopied] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
 
   const load = () => {
     setSlots(null);
@@ -126,6 +127,11 @@ export function Booking({ recordId }: { recordId: string }) {
       setSlotError(error instanceof Error ? error.message : 'No se pudieron cargar los horarios.');
     });
   };
+  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (calendarStarted) calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [calendarStarted]);
+
   const days = useMemo(() => {
     const m = new Map<string, string[]>();
     allSlots.forEach((s) => m.set(slotDayKey(s), [...(m.get(slotDayKey(s)) ?? []), s]));
@@ -166,7 +172,7 @@ export function Booking({ recordId }: { recordId: string }) {
 
   return (
     <div className="space-y-5">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
+      {(prebooking || calendarStarted) && <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>}
       {prebooking ? (
         <>
           <h2 className="text-2xl">Pre-reserva pendiente de pago</h2>
@@ -212,93 +218,95 @@ export function Booking({ recordId }: { recordId: string }) {
       ) : (
         <>
           <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 sm:p-6">
+            <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
+            <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
             <DiagnosisIncludes />
-          </section>
-          {!calendarStarted ? (
-            <Button data-btn size="lg" className="w-full" onClick={() => { setCalendarStarted(true); void load(); }}>
-              <CalendarCheck className="mr-2 h-4 w-4" /> Diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" />
+            <h4 className="border-t pt-4 font-semibold">Tu abono de USD 25,00</h4>
+            <DepositCreditNotice />
+            <Button data-btn size="lg" className="w-full" onClick={() => setCalendarStarted(true)}>
+              Agendar diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          ) : (
-          <>
-          <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
-          <p className="text-muted-foreground">La sesión dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, los USD 25 se descuentan de su precio; no son un reembolso en efectivo.</p>
-          <p className="text-sm text-muted-foreground">Horarios de lunes a viernes, de 09:00 a 13:00 y de 14:00 a 18:00. Reserva con al menos 4 horas de anticipación.</p>
-          {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
-        : slotError ? (
-          <div role="alert" className="space-y-2">
-            <p className="text-sm text-destructive">{slotError}</p>
-            <Button data-btn variant="outline" onClick={load}>Reintentar</Button>
-          </div>
-        ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
-        : <>
-          {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No hay fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
-          {!day && availableDays.size > 0 && <p role="status" className="text-sm font-medium">Selecciona un día disponible para ver los horarios.</p>}
-          <Calendar
-            mode="single"
-            selected={day}
-            onSelect={(nextDay) => { setDay(nextDay); setSelectedSlot(''); setSelectionConfirmed(false); }}
-            disabled={(date) => !availableDays.has(dayKey(date))}
-            fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
-            locale={es}
-            weekStartsOn={0}
-            className="mx-auto w-full max-w-[32rem] p-0 sm:p-3"
-            classNames={{
-              months: 'flex w-full',
-              month: 'w-full space-y-5',
-              head_row: 'flex w-full',
-              head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
-              row: 'flex w-full mt-2',
-              cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
-              day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-10 w-10 p-0 text-base font-medium aria-selected:opacity-100 sm:h-14 sm:w-14 sm:text-lg`,
-              day_selected: '!bg-orange-500 !text-white !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
-              day_today: '!bg-orange-500 !text-white !opacity-100 !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
-              day_disabled: 'text-muted-foreground line-through opacity-50',
-            }}
-            aria-label="Calendario para elegir un día"
-          />
-          {day ? (
-            <div className="space-y-3">
-              <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-              <div aria-label="Elige una hora" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-              {(days.get(dayKey(day)) ?? []).map((s) => {
-                const available = availableSlots.has(s);
-                return (
-                <Button data-btn key={s} variant={selectedSlot === s ? 'default' : 'outline'} disabled={!available || !!busy} className={!available ? 'line-through' : undefined} onClick={() => { setSelectedSlot(s); setSelectionConfirmed(false); }}>
-                  {new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
-                  </Button>
-                );
-              })}
-              </div>
-            {chosenDate && (
-              <section className="space-y-3 rounded-xl border bg-card p-4">
-                <h3 className="font-semibold">Confirma la fecha y el total</h3>
-                <p className="text-sm"><span className="font-medium">Fecha y hora elegidas:</span> {summaryDate(selectedSlot)}</p>
-                <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Diagnóstico antes de IVA</dt><dd>USD 21,74</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
-                  <div className="flex justify-between gap-4 border-t pt-2 font-semibold"><dt>Total a pagar</dt><dd>USD 25,00</dd></div>
-                </dl>
-                {!selectionConfirmed ? (
-                  <Button data-btn className="w-full" onClick={() => setSelectionConfirmed(true)}>Confirmar esta fecha y hora</Button>
-                ) : (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium">Elige cómo pagar para crear tu pre-reserva:</p>
-                    <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('transfer')}>
-                      {busy === 'transfer' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
-                      Transferencia o depósito
-                    </Button>
-                    <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
-                      {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
-                      Tarjeta mediante PayPhone · Visa, Mastercard, Diners y Discover
-                    </Button>
+          </section>
+          {calendarStarted && (
+            <div ref={calendarRef} className="scroll-mt-6 space-y-5">
+              <h2 className="text-2xl">Reserva tu diagnóstico completo</h2>
+              <p className="text-muted-foreground">El diagnóstico dura 45 minutos y cuesta USD 25,00, con USD 3,26 de IVA incluido. Hay horarios de lunes a viernes de 09:00 a 13:00 y de 14:00 a 18:00; puedes reservar con al menos 4 horas de anticipación.</p>
+              {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
+              : slotError ? (
+                <div role="alert" className="space-y-2">
+                  <p className="text-sm text-destructive">{slotError}</p>
+                  <Button data-btn variant="outline" onClick={load}>Reintentar</Button>
+                </div>
+              ) : days.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios disponibles ahora mismo.</p>
+              : <>
+                {availableDays.size === 0 && <p role="status" className="text-sm text-muted-foreground">No hay fechas con horarios libres. Las fechas tachadas no se pueden agendar.</p>}
+                {!day && availableDays.size > 0 && <p role="status" className="text-sm font-medium">Selecciona un día disponible para ver los horarios.</p>}
+                <Calendar
+                  mode="single"
+                  selected={day}
+                  onSelect={(nextDay) => { setDay(nextDay); setSelectedSlot(''); setSelectionConfirmed(false); }}
+                  disabled={(date) => !availableDays.has(dayKey(date))}
+                  fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
+                  locale={es}
+                  weekStartsOn={0}
+                  className="mx-auto w-full max-w-[32rem] p-0 sm:p-3"
+                  classNames={{
+                    months: 'flex w-full',
+                    month: 'w-full space-y-5',
+                    head_row: 'flex w-full',
+                    head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-base',
+                    row: 'flex w-full mt-2',
+                    cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20',
+                    day: `${buttonVariants({ variant: 'ghost' })} mx-auto h-10 w-10 p-0 text-base font-medium aria-selected:opacity-100 sm:h-14 sm:w-14 sm:text-lg`,
+                    day_selected: '!bg-orange-500 !text-white !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
+                    day_today: '!bg-orange-500 !text-white !opacity-100 !rounded-full hover:!bg-orange-500 focus:!bg-orange-500',
+                    day_disabled: 'text-muted-foreground line-through opacity-50',
+                  }}
+                  aria-label="Calendario para elegir un día"
+                />
+                {day ? (
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+                    <div aria-label="Elige una hora" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                      {(days.get(dayKey(day)) ?? []).map((s) => {
+                        const available = availableSlots.has(s);
+                        return (
+                          <Button data-btn key={s} variant={selectedSlot === s ? 'default' : 'outline'} disabled={!available || !!busy} className={!available ? 'line-through' : undefined} onClick={() => { setSelectedSlot(s); setSelectionConfirmed(false); }}>
+                            {new Date(s).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    {chosenDate && (
+                      <section className="space-y-3 rounded-xl border bg-card p-4">
+                        <h3 className="font-semibold">Confirma la fecha y el total</h3>
+                        <p className="text-sm"><span className="font-medium">Fecha y hora elegidas:</span> {summaryDate(selectedSlot)}</p>
+                        <dl className="space-y-2 text-sm">
+                          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Diagnóstico antes de IVA</dt><dd>USD 21,74</dd></div>
+                          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">IVA 15% incluido</dt><dd>USD 3,26</dd></div>
+                          <div className="flex justify-between gap-4 border-t pt-2 font-semibold"><dt>Total a pagar</dt><dd>USD 25,00</dd></div>
+                        </dl>
+                        {!selectionConfirmed ? (
+                          <Button data-btn className="w-full" onClick={() => setSelectionConfirmed(true)}>Confirmar esta fecha y hora</Button>
+                        ) : (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium">Elige cómo pagar para crear tu pre-reserva:</p>
+                            <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('transfer')}>
+                              {busy === 'transfer' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Banknote className="mr-2 h-4 w-4" />}
+                              Transferencia o depósito
+                            </Button>
+                            <Button data-btn variant="outline" className="w-full" disabled={!!busy} onClick={() => choosePayment('payphone')}>
+                              {busy === 'payphone' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                              Tarjeta mediante PayPhone · Visa, Mastercard, Diners y Discover
+                            </Button>
+                          </div>
+                        )}
+                      </section>
+                    )}
                   </div>
-                )}
-              </section>
-            )}
+                ) : null}
+              </>}
             </div>
-          ) : null}
-          </>}
-          </>
           )}
         </>
       )}
