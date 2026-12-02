@@ -3,7 +3,7 @@ import { integrations } from 'zitejs/integrations';
 
 export const SLOT_MIN = 45;
 export const BUFFER_MIN = 15;
-const START_H = 9, END_H = 18, DAYS = 15;
+const START_H = 8, END_H = 18, DAYS = 15;
 const BLOCKED_START_HOURS = new Set([13, 14]);
 
 export async function calendarClient() {
@@ -25,7 +25,7 @@ function zoned(y: number, m: number, d: number, h: number, min: number, tz: stri
   return guess - tzOffsetMs(guess, tz);
 }
 
-/** Free 45-min slots with a 15-min buffer, weekdays 9:00–18:00. */
+/** Free 45-min slots with a 15-min buffer, weekdays 8:00–18:00. */
 export async function freeSlots() {
   const cal = await calendarClient();
   const tz = (await cal.settings.get({ setting: 'timezone' })).data.value || 'America/Guayaquil';

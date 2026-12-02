@@ -50,7 +50,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const INTRO_MESSAGE: Msg = {
   role: 'assistant',
-  content: 'Hola, soy Fernanda. Ya revisé tus respuestas y te haré unas preguntas breves para completar tu diagnóstico.',
+  content: 'Hola, soy Fernanda. Ya revisé tus respuestas y te haré unas preguntas breves para darte un diagnóstico inicial.',
 };
 
 const isYesNoQuestion = (content: string) => {

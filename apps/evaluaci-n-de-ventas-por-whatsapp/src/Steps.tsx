@@ -12,8 +12,8 @@ import { SYSTEM_LEVEL_LABELS, SUPPLEMENTAL_SERVICE_LABELS, type QualificationPro
 export function DiagnosisResult({ items, profile, onNext }: { items: string[]; profile: QualificationProfile; onNext: () => void }) {
   return (
     <div className="space-y-5">
-      <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico</span>
-      <h2 className="text-2xl leading-snug">Tu diagnóstico: oportunidades para vender mejor y reducir pérdidas</h2>
+      <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico inicial</span>
+      <h2 className="text-2xl leading-snug">Hallazgos iniciales para vender mejor</h2>
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3 rounded-xl border bg-card p-4 text-sm leading-relaxed">
@@ -28,8 +28,13 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
           <p><span className="font-semibold">También podrías revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')}. Lo revisaremos durante la reunión.</p>
         )}
       </div>
-      <p className="text-muted-foreground">En la reunión revisaremos tu sistema y tu proceso de ventas. Con esa información prepararemos una propuesta adecuada, basada en tus datos y sin inventar cifras.</p>
-      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Agendar reunión de diagnóstico <ArrowRight className="ml-2 h-4 w-4" /></Button>
+      <section className="space-y-2 rounded-xl border bg-accent/30 p-4 text-sm">
+        <h3 className="font-semibold">Diagnóstico completo · 45 minutos · USD 20</h3>
+        <p>En la sesión analizamos tus herramientas y tu forma de vender. Después recibirás un informe con próximos pasos.</p>
+        <p>Si contratas un servicio dentro de los 7 días posteriores a la entrega del informe, los USD 20 se abonan al servicio. Después de ese plazo, el abono vence.</p>
+        <p>Puedes agendar ahora y pagar después por transferencia o depósito, o con tarjeta.</p>
+      </section>
+      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
   );
 }
@@ -82,7 +87,7 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
     <div className="space-y-5">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary"><CalendarCheck className="h-5 w-5" /></span>
       <h2 className="text-2xl">Agenda una reunión de diagnóstico</h2>
-      <p className="text-muted-foreground">Elige primero el día y luego la hora. La reunión dura 45 minutos y dejamos 15 minutos entre citas. Horas en tu zona horaria.</p>
+      <p className="text-muted-foreground">Elige primero el día y luego la hora. La reunión dura 45 minutos y dejamos 15 minutos entre citas. Los horarios son de 08:00 a 13:00 y de 14:00 a 18:00, en tu zona horaria.</p>
       {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
         : slotError ? (
           <div role="alert" className="space-y-2">
@@ -100,15 +105,23 @@ export function Booking({ recordId, fallbackUrl, onBooked }: { recordId: string;
             fromMonth={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
             locale={es}
             weekStartsOn={1}
-            className="mx-auto w-full max-w-sm"
-            classNames={{ day_disabled: 'text-muted-foreground line-through opacity-50' }}
+            className="mx-auto w-full max-w-full p-0 sm:p-3"
+            classNames={{
+              months: 'flex w-full',
+              month: 'w-full space-y-4',
+              head_row: 'flex w-full',
+              head_cell: 'text-muted-foreground flex-1 min-w-0 rounded-md font-normal text-xs sm:text-sm',
+              row: 'flex w-full mt-2',
+              cell: 'relative flex-1 min-w-0 p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent',
+              day_disabled: 'text-muted-foreground line-through opacity-50',
+            }}
             aria-label="Calendario para elegir un día"
           />
           <p className="text-xs text-muted-foreground">Los fines de semana, las fechas sin cupos y las que están fuera de los próximos 15 días aparecen bloqueadas. Puedes avanzar para consultar otros meses.</p>
           {day ? (
             <div className="space-y-3">
               <h3 className="text-sm font-semibold capitalize">{day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-              <div aria-label="Elige una hora" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              <div aria-label="Elige una hora" className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
               {(days.get(dayKey(day)) ?? []).map((s) => {
                 const available = availableSlots.has(s);
                 return (

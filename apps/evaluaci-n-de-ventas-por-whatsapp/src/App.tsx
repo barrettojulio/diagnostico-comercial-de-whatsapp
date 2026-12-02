@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CheckCircle2, Copy, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
@@ -152,6 +152,17 @@ function Question({ index, value, onSelect }: { index: number; value?: string; o
 }
 
 function Done({ booked }: { booked: { start: string; joinUrl: string } | null }) {
+  const [copied, setCopied] = useState(false);
+  const copyPaymentDetails = async () => {
+    try {
+      await navigator.clipboard.writeText(PAYMENT_DETAILS);
+      setCopied(true);
+      toast.success('Datos bancarios copiados.');
+    } catch (error) {
+      toast.error(error instanceof Error ? `No se pudieron copiar los datos: ${error.message}` : 'No se pudieron copiar los datos bancarios.');
+    }
+  };
+
   return (
     <div className="space-y-4 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
@@ -162,15 +173,38 @@ function Done({ booked }: { booked: { start: string; joinUrl: string } | null })
           : 'Hemos recibido tus respuestas. Pronto te contactaremos para conversar sobre tu diagnóstico.'}
       </p>
       {booked && (
-        <Button data-btn asChild size="lg">
-          <a href={booked.joinUrl} target="_blank" rel="noopener noreferrer">
-            Entrar a la reunión de Zoom <ArrowUpRight className="ml-2 h-4 w-4" />
-          </a>
-        </Button>
+        <>
+          <section className="space-y-3 rounded-xl border bg-card p-4 text-left">
+            <h3 className="font-semibold">Inversión del diagnóstico completo: USD 20</h3>
+            <p className="text-sm text-muted-foreground">Puedes pagar por transferencia o depósito, o con tarjeta mediante PayPhone. Envía el comprobante para verificar y registrar el pago.</p>
+            <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs">{PAYMENT_DETAILS}</pre>
+            <Button data-btn type="button" variant="outline" className="w-full" onClick={copyPaymentDetails}>
+              {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+              {copied ? 'Datos copiados' : 'Copiar datos bancarios'}
+            </Button>
+            <Button data-btn asChild className="w-full">
+              <a href="https://ppls.me/G5IRn2yBXUbWNaxUk5Xw" target="_blank" rel="noopener noreferrer">Pagar con tarjeta (PayPhone) <ArrowUpRight className="ml-2 h-4 w-4" /></a>
+            </Button>
+            <p className="text-xs text-muted-foreground">Comprobante: ventas@ecosslead.com · 0991619873. Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, los USD 20 se abonan al servicio; luego el abono vence.</p>
+          </section>
+          <Button data-btn asChild size="lg">
+            <a href={booked.joinUrl} target="_blank" rel="noopener noreferrer">
+              Entrar a la reunión de Zoom <ArrowUpRight className="ml-2 h-4 w-4" />
+            </a>
+          </Button>
+        </>
       )}
     </div>
   );
 }
+
+const PAYMENT_DETAILS = `Produbanco
+Tipo: Cuenta corriente
+Número de cuenta: 27059114441
+Titular: ECOSSLEAD S.A.S.
+RUC: 0195163782001
+Correo: ventas@ecosslead.com
+Celular: 0991619873`;
 
 function Discard() {
   return (
