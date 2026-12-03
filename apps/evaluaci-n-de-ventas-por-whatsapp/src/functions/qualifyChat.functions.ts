@@ -140,7 +140,7 @@ export const qualifyChat = publicFn({
     const client = new Anthropic({ apiKey: accessToken });
     const response = await client.messages.create({
       model: QUESTION_MODEL,
-      max_tokens: forceClose ? 1200 : 350,
+      max_tokens: forceClose ? 2000 : 700,
       system: [
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: formContextNote },
@@ -155,7 +155,17 @@ export const qualifyChat = publicFn({
     try {
       parsed = JSON.parse(match ? match[0] : rawText);
     } catch {
-      throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
+      // The model sometimes answers in plain text or gets cut off mid-JSON.
+      // For an ordinary follow-up question, recover the reply instead of failing.
+      const replyMatch = rawText.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+      const recovered = replyMatch
+        ? replyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"')
+        : rawText.replace(/```(?:json)?/g, '').trim();
+      if (forceClose || !recovered || recovered.startsWith('{')) {
+        console.error('Respuesta no parseable de Fernanda:', rawText.slice(0, 500), response.stop_reason);
+        throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
+      }
+      parsed = { reply: recovered, done: false };
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new Error('Fernanda no devolvió una respuesta válida.');
