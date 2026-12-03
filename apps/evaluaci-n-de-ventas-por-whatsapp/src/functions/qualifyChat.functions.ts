@@ -32,12 +32,12 @@ function parseStoredMessages(serialized: string | null | undefined): StoredMessa
   return [];
 }
 
-function parseStoredResponses(serialized: string | null | undefined): Record<string, string> {
+function parseStoredResponses(serialized: string | null | undefined): Record<string, unknown> {
   if (!serialized) return {};
   try {
     const parsed = JSON.parse(serialized);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return parsed as Record<string, string>;
+      return parsed as Record<string, unknown>;
     }
   } catch {
     return {};
@@ -100,7 +100,13 @@ export const qualifyChat = publicFn({
       throw new Error('Este negocio no vende por WhatsApp y no califica para el diagnóstico.');
     }
 
-    const previousUsage = (storedResponses.tokenUsage ?? {}) as Record<string, unknown>;
+    const rawPreviousUsage = storedResponses.tokenUsage;
+    const previousUsage: Record<string, unknown> =
+      rawPreviousUsage !== null &&
+      typeof rawPreviousUsage === 'object' &&
+      !Array.isArray(rawPreviousUsage)
+        ? rawPreviousUsage as Record<string, unknown>
+        : {};
     const previousCalls = Number(previousUsage.calls ?? 0);
     if (previousCalls >= MAX_MODEL_CALLS_PER_SESSION) {
       throw new Error('Este diagnóstico alcanzó el límite de consultas. Inicia uno nuevo si necesitas continuar.');
