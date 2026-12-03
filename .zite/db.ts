@@ -217,51 +217,6 @@ export type DiagnosticosWhatsAppRecordInput = {
   actividadLeads: string | string[] | null;
 };
 
-/** A record in the "Sesiones de Diagnóstico" table, as it is read back. */
-export type SesionesDiagnosticoRecordType = {
-  id: string;
-  /** "Token de sesión" */
-  token?: string;
-  /** "Estado". Options: En proceso, Completada, Expirada, Descartada */
-  estado?: "en_proceso" | "completada" | "expirada" | "descartada" | string;
-  /** "Fecha de expiración". Date+time field (ISO 8601 timestamp) */
-  expiresAt?: string;
-  /** "Historial de conversación" */
-  historial?: string;
-  /** "Respuestas del usuario" */
-  respuestas?: string;
-  /** "Calificada" */
-  calificada?: boolean;
-  /** "Criterio: Sector elegible" */
-  criterioSector?: boolean;
-  /** "Criterio: Problema comercial" */
-  criterioProblema?: boolean;
-  /** "Criterio: Presupuesto ≥ USD 200" */
-  criterioPresupuesto?: boolean;
-  /** "Criterio: Autoridad de decisión" */
-  criterioAutoridad?: boolean;
-  /** "Criterio: Urgencia" */
-  criterioUrgencia?: boolean;
-  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). "Lead asociado" */
-  lead?: string;
-};
-
-/** What you may write when creating or updating a record in the "Sesiones de Diagnóstico" table. */
-export type SesionesDiagnosticoRecordInput = {
-  token: string | null;
-  estado: "en_proceso" | "completada" | "expirada" | "descartada" | string | null;
-  expiresAt: string | Date | null;
-  historial: string | null;
-  respuestas: string | null;
-  calificada: string | boolean | null;
-  criterioSector: string | boolean | null;
-  criterioProblema: string | boolean | null;
-  criterioPresupuesto: string | boolean | null;
-  criterioAutoridad: string | boolean | null;
-  criterioUrgencia: string | boolean | null;
-  lead: string | null;
-};
-
 /** A record in the "Actividad Leads" table, as it is read back. */
 export type ActividadLeadsRecordType = {
   id: string;
@@ -295,7 +250,6 @@ export interface ZiteAuthUser {
 export const zite = {
   diagnsticoComercialDeWhatsappSubmissions: createTableClient<DiagnsticoComercialDeWhatsappSubmissionsRecordType, DiagnsticoComercialDeWhatsappSubmissionsRecordInput>('DiagnsticoComercialDeWhatsappSubmissions'), // "Diagnstico comercial de Whatsapp submissions"
   diagnosticosWhatsApp: createTableClient<DiagnosticosWhatsAppRecordType, DiagnosticosWhatsAppRecordInput>('DiagnosticosWhatsApp'), // "Diagnosticos WhatsApp"
-  sesionesDiagnostico: createTableClient<SesionesDiagnosticoRecordType, SesionesDiagnosticoRecordInput>('SesionesDiagnostico'), // "Sesiones de Diagnóstico"
   actividadLeads: createTableClient<ActividadLeadsRecordType, ActividadLeadsRecordInput>('ActividadLeads'), // "Actividad Leads"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
