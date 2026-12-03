@@ -69,6 +69,7 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
+  const [sessionStartAttempt, setSessionStartAttempt] = useState(0);
 
   const ask = async (
     userResponse: string,
@@ -133,6 +134,8 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
   useEffect(() => {
     let mounted = true;
     const startSession = async () => {
+      setTyping(true);
+      setRequestError(false);
       try {
         const sessionAnswers = {
           vendePorWhatsApp: formAnswers['vendePorWhatsApp'] ?? '',
@@ -150,14 +153,18 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
           setMsgs([]);
           void ask('', res.sessionId, res.token, []);
         }
-      } catch {
-        if (mounted) setRequestError(true);
+      } catch (error) {
+        console.error('Error al iniciar la sesión del diagnóstico:', error);
+        if (mounted) {
+          setRequestError(true);
+          setTyping(false);
+        }
       }
     };
-    startSession();
+    void startSession();
     return () => { mounted = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formAnswers]);
+  }, [formAnswers, sessionStartAttempt]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -173,7 +180,14 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
   };
 
   const retry = () => {
-    if (typing || !sessionReady) return;
+    if (typing) return;
+    if (!sessionReady) {
+      // Si falló createSession, vuelve a intentar crear la sesión desde cero.
+      setRequestError(false);
+      setTyping(true);
+      setSessionStartAttempt((attempt) => attempt + 1);
+      return;
+    }
     const lastUserMessage = [...msgs].reverse().find((message) => message.role === 'user');
     void ask(
       lastUserMessage?.content ?? '',
