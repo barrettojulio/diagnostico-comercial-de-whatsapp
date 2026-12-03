@@ -31,7 +31,7 @@ const formatPhone = (raw: string, iso: string) => {
 
 export default function ContactForm({ initial, sending, onBack, onSubmit }: { initial?: Partial<Contact> | null; sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
   const initialPhone = initial?.whatsApp ?? '';
-  const initialCountryCode = initialPhone.match(/^(\\+\\d{1,3})\\s+/)?.[1];
+  const initialCountryCode = initialPhone.match(/^(\+\d{1,3})\s+/)?.[1];
   const initialPhoneNumber = initialCountryCode ? initialPhone.slice(initialCountryCode.length).trim() : initialPhone;
   const [values, setValues] = useState<Contact>({ nombresCompletos: initial?.nombresCompletos ?? '', whatsApp: initialPhoneNumber, correo: initial?.correo ?? '', ciudad: initial?.ciudad ?? '', nombreNegocio: initial?.nombreNegocio ?? '' });
   const [iso, setIso] = useState<string>(() => COUNTRIES.find((c) => c.code === initialCountryCode)?.iso ?? 'EC');
