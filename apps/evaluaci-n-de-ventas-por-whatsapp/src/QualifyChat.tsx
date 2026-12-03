@@ -107,8 +107,11 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
       }
       const all: Msg[] = [...historyBeforeReply, { role: 'assistant', content: r.reply }];
       setMsgs(all);
+      if (r.criterios) setCriteria((current) => ({ ...current, ...r.criterios }));
       if (r.done && perfil) {
         setFinished(true);
+        setPreparing(true);
+        setPreparationStep(0);
         const etapa = r.etapa ?? 1;
         const transcript = all.map((message, index) => {
           const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
@@ -118,7 +121,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
             : '';
           return `${speaker}: ${message.content}${feedbackNote}`;
         }).join('\n');
-        setTimeout(() => onDone({
+        const result: ChatResult = {
           etapaDeCompra: etapa,
           califica: r.califica ?? false,
           conversacionDelChat: `${initialContext}\n\n${transcript}`,
@@ -127,7 +130,16 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           perfil,
           sessionId: r.sessionId ?? effectiveSessionId,
           token: r.token ?? effectiveToken,
-        }), r.califica ? 6000 : 7000);
+        };
+        setCompletedResult(result);
+        if (r.criterios) setCriteria((current) => ({ ...current, ...r.criterios }));
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setPreparationStep(1);
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setPreparationStep(2);
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        setPreparing(false);
+        onDone(result);
       }
     } catch (error) {
       // Conserva el historial y la respuesta del usuario para que pueda reintentar.
@@ -177,7 +189,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [msgs, typing]);
+  }, [msgs, typing, preparing, preparationStep, completedResult]);
 
   const send = (message = text) => {
     const t = message.trim();
@@ -245,6 +257,14 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           aria-live="polite"
           aria-relevant="additions"
         >
+          <section className="mb-2 rounded-xl border bg-card p-3" aria-label="Criterios del diagnóstico">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Evaluación en curso</p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(Object.keys(CRITERIA_LABELS) as (keyof Criteria)[]).map((key) => (
+                <div key={key} className="flex items-center gap-2 text-xs">{criterionIcon(criteria[key])}<span className={criteria[key] === 'confirmado' ? 'text-foreground' : 'text-muted-foreground'}>{CRITERIA_LABELS[key]}</span></div>
+              ))}
+            </div>
+          </section>
           <AnimatePresence initial={false}>
             {msgs.map((m, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -278,7 +298,26 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
               </motion.div>
             ))}
           </AnimatePresence>
-          {typing && (
+          {preparing && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[92%] self-start rounded-2xl rounded-tl-sm bg-card p-4 shadow-sm" role="status" aria-live="polite">
+              <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />{PREPARATION_STEPS[preparationStep]}</div>
+              <div className="h-2 overflow-hidden rounded-full bg-muted"><motion.div className="h-full w-1/3 rounded-full bg-primary" animate={{ x: ['0%', '200%', '0%'] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }} /></div>
+              <p className="mt-2 text-xs text-muted-foreground">Estamos revisando tus respuestas para preparar una orientación clara.</p>
+            </motion.div>
+          )}
+          {completedResult && !preparing && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[95%] self-start rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm">
+              <p className="mb-3 flex items-center gap-2 font-semibold"><Bot className="h-4 w-4 text-primary" />Tu diagnóstico comercial inicial</p>
+              <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">{completedResult.diagnostico.map((item, index) => <li key={index}>{item}</li>)}</ol>
+              <div className="mt-4 space-y-2 rounded-lg bg-muted/50 p-3 text-sm">
+                <p><strong>Lo que identificamos:</strong> {completedResult.perfil.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
+                <p><strong>Recomendación prioritaria:</strong> {completedResult.perfil.nivelRecomendado ? SYSTEM_LEVEL_LABELS[completedResult.perfil.nivelRecomendado] : 'Revisar primero el proceso comercial actual'}</p>
+              </div>
+              {completedResult.califica && <button type="button" onClick={onContinue} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">Continuar con la asesoría</button>}
+              {!completedResult.califica && <p className="mt-4 text-sm text-muted-foreground">Esta orientación te permite identificar qué conviene revisar primero. Por ahora no te recomendaría avanzar a la contratación de la asesoría.</p>}
+            </motion.div>
+          )}
+          {typing && !preparing && (
             <div className="flex gap-1 self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-3 shadow-sm" aria-label="El asistente está preparando una respuesta">
               {[0, 1, 2].map((d) => (
                 <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden="true"
