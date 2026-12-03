@@ -32,7 +32,7 @@ export const QUESTIONS: { key: FieldKey; title: string; icon: LucideIcon; option
   },
   {
     key: 'disposicionAInvertir', icon: BadgeDollarSign,
-    title: '¿Estarías dispuesto a invertir para mejorar tus ventas por WhatsApp?',
-    options: ['Sí, estoy dispuesto a invertir.', 'Primero quisiera conocer la propuesta.', 'No tengo previsto invertir por el momento.'],
+    title: '¿Qué presupuesto suele destinar tu negocio a herramientas o mejoras para vender mejor?',
+    options: ['No tengo un presupuesto definido.', 'Menos de $100', 'Entre $100 y $300', 'Entre $301 y $500', 'Más de $500', 'Depende de la propuesta.'],
   },
 ];
