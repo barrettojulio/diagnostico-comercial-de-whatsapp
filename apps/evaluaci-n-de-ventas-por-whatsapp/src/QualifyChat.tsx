@@ -264,11 +264,11 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
         nombreNegocio: updatedDetails.nombreNegocio,
       } });
       const captureStart = nextMessages.findIndex((message) => message.role === 'assistant' && message.content === 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.');
-      const captureTranscript = nextMessages.slice(captureStart).map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
+      const captureTranscript = nextMessages.slice(captureStart).map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
       const finalResult: ChatResult = {
         ...completedResult,
         datosContacto: updatedDetails,
-        conversacionDelChat: `${completedResult.conversacionDelChat}\\n\\n${captureTranscript}`,
+        conversacionDelChat: `${completedResult.conversacionDelChat}\n\n${captureTranscript}`,
       };
       setCompletedResult(finalResult);
       setContactCaptureStep(null);
