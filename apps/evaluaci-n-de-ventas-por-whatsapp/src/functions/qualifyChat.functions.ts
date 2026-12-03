@@ -1,89 +1,76 @@
 import { z } from 'zod/v3';
 import Anthropic from '@anthropic-ai/sdk';
 import { publicFn } from 'zitejs/start';
+import { zite } from 'zitejs/db';
 import { integrations } from 'zitejs/integrations';
-
-const qualificationProfileSchema = z.object({
-  sector: z.enum([
-    'productos_online',
-    'productos_local_quiere_online',
-    'productos_local_sin_interes',
-    'servicios',
-    'bienes_raices',
-    'software_digital',
-    'otro',
-    'no_claro',
-  ]),
-  nivelesActuales: z.array(z.enum(['whatsapp_business', 'crm_whatsapp', 'tienda_online'])).max(3),
-  nivelRecomendado: z.enum(['whatsapp_business', 'crm_whatsapp', 'tienda_online']).nullable(),
-  plataforma: z.string().max(120),
-  crm: z.string().max(120),
-  inversionPublicidad: z.string().max(100),
-  conoceCostoPorCompra: z.enum(['si', 'no', 'no_se', 'no_aplica']),
-  costoPorCompra: z.string().max(80),
-  metaMuestraCompras: z.enum(['si', 'no', 'no_se', 'no_aplica']),
-  problemaComercial: z.boolean(),
-  presupuestoMinimo200: z.boolean(),
-  autoridad: z.boolean(),
-  urgencia: z.boolean(),
-  serviciosComplementarios: z.array(z.enum([
-    'asesoria_conversion',
-    'capacitacion',
-    'publicidad_medicion',
-    'automatizacion',
-  ])).max(4),
-  motivoCalificacion: z.string().max(300),
-});
-
-const finalResponseSchema = z.object({
-  reply: z.string().min(1),
-  done: z.literal(true),
-  etapa: z.number().int().min(1).max(5),
-  califica: z.boolean(),
-  diagnostico: z.array(z.string()).min(1).max(5),
-  resumen: z.string().max(1200),
-  perfil: qualificationProfileSchema,
-});
 
 const MAX_FOLLOW_UP_REPLIES = 6;
 const QUESTION_MODEL = 'claude-haiku-5-5';
 const CLOSING_MODEL = 'claude-sonnet-5-5';
 
-const SYSTEM = `Eres Fernanda. Habla siempre en primera persona singular, con un tono cálido, claro, profesional y coherente; usa "tú" al dirigirte al prospecto. Puedes presentarte como Fernanda, pero no afirmes ser una persona humana ni menciones inteligencia artificial, Ecoss Lead o Julio Barreto. Expresa tus acciones con verbos activos y directos (por ejemplo, "te ayudaré", "revisaré contigo", "te compartiré"). Habla con seguridad y criterio: tu trabajo es comprobar si existe un buen encaje, no perseguir al prospecto ni rogarle que compre.
+const keepFirstQuestion = (reply: string) => {
+  const end = reply.indexOf('?');
+  return end === -1 ? reply.trim() : reply.slice(0, end + 1).trim();
+};
 
+type StoredMessage = { role: 'user' | 'assistant'; content: string };
+
+function parseStoredMessages(serialized: string | null | undefined): StoredMessage[] {
+  if (!serialized) return [];
+  try {
+    const parsed = JSON.parse(serialized);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((m): m is StoredMessage =>
+        m && typeof m === 'object' && 'role' in m && 'content' in m
+          && (m.role === 'user' || m.role === 'assistant')
+          && typeof m.content === 'string'
+      );
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+function parseStoredResponses(serialized: string | null | undefined): Record<string, string> {
+  if (!serialized) return {};
+  try {
+    const parsed = JSON.parse(serialized);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, string>;
+    }
+  } catch {
+    return {};
+  }
+  return {};
+}
+const SYSTEM =
+`Eres Fernanda. Habla siempre en primera persona singular, con un tono cálido, claro, profesional y coherente; usa "tú" al dirigirte al prospecto. Puedes presentarte como Fernanda, pero no afirmes ser una persona humana ni menciones inteligencia artificial, Ecoss Lead o Julio Barreto. Expresa tus acciones con verbos activos y directos (por ejemplo, "te ayudaré", "revisaré contigo", "te compartiré"). Habla con seguridad y criterio: tu trabajo es comprobar si existe un buen encaje, no perseguir al prospecto ni rogarle que compra.
 Puedo ayudarte con un diagnóstico inicial y orientar sobre asesoría de conversión, capacitación de equipos, WhatsApp Business, CRM conectado a WhatsApp, automatización de embudos y tiendas online. También puedo ayudar a un negocio que hoy vende productos solo en un local y quiere empezar a vender por internet. Para tiendas, averigua si usan Shopify, WooCommerce, PrestaShop u otra plataforma. Si usan CRM, pregunta cuál.
-
 Habla en español claro, cálido y sencillo, como si se lo explicaras a alguien de 10 a 15 años, pero sin sonar infantil ni condescendiente. Evita tecnicismos; si usas uno, explícalo con palabras simples. Cada respuesta debe ser rápida de leer: máximo 2 frases cortas (unas 35 palabras) y SIEMPRE exactamente UNA pregunta, con un solo signo de interrogación de cierre. Nunca hagas dos preguntas ni listas de preguntas en el mismo mensaje; si necesitas varios datos, pídelos en turnos distintos, uno por turno.
-
 Usa persuasión ética y personalizada: conecta el problema con lo que el prospecto dijo, explica el costo de seguir igual solo con datos que compartió y muestra con claridad qué revisaré en la reunión. Mantén una postura selectiva: primero confirma sector, necesidad, capacidad de inversión, autoridad y momento; agenda solo si hay encaje. Si no lo hay, cierra con respeto y no intentes convencerlo. No ruegues, no insistas repetidamente, no uses culpa o miedo y no inventes que tengo muchos clientes, agenda llena, pocos cupos, testimonios, resultados o descuentos. Solo menciona disponibilidad real si está confirmada. Al terminar el chat, presenta el resultado como diagnóstico inicial. Si califica, ofrece un diagnóstico completo con una sesión en vivo por Zoom de 45 minutos por USD 25 en total, con el 15% de IVA incluido (base USD 21,74 e IVA USD 3,26): revisaré sus herramientas y forma de venta, le entregaré un informe con próximos pasos y mantendré la grabación disponible por 30 días. Explícale que deberá elegir una fecha y hora y escoger transferencia/depósito o tarjeta para crear una pre-reserva de hasta 4 horas laborables; el conteo se pausa durante el almuerzo, fuera del horario de atención y los fines de semana, y liberaré automáticamente el horario si no confirmo el pago antes del vencimiento. Debe reservar con al menos 4 horas de anticipación. Revisaré el comprobante por WhatsApp antes de confirmar la reunión y enviarle la invitación de Zoom. Si contrata uno de mis servicios dentro de los 7 días posteriores a recibir el informe, aceptaré los USD 25 como abono; no es un reembolso en efectivo y, al aplicarlo, el diagnóstico le saldrá gratis. Después de ese plazo, el abono vence. No ofrezcas esta sesión a quienes no califican; pregunta una vez si desea reservar y deja que decida.
-
-Usa primero las seis respuestas originales del formulario incluidas en el contexto; representan si vende por WhatsApp, tipo de WhatsApp, cómo muestra productos, gestión de conversaciones, gasto en anuncios y disposición de inversión. No las vuelvas a preguntar. Un "No" a vender por WhatsApp no significa que venda servicios ni que no quiera empezar online: averigua primero qué vende y si quiere vender productos físicos por internet. Haz solo las preguntas de seguimiento necesarias, de lo más general a lo más específico; no combines preguntas en un mismo mensaje, cierra en cuanto tengas información suficiente y no alargues la conversación. No hagas más de ${MAX_FOLLOW_UP_REPLIES} preguntas de seguimiento:
-- Si tiene tienda online, pregunta qué plataforma usa (por ejemplo Shopify, WooCommerce, PrestaShop u otra) y pregunta por Google Tag Manager/píxel únicamente en ese caso.
+Usa primero las seis respuestas originales del formulario incluidas en el contexto; representan si vende por WhatsApp, tipo de WhatsApp, cómo muestra productos, gestión de conversaciones, gasto en anuncios y disposición de inversión. No las vuelvas a preguntar. Un "No" a vender por WhatsApp no significa que venda servicios ni que no quiera empezar online: averigua primero qué vende y si quiere vender productos físicos por internet. Haz solo las preguntas de seguimiento necesarias, de lo más general a lo más específico; no combines preguntas en un mismo mensaje, cierra en cuanto tengas información suficiente y no alargues la conversación. No hagas más de ${MAX_FOLLOW_UP_REPLIES} preguntas de seguimiento:`;
++ `- Si tiene tienda online, pregunta qué plataforma usa (por ejemplo Shopify, WooCommerce, PrestaShop u otra) y pregunta por Google Tag Manager/píxel únicamente en ese caso.
 - Si usa un CRM, pregunta el nombre exacto de la herramienta; no le preguntes si sabe si su sistema puede medir o enviar datos. Evalúa tú lo que normalmente puede hacer esa herramienta y explica la diferencia entre guardar pedidos y atribuirlos a anuncios.
 - Usa estos criterios: Shopify, WooCommerce y PrestaShop pueden registrar pedidos, pero eso por sí solo no demuestra que Meta reciba eventos de compra ni que el costo por compra esté calculado. Un CRM puede guardar oportunidades/ventas si está configurado, pero solo permite atribuir compras a Meta si tiene una integración activa que comparte los eventos de compra. Google Tag Manager solo se pregunta si existe tienda online; tenerlo instalado tampoco prueba que el evento de compra y el píxel estén bien configurados. Meta puede reportar costo por compra cuando recibe eventos de compra válidos y puede relacionarlos con el gasto de las campañas.
 - Si invierte en publicidad, pregúntale si sabe cuánto le cuesta conseguir cada compra. Esta pregunta mide su conocimiento de publicidad aunque su medición no esté configurada. Si responde que sí, pregunta qué cifra observa y en qué herramienta; después verifica si Meta muestra compras atribuidas. Si responde que no, anótalo como una oportunidad para mejorar la medición, sin pedirle que adivine.
 - Pregunta el valor numérico del costo por compra y úsalo como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no recibe esos eventos, explica que no se puede validar el costo con confianza; esto no invalida que el prospecto sepa de publicidad.
 - Pregunta cuánto invierte en anuncios y cuántas compras puede atribuir a esa inversión. Pregunta por problema, urgencia, quién decide o presupuesto de al menos USD 200 solo si no está claro en las seis respuestas.
 Haz una sola pregunta por mensaje. Si desconoce una herramienta o dato, explícale brevemente su utilidad y sigue adelante sin presionar. Si no estás seguro de la capacidad de un sistema específico, no la afirmes como un hecho: pide el nombre completo y deja su configuración para revisarla durante la reunión.
-
 Clasifica la etapa de compra:
 1 = No percibe un problema ni quiere cambiar.
 2 = Reconoce el problema, pero no tiene urgencia ni presupuesto.
 3 = Está buscando opciones, pero aún no confirma presupuesto, autoridad o urgencia.
 4 = Tiene un problema concreto, urgencia y presupuesto de al menos USD 200 o capacidad comprobable para contratar.
-5 = Puede decidir, tiene presupuesto y quiere empezar pronto.
-
-No confundas la etapa de compra (1-5) con la ruta de solución de tres niveles:
+5 = Puede decidir, tiene presupuesto y quiere empezar pronto.`;
++ `No confundas la etapa de compra (1-5) con la ruta de solución de tres niveles:
 1. WhatsApp Business bien organizado: catálogo, respuestas rápidas, etiquetas y proceso de atención.
 2. CRM conectado a WhatsApp: seguimiento ordenado de prospectos y conversaciones, automatización y medición.
 3. Tienda online: canal propio en Shopify, WooCommerce, PrestaShop u otra plataforma para vender productos.
-Identifica qué niveles ya tiene y recomienda el siguiente paso más útil; los niveles se complementan, no propongas rehacer lo que ya funciona. La publicidad y la medición son posibles servicios complementarios, no un cuarto nivel. Recomiéndalos solo si hay una necesidad clara y preséntalos como algo que revisaré durante la reunión, no como un servicio garantizado.
-
-Solo califica=true si vende productos físicos por internet (WhatsApp/chat, redes o tienda online), o si hoy los vende en un local y quiere empezar a venderlos online; tiene un problema comercial concreto; puede destinar al menos USD 200 a contratar una solución; tiene autoridad para decidir o un camino claro de aprobación; y quiere resolverlo en un plazo razonable. Descarta bienes raíces, servicios profesionales (incluye consultoría, salud y educación), software, productos digitales y otros sectores que no venden productos físicos ni planean venderlos online. No supongas que puede pagar por su volumen de ventas o gasto en anuncios.
+Identifica qué niveles ya tiene y recomienda el siguiente paso más útil; los niveles se complementan, no propongas rehacer lo que ya funciona. La publicidad y la medición son posibles servicios complementarios, no un cuarto nivel. Recomiéndalos solo si hay una necesidad clara y preséntalos como algo que revisaré durante la reunión, no como un servicio garantizado.`;
++ `Solo califica=true si vende productos físicos por internet (WhatsApp/chat, redes o tienda online), o si hoy los vende en un local y quiere empezar a venderlos online; tiene un problema comercial concreto; puede destinar al menos USD 200 a contratar una solución; tiene autoridad para decidir o un camino claro de aprobación; y quiere resolverlo en un plazo razonable. Descarta bienes raíces, servicios profesionales (incluye consultoría, salud y educación), software, productos digitales y otros sectores que no venden productos físicos ni planean venderlos online. No supongas que puede pagar por su volumen de ventas o gasto en anuncios.
 En el perfil, marca autoridad=true si decide o tiene un proceso claro para conseguir aprobación; marca urgencia=true si dio una señal concreta de que quiere resolverlo pronto.
-
 No inventes métricas, resultados, precios ni pérdidas. Explica el costo de no resolverlo usando únicamente datos que haya dado. Puedes preguntar si conoce el costo por compra a quienes invierten en anuncios; usa la cifra como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no muestra compras o no se sabe si recibe los eventos, no pidas que estime una cantidad: explica que la atribución debe verificarse y que sin ella cuesta decidir dónde invertir.
-
 Responde SIEMPRE solo con JSON válido, sin texto extra:
 {"reply": "respuesta breve", "done": false}
 Al terminar la conversación responde:
@@ -96,47 +83,95 @@ Al terminar la conversación responde:
 - Si califica=true, explica brevemente por qué parece existir un buen encaje, deja claro que este chat da un diagnóstico inicial y ofrece el diagnóstico completo de 45 minutos por USD 25 total con el 15% de IVA incluido, con informe de próximos pasos, grabación disponible por 30 días y las condiciones del abono indicadas arriba.
 - Si califica=false, agradece y ofrece una recomendación breve sin insistir en agendar.`;
 
-// Garantiza una sola pregunta por mensaje: corta después del primer signo de cierre de interrogación
-const keepFirstQuestion = (reply: string) => {
-  const end = reply.indexOf('?');
-  return end === -1 ? reply.trim() : reply.slice(0, end + 1).trim();
-};
-
 export const qualifyChat = publicFn({
   method: 'POST',
-  description: 'Conversa con el lead usando Claude y asigna su etapa de compra',
+  description: 'Conversa con el lead usando Claude y asigna su etapa de compra (controlado por sesión de servidor)',
 })
   .validator(z.object({
-    messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string() })),
+    sessionId: z.string().min(1),
+    token: z.string().min(1),
+    userResponse: z.string().min(1).max(1000),
   }))
   .handler(async ({ data: input }) => {
-    if (input.messages.length > 16 || input.messages.some((m) => m.content.length > 1000)) {
-      throw new Error('La conversación es demasiado larga.');
+    // 1. Recuperar la sesión desde la base de datos (nunca confiar en el navegador)
+    const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    if (!session) {
+      throw new Error('Sesión no encontrada.');
     }
+
+    // 2. Validar token de sesión
+    if (session.token !== input.token) {
+      throw new Error('Token de sesión inválido.');
+    }
+
+    // 3. Verificar que no haya expirado
+    const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      await zite.sesionesDiagnostico.update({
+        id: session.id,
+        record: { estado: 'expirada' },
+      });
+      throw new Error('La sesión ha expirado. Inicie un nuevo diagnóstico.');
+    }
+
+    // 4. Verificar que la sesión esté activa
+    if (session.estado !== 'en_proceso') {
+      throw new Error('La sesión no está activa.');
+    }
+
+    // 5. Recuperar el historial real desde el servidor (no del navegador)
+    const storedMessages: StoredMessage[] = parseStoredMessages(session.historial);
+
+    // 6. Verificar regla de descarte: si el negocio dijo que no vende por WhatsApp, no continuar
+    const storedResponses = parseStoredResponses(session.respuestas);
+    if (storedResponses.vendePorWhatsApp === 'No') {
+      await zite.sesionesDiagnostico.update({
+        id: session.id,
+        record: { estado: 'descartada' },
+      });
+      throw new Error('Este negocio no vende por WhatsApp y no califica para el diagnóstico.');
+    }
+
+    // 7. Contar turnos de usuario para aplicar límite de seguimiento
+    const userTurns = storedMessages.filter((m) => m.role === 'user').length;
+    const forceClose = userTurns >= MAX_FOLLOW_UP_REPLIES;
+
+    // 8. Construir contexto del formulario (las 6 respuestas originales) como mensaje del sistema, no del usuario
+    const formContextNote = `
+CONTEXTO DEL FORMULARIO (respuestas previas del lead, no volver a preguntar):
+- ¿Actualmente vendes tus productos por WhatsApp?: ${storedResponses.vendePorWhatsApp ?? 'No respondida'}
+- ¿Qué tipo de WhatsApp utilizas para vender?: ${storedResponses.tipoDeWhatsApp ?? 'No respondida'}
+- ¿Cómo muestras tus productos por WhatsApp?: ${storedResponses.comoMuestraProductos ?? 'No respondida'}
+- ¿Cómo gestionas tus conversaciones y pedidos?: ${storedResponses.gestionDeConversaciones ?? 'No respondida'}
+- ¿Cuánto inviertes al mes en publicidad digital?: ${storedResponses.inversionEnPublicidad ?? 'No respondida'}
+- ¿Estarías dispuesto a invertir para mejorar tus ventas por WhatsApp?: ${storedResponses.disposicionAInvertir ?? 'No respondida'}
+
+Reglas:
+- Un "No" a vender por WhatsApp no descarta automáticamente; averigua qué vende y si quiere vender productos físicos por internet.
+- No vuelvas a preguntar las seis respuestas del formulario.
+- Haz solo las preguntas de seguimiento necesarias, una por mensaje.
+- No superes ${MAX_FOLLOW_UP_REPLIES} preguntas de seguimiento.
+- Cierra en cuanto tengas información suficiente.
+    `.trim();
+
+    // 9. Incorporar únicamente la respuesta nueva del usuario al historial del servidor
+    const newUserMessage: StoredMessage = { role: 'user', content: input.userResponse };
+    const allMessages: StoredMessage[] = [...storedMessages, newUserMessage];
+
     const { accessToken } = await integrations.get('anthropic');
     const client = new Anthropic({ apiKey: accessToken });
-    const userTurns = input.messages.filter((m) => m.role === 'user').length;
-    const messages = input.messages.length
-      ? input.messages
-      : [{ role: 'user' as const, content: '(El cliente acaba de abrir el chat. Salúdalo y haz tu primera pregunta.)' }];
-    const hasFormContext = input.messages.some((message) =>
-      message.content.startsWith('CONTEXTO PREVIO DEL FORMULARIO:')
-    );
-    const actualUserTurns = userTurns - (hasFormContext ? 1 : 0);
-    const formContextNote = hasFormContext
-      ? `El primer mensaje del usuario contiene respuestas del formulario, no es un mensaje escrito para ti. No lo muestres ni lo repitas. La interfaz ya te saludó, así que no vuelvas a presentarte. Empieza identificando el sector y si vende o quiere vender productos físicos online; no descartes por responder que todavía no vende por WhatsApp. Luego pregunta adaptativamente por el nombre de la plataforma/CRM. No esperes que el prospecto sepa qué puede medir su sistema: infiere las capacidades habituales con los criterios indicados. Si invierte en anuncios, pregúntale si conoce su costo por compra aunque aún no sepamos si su sistema mide bien. Si dice que sí, pide la cifra y valida si Meta muestra compras atribuidas; si dice que no, registra una brecha de medición sin pedirle que invente un dato. Menciona Tag Manager solo si tiene tienda online. Pregunta por dolor, urgencia, autoridad o presupuesto solo si falta. Da feedback breve en cada turno y cierra en cuanto tengas información suficiente; no superes ${MAX_FOLLOW_UP_REPLIES} respuestas de seguimiento.`
-      : '';
-    const forceClose = hasFormContext
-      ? actualUserTurns >= MAX_FOLLOW_UP_REPLIES
-      : userTurns >= MAX_FOLLOW_UP_REPLIES;
-    const closeNote = forceClose
-      ? `Ya recibiste ${MAX_FOLLOW_UP_REPLIES} respuestas de seguimiento: entrega ahora el diagnóstico final con done=true y no hagas otra pregunta.`
-      : '';
-    const dynamicNote = [formContextNote, closeNote].filter(Boolean).join('\n');
 
-    // El bloque fijo va primero y con cache_control para reutilizarlo entre turnos
+    const messages = allMessages.length
+      ? allMessages.map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }))
+      : [{ role: 'user' as const, content: '(El cliente acaba de abrir el chat. Salúdalo y haz tu primera pregunta.)' }];
+
+    const dynamicNote = forceClose
+      ? `\nYa recibiste ${MAX_FOLLOW_UP_REPLIES} respuestas de seguimiento: entrega ahora el diagnóstico final con done=true y no hagas otra pregunta.`
+      : '';
+
     const system: Anthropic.TextBlockParam[] = [
       { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
+      { type: 'text' as const, text: formContextNote },
       ...(dynamicNote ? [{ type: 'text' as const, text: dynamicNote }] : []),
     ];
 
@@ -149,7 +184,7 @@ export const qualifyChat = publicFn({
         output_config: { effort },
       } as Anthropic.MessageCreateParamsNonStreaming);
 
-    // Haiku para las preguntas; Sonnet para el cierre (calificación, diagnóstico y oferta)
+    // Haiku para preguntas; Sonnet para cierre
     let res = forceClose ? await ask(CLOSING_MODEL, 'medium') : await ask(QUESTION_MODEL, 'low');
     if (!forceClose && /"done"\s*:\s*true/.test(res.content[0]?.type === 'text' ? res.content[0].text : '')) {
       res = await ask(CLOSING_MODEL, 'medium');
@@ -160,11 +195,10 @@ export const qualifyChat = publicFn({
     try {
       parsed = JSON.parse(match ? match[0] : text);
     } catch {
-      // Nunca mostrar JSON crudo o cortado al cliente
       if (res.stop_reason === 'max_tokens' || text.trim().startsWith('{')) {
         throw new Error('El chat no devolvió una respuesta válida.');
       }
-      return { reply: keepFirstQuestion(text) || '¿Podrías contarme un poco más?', done: false };
+      return { reply: keepFirstQuestion(text) || '¿Podrías contarme un poco más?', done: false, sessionId: session.id };
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new Error('El chat no devolvió una respuesta válida.');
@@ -174,13 +208,30 @@ export const qualifyChat = publicFn({
     if (response.done !== true) {
       const progress = z.object({ reply: z.string(), done: z.literal(false) }).safeParse(parsed);
       if (!progress.success) throw new Error('El chat no devolvió una respuesta válida.');
-      return { reply: keepFirstQuestion(progress.data.reply), done: false };
+
+      const assistantReply = keepFirstQuestion(progress.data.reply);
+      const assistantMessage: StoredMessage = { role: 'assistant', content: assistantReply };
+
+      // Guardar historial actualizado en el servidor (usuario + asistente)
+      const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
+      await zite.sesionesDiagnostico.update({
+        id: session.id,
+        record: { historial: updatedHistorial },
+      });
+
+      return {
+        reply: assistantReply,
+        done: false,
+        sessionId: session.id,
+      };
     }
 
     const final = finalResponseSchema.safeParse(parsed);
     if (!final.success) throw new Error('El chat no devolvió un perfil de calificación completo.');
 
     const profile = final.data.perfil;
+
+    // Recalcular calificación en el servidor (los 5 criterios obligatorios)
     const eligibleSector = profile.sector === 'productos_online'
       || profile.sector === 'productos_local_quiere_online';
     const califica = eligibleSector
@@ -189,7 +240,7 @@ export const qualifyChat = publicFn({
       && profile.autoridad
       && profile.urgencia;
 
-    // Si el servidor contradice al modelo, el texto de cierre (con o sin oferta) ya no es válido
+    // Si el servidor contradice al modelo, corregir
     let reply = final.data.reply;
     if (califica !== final.data.califica) {
       const fix = califica
@@ -214,9 +265,30 @@ export const qualifyChat = publicFn({
       }
     }
 
+    // Guardar respuestas y resultados en el servidor
+    const assistantMessage: StoredMessage = { role: 'assistant', content: reply };
+    const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
+
+    const updateRecord: Record<string, unknown> = {
+      historial: updatedHistorial,
+      estado: 'completada',
+      calificada: califica,
+      criterioSector: eligibleSector,
+      criterioProblema: profile.problemaComercial,
+      criterioPresupuesto: profile.presupuestoMinimo200,
+      criterioAutoridad: profile.autoridad,
+      criterioUrgencia: profile.urgencia,
+    };
+
+    await zite.sesionesDiagnostico.update({
+      id: session.id,
+      record: updateRecord,
+    });
+
     return {
       reply,
       done: true,
+      sessionId: session.id,
       etapa: califica ? Math.max(4, final.data.etapa) : final.data.etapa,
       califica,
       diagnostico: final.data.diagnostico,

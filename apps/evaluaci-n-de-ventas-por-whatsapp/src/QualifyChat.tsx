@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
+import { createSession, type CreateSessionOutputType } from './functions/createSession.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
 export type SystemLevel = NonNullable<QualificationProfile['nivelRecomendado']>;
@@ -69,14 +70,23 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const responseFeedbackRef = useRef<Record<number, ResponseFeedback>>({});
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
 
-  const ask = async (history: Msg[]) => {
+  const ask = async (userResponse: string) => {
+    if (!sessionId || !token) {
+      setRequestError(true);
+      return;
+    }
     setTyping(true);
     setRequestError(false);
     setFailedHistory(null);
     try {
       const r = await qualifyChat({ data: {
-        messages: [{ role: 'user', content: initialContext }, ...history],
+        sessionId,
+        token,
+        userResponse,
       } });
       let perfil: QualificationProfile | undefined;
       if (r.done) {

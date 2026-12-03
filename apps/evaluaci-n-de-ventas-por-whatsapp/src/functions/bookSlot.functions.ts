@@ -23,11 +23,40 @@ export const bookSlot = publicFn({
   description: 'Retiene un horario de diagnóstico mientras se valida manualmente el pago',
 })
   .validator(z.object({
+    sessionId: z.string().min(1),
+    token: z.string().min(1),
     recordId: z.string(),
     start: z.string().datetime(),
     paymentMethod: z.enum(['transfer', 'payphone']),
   }))
   .handler(async ({ data: input }) => {
+    // 1. Validar sesión de servidor
+    const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    if (!session) {
+      throw new Error('Sesión no encontrada.');
+    }
+    if (session.token !== input.token) {
+      throw new Error('Token de sesión inválido.');
+    }
+    const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      throw new Error('La sesión ha expirado.');
+    }
+    if (session.estado !== 'completada') {
+      throw new Error('La sesión no ha sido completada.');
+    }
+    if (!session.calificada) {
+      throw new Error('El diagnóstico no está calificado.');
+    }
+    if (session.estado === 'descartada') {
+      throw new Error('El lead está descartado y no puede reservar.');
+    }
+    // 2. Verificar que la sesión esté vinculada a este diagnóstico
+    if (session.lead !== input.recordId) {
+      throw new Error('La sesión no pertenece a este diagnóstico.');
+    }
+
+    // 3. Buscar el diagnóstico y verificar que esté calificado
     const rec = await zite.diagnosticosWhatsApp.findOne({ id: input.recordId });
     if (!rec || !rec.califica || !rec.correo) throw new Error('No se puede agendar para este registro.');
     const { slots, cal, timeZone } = await freeSlots();
