@@ -292,7 +292,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
       console.error('No se pudieron guardar los datos de contacto del diagnóstico:', error);
       setContactCaptureValue(updatedDetails.nombreNegocio);
       setContactCaptureStep(2);
-      setMsgs([...nextMessages, { role: 'assistant', content: 'No pude guardar tus datos. Pulsa enviar para intentarlo nuevamente.' }]);
+      setMsgs([...msgs, { role: 'assistant', content: 'No pude guardar tus datos. Pulsa enviar para intentarlo nuevamente.' }]);
     } finally {
       setSavingContactDetails(false);
     }
