@@ -13,7 +13,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
   return (
     <div className="space-y-5">
       <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico inicial</span>
-      <h2 className="text-2xl leading-snug">Esto es lo que veo para ayudarte a vender mejor</h2>
+      <h2 className="text-2xl leading-snug">Este es tu diagnóstico comercial inicial</h2>
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3 rounded-xl border bg-card p-4 text-sm leading-relaxed">
@@ -25,17 +25,22 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
         <p><span className="font-semibold">Lo que identifico:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
         <p><span className="font-semibold">Lo que te recomiendo:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
         {(profile.serviciosComplementarios ?? []).length > 0 && (
-          <p><span className="font-semibold">También puedo revisar:</span> {(profile.serviciosComplementarios ?? []).map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')} durante la reunión.</p>
+          <p><span className="font-semibold">También conviene evaluar:</span> {(profile.serviciosComplementarios ?? []).map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')} durante la asesoría.</p>
         )}
       </div>
       <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 text-sm sm:p-6">
-        <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
-        <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
-        <p className="text-muted-foreground">Sesión en vivo de 45 minutos por Zoom · IVA incluido</p>
-        <DiagnosisIncludes />
-        <p>El total es USD 25,00, con el 15% de IVA incluido.</p>
+        <h3 className="text-xl font-semibold">Asesoría + Diagnóstico Comercial</h3>
+        <p className="text-3xl font-semibold tracking-tight">USD 25</p>
+        <p className="text-muted-foreground">IVA incluido · Sesión de 45 minutos por Zoom, realizada por un asesor de Ecoss Lead.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Sesión de 45 minutos.</li>
+          <li>Revisión del proceso de ventas.</li>
+          <li>Identificación de problemas y oportunidades.</li>
+          <li>Informe de hallazgos.</li>
+          <li>Grabación de la sesión.</li>
+        </ul>
         <DepositCreditNotice />
-        <p>Primero elegirás la fecha y hora y la forma de pago. Mantendré tu cita pre-reservada mientras verifico el comprobante.</p>
+        <p>Si decides avanzar, podrás elegir una fecha, hora y forma de pago para solicitar una pre-reserva. Un asesor de Ecoss Lead realizará la sesión.</p>
       </section>
       <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
@@ -47,20 +52,20 @@ const slotDayKey = (iso: string) => dayKey(new Date(iso));
 function DiagnosisIncludes() {
   const items = [
     {
-      title: 'Revisaré tus herramientas y canales',
-      description: 'Analizaré las herramientas que usas hoy para atender y dar seguimiento a tus prospectos.',
+      title: 'Revisión del proceso y los canales',
+      description: 'Un asesor de Ecoss Lead revisará las herramientas que utiliza tu negocio para atender y dar seguimiento a sus prospectos.',
     },
     {
-      title: 'Analizaré tu proceso de venta',
-      description: 'Revisaré cómo presentas tu oferta y acompañas al cliente hasta la decisión de compra.',
+      title: 'Análisis del proceso de venta',
+      description: 'Se analizará cómo presentas tus productos y acompañas al cliente hasta la decisión de compra.',
     },
     {
-      title: 'Te entregaré un informe con próximos pasos',
-      description: 'Compartiré recomendaciones claras sobre qué conviene mejorar primero.',
+      title: 'Informe de hallazgos',
+      description: 'Recibirás recomendaciones claras sobre qué conviene mejorar primero.',
     },
     {
-      title: 'Mantendré disponible la grabación por 30 días',
-      description: 'Podrás volver a ver la sesión durante los 30 días posteriores.',
+      title: 'Grabación de la sesión',
+      description: 'La grabación estará disponible para que puedas volver a consultar la asesoría.',
     },
   ];
 
@@ -87,7 +92,7 @@ function DiagnosisIncludes() {
 function DepositCreditNotice() {
   return (
     <p className="text-sm">
-      Si contratas un servicio dentro de los 7 días posteriores a recibir el informe, aceptaré los USD 25,00 como abono. No es un reembolso en efectivo; al usarlo, el diagnóstico te sale gratis. Después de ese plazo, el abono vence.
+      Si contratas un servicio de Ecoss Lead dentro de los 7 días posteriores a recibir el informe, los USD 25,00 podrán aplicarse como abono. No es un reembolso en efectivo. Después de ese plazo, el abono vence.
     </p>
   );
 }
@@ -208,7 +213,7 @@ export function Booking({ recordId, sessionId, token }: { recordId: string; sess
   };
 
   const whatsappMessage = prebooking
-    ? `Hola, ya realicé el pago de USD 25,00 para el diagnóstico completo. Mi cita es el ${new Date(prebooking.start).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Elegí ${prebooking.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'PayPhone'}. Adjunto el comprobante para validar la pre-reserva.`
+    ? `Hola, ya realicé el pago de USD 25,00 para el Asesoría + Diagnóstico Comercial. Mi cita es el ${new Date(prebooking.start).toLocaleString('es-EC', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Elegí ${prebooking.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'PayPhone'}. Adjunto el comprobante para validar la pre-reserva.`
     : '';
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
   const chosenDate = selectedSlot ? new Date(selectedSlot) : null;
@@ -221,7 +226,7 @@ export function Booking({ recordId, sessionId, token }: { recordId: string; sess
       {prebooking ? (
         <>
           <h2 className="text-2xl">Pre-reserva pendiente de pago</h2>
-          <p className="text-muted-foreground">Recibiré tu comprobante por WhatsApp y lo validaré. Cuando confirme el pago, reservaré la reunión de Zoom y enviaré la invitación a tu correo.</p>
+          <p className="text-muted-foreground">El equipo de Ecoss Lead revisará tu comprobante. Una vez confirmado el pago, se confirmará la sesión por Zoom y recibirás la invitación en tu correo.</p>
           <section className="space-y-3 rounded-xl border bg-card p-4">
             <h3 className="font-semibold">Resumen de tu pedido</h3>
             <dl className="space-y-2 text-sm">
@@ -245,7 +250,7 @@ export function Booking({ recordId, sessionId, token }: { recordId: string; sess
                 <span><span className="font-medium">Forma de pago:</span> {prebooking.paymentMethod === 'transfer' ? 'Transferencia o depósito' : 'Tarjeta mediante PayPhone'}</span>
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">Mantendré tu horario hasta {summaryDate(prebooking.expiresAt)}. El plazo máximo es de 4 horas laborables; se pausa durante el almuerzo, fuera del horario de atención y los fines de semana. Si no confirmo el pago antes de ese momento, liberaré automáticamente la pre-reserva.</p>
+            <p className="text-sm text-muted-foreground">Ecoss Lead mantendrá el horario pre-reservado hasta {summaryDate(prebooking.expiresAt)}. El plazo máximo es de 4 horas laborables; se pausa durante el almuerzo, fuera del horario de atención y los fines de semana. Si no confirmo el pago antes de ese momento, Ecoss Lead liberará automáticamente la pre-reserva.</p>
           </section>
           {prebooking.paymentMethod === 'transfer' ? (
             <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -279,10 +284,17 @@ export function Booking({ recordId, sessionId, token }: { recordId: string; sess
           {reservationNotice && <p role="status" className="rounded-xl border border-primary/20 bg-accent p-3 text-sm">{reservationNotice}</p>}
           <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 sm:p-6">
             <span className="inline-flex w-fit rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">Pago único · USD 25,00</span>
-            <h3 className="text-xl font-semibold">Diagnóstico completo</h3>
-            <p className="text-muted-foreground">Sesión en vivo de 45 minutos por Zoom</p>
-            <DiagnosisIncludes />
-            <h4 className="border-t pt-4 font-semibold">Inversión total de $25</h4>
+            <h3 className="text-xl font-semibold">Asesoría + Diagnóstico Comercial</h3>
+            <p className="text-3xl font-semibold tracking-tight">$25</p>
+            <p className="text-sm text-muted-foreground">IVA incluido</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              <li>Sesión de 45 minutos.</li>
+              <li>Revisión del proceso de ventas.</li>
+              <li>Identificación de problemas y oportunidades.</li>
+              <li>Informe de hallazgos.</li>
+              <li>Grabación de la sesión.</li>
+            </ul>
+            <p className="text-sm text-muted-foreground">La sesión será realizada por un asesor de Ecoss Lead.</p>
             <DepositCreditNotice />
             <Button data-btn size="lg" className="w-full" onClick={() => setCalendarStarted(true)}>
               Elegir fecha y hora <ArrowRight className="ml-2 h-4 w-4" />
@@ -290,8 +302,8 @@ export function Booking({ recordId, sessionId, token }: { recordId: string; sess
           </section>
           {calendarStarted && (
             <div ref={calendarRef} className="w-full min-w-0 scroll-mt-6 space-y-5">
-              <h2 className="text-2xl">Elige la fecha de tu diagnóstico completo</h2>
-              <p className="text-muted-foreground">Te acompañaré a conocer las oportunidades de mejora dentro de tu negocio.</p>
+              <h2 className="text-2xl">Elige la fecha de tu asesoría</h2>
+              <p className="text-muted-foreground">Un asesor de Ecoss Lead revisará contigo las oportunidades de mejora de tu proceso comercial.</p>
               {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
               : slotError ? (
                 <div role="alert" className="space-y-2">
