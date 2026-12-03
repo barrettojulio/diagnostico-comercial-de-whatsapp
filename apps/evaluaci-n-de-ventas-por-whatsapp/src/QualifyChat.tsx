@@ -104,14 +104,14 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
           const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
           const feedback = responseFeedbackRef.current[index];
           const feedbackNote = feedback
-            ? `\\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
+            ? `\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
             : '';
           return `${speaker}: ${message.content}${feedbackNote}`;
-        }).join('\\n');
+        }).join('\n');
         setTimeout(() => onDone({
           etapaDeCompra: etapa,
           califica: r.califica ?? false,
-          conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
+          conversacionDelChat: `${initialContext}\n\n${transcript}`,
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
           perfil,
