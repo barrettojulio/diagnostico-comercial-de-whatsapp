@@ -229,10 +229,10 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
 
     const keys = ['nombresCompletos', 'whatsApp', 'nombreNegocio'] as const;
     const prompts = [
-      '¿Cuál es tu número de WhatsApp?',
+      '¿Cuál es tu número de WhatsApp, con código de país?',
       '¿Cómo se llama tu negocio?',
     ];
-    const updatedDetails = { ...leadDetails, [keys[contactCaptureStep]]: value };
+    if (contactCaptureStep === 1 && (value.replace(/\\D/g, '').length < 8 || value.replace(/\\D/g, '').length > 15)) {\n      setMsgs([...msgs, { role: 'assistant', content: 'Revisa el número de WhatsApp e inténtalo nuevamente.' }]);\n      return;\n    }\n    const updatedDetails = { ...leadDetails, [keys[contactCaptureStep]]: value };
     const nextMessages: Msg[] = [...msgs, { role: 'user', content: value }];
     setLeadDetails(updatedDetails);
     setContactCaptureValue('');
