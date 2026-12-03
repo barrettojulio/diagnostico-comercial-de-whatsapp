@@ -958,6 +958,165 @@
       ]
     },
     {
+      "id": "sesDiagTbl01",
+      "sdkName": "sesionesDiagnostico",
+      "name": "Sesiones de Diagnóstico",
+      "primaryFieldId": "fsdiag0001",
+      "fields": [
+        {
+          "id": "fsdiag0001",
+          "sdkName": "id",
+          "definition": {
+            "name": "ID",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0002",
+          "sdkName": "token",
+          "definition": {
+            "name": "Token de sesión",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0003",
+          "sdkName": "estado",
+          "definition": {
+            "name": "Estado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "e1",
+                  "label": "En proceso",
+                  "color": "blue"
+                },
+                {
+                  "value": "e2",
+                  "label": "Completada",
+                  "color": "green"
+                },
+                {
+                  "value": "e3",
+                  "label": "Expirada",
+                  "color": "gray"
+                },
+                {
+                  "value": "e4",
+                  "label": "Descartada",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fsdiag0004",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Fecha de expiración",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fsdiag0005",
+          "sdkName": "historial",
+          "definition": {
+            "name": "Historial de conversación",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0006",
+          "sdkName": "respuestas",
+          "definition": {
+            "name": "Respuestas del usuario",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0007",
+          "sdkName": "calificada",
+          "definition": {
+            "name": "Calificada",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0008",
+          "sdkName": "criterioSector",
+          "definition": {
+            "name": "Criterio: Sector elegible",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0009",
+          "sdkName": "criterioProblema",
+          "definition": {
+            "name": "Criterio: Problema comercial",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0010",
+          "sdkName": "criterioPresupuesto",
+          "definition": {
+            "name": "Criterio: Presupuesto",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0011",
+          "sdkName": "criterioAutoridad",
+          "definition": {
+            "name": "Criterio: Autoridad de decisión",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0012",
+          "sdkName": "criterioUrgencia",
+          "definition": {
+            "name": "Criterio: Urgencia",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsdiag0013",
+          "sdkName": "lead",
+          "definition": {
+            "name": "Lead asociado",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fqkWJetKtQr"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "tkj8LG4hpdW",
       "sdkName": "actividadLeads",
       "name": "Actividad Leads",
