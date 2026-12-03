@@ -158,7 +158,11 @@ export const qualifyChat = publicFn({
       output_config: { effort: 'low' },
     } as Anthropic.MessageCreateParamsNonStreaming);
 
-    const rawText = response.content[0]?.type === 'text' ? response.content[0].text : '';
+    // The first content block can be a thinking block, so gather every text block.
+    const rawText = response.content
+      .map((block) => (block.type === 'text' ? block.text : ''))
+      .join('')
+      .trim();
     const match = rawText.match(/\{[\s\S]*\}/);
     let parsed: unknown;
     try {
@@ -171,7 +175,7 @@ export const qualifyChat = publicFn({
         ? replyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"')
         : rawText.replace(/```(?:json)?/g, '').trim();
       if (forceClose || !recovered || recovered.startsWith('{')) {
-        console.error('Respuesta no parseable de Fernanda:', rawText.slice(0, 500), response.stop_reason);
+        console.error('Respuesta no parseable de Fernanda:', JSON.stringify({ text: rawText.slice(0, 500), stop: response.stop_reason, blocks: response.content.map((b) => b.type) }));
         throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
       }
       parsed = { reply: recovered, done: false };
