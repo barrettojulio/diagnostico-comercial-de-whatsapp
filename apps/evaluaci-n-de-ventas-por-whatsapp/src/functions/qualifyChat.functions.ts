@@ -200,11 +200,11 @@ export const qualifyChat = publicFn({
 
     if (parsedResponse.done !== true) {
       const progress = z.object({
-        reply: z.string().min(1),
-        done: z.literal(false),
-        memoria: z.string().max(1200).optional(),
-      }).safeParse(parsed);
+        reply: z.string().trim().min(1),
+        memoria: z.string().optional(),
+      }).passthrough().safeParse(parsed);
       if (!progress.success || forceClose) {
+        console.error('Respuesta intermedia inválida de Fernanda:', JSON.stringify({ forceClose, parsed }).slice(0, 800));
         throw new Error('No se pudo completar el diagnóstico. Intenta nuevamente.');
       }
 
