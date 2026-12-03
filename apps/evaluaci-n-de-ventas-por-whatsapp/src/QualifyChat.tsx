@@ -59,11 +59,12 @@ const isYesNoQuestion = (content: string) => {
   return /^(?:sabes|conoces|tienes|usas|utilizas|vendes|inviertes|puedes|quieres|planeas|estás|has|hay|existe|cuentas con|te interesa|te gustaría)\b/iu.test(question);
 };
 
-export default function QualifyChat({ initialContext, onDone, onContinue, formAnswers }: { initialContext: string; onDone: (r: ChatResult) => void; onContinue: () => void; formAnswers: Record<string, string> }) {
+export default function QualifyChat({ initialContext, onDone, onContinue, onDiscard, formAnswers }: { initialContext: string; onDone: (r: ChatResult) => void; onContinue: () => void; onDiscard: () => void; formAnswers: Record<string, string> }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
   const [preparing, setPreparing] = useState(false);
+  const [finishingDiscard, setFinishingDiscard] = useState(false);
   const [preparationStep, setPreparationStep] = useState(0);
   const [completedResult, setCompletedResult] = useState<ChatResult | null>(null);
   const [text, setText] = useState('');
@@ -105,8 +106,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
       setMsgs(all);
       if (r.done && perfil) {
         setFinished(true);
-        setPreparing(true);
-        setPreparationStep(0);
         const etapa = r.etapa ?? 1;
         const transcript = all.map((message, index) => {
           const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
@@ -127,7 +126,15 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           sessionId: r.sessionId ?? effectiveSessionId,
           token: r.token ?? effectiveToken,
         };
+        if (!result.califica) {
+          setFinishingDiscard(true);
+          await new Promise((resolve) => setTimeout(resolve, 2200));
+          onDiscard();
+          return;
+        }
         setCompletedResult(result);
+        setPreparing(true);
+        setPreparationStep(0);
         await new Promise((resolve) => setTimeout(resolve, 1500));
         setPreparationStep(1);
         await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -184,7 +191,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [msgs, typing, preparing, preparationStep, completedResult]);
+  }, [msgs, typing, preparing, finishingDiscard, preparationStep, completedResult]);
 
   const send = (message = text) => {
     const t = message.trim();
@@ -237,7 +244,9 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
             <p className="text-xs opacity-80">Diagnóstico personalizado</p>
           </div>
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
-            {preparing
+            {finishingDiscard
+              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Finalizando conversación</>
+              : preparing
               ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Preparando diagnóstico</>
               : typing
                 ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
@@ -286,6 +295,11 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
               </motion.div>
             ))}
           </AnimatePresence>
+          {finishingDiscard && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-3 text-sm text-muted-foreground shadow-sm" role="status" aria-live="polite">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Finalizando conversación…
+            </motion.div>
+          )}
           {preparing && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[92%] self-start rounded-2xl rounded-tl-sm bg-card p-4 shadow-sm" role="status" aria-live="polite">
               <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />{PREPARATION_STEPS[preparationStep]}</div>
@@ -327,8 +341,8 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
                   );
                 }) : <p className="rounded-xl bg-muted/50 p-3 text-sm text-muted-foreground">Con la información disponible todavía no hay evidencia suficiente para recomendar un servicio específico. Primero habría que profundizar en los puntos señalados.</p>}
               </div>
-              {completedResult.califica && <button type="button" onClick={onContinue} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">Quiero resolver estos problemas</button>}
-              {!completedResult.califica && <p className="mt-4 text-sm text-muted-foreground">Este diagnóstico es una orientación inicial. Con los datos disponibles todavía no puedo recomendar avanzar a la asesoría; primero habría que confirmar los criterios pendientes.</p>}
+              {completedResult.califica && <button type="button" onClick={onContinue} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">Quiero una asesoría</button>}
+              
             </motion.div>
           )}
           {typing && !preparing && (
