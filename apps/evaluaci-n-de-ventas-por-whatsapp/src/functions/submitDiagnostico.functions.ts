@@ -17,6 +17,7 @@ export const submitDiagnostico = publicFn({
     whatsApp: z.string().max(30).optional(),
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
+    nombreNegocio: z.string().max(150).optional(),
     comentariosAdicionales: z.string().max(2000).optional(),
     origen: z.string().max(200).optional(),
   }))
@@ -101,7 +102,7 @@ export const submitDiagnostico = publicFn({
           whatsApp: input.whatsApp ?? null,
           correo: input.correo ?? null,
           ciudad: input.ciudad ?? null,
-          comentariosAdicionales: input.comentariosAdicionales ?? null,
+          comentariosAdicionales: [input.comentariosAdicionales, input.nombreNegocio ? `Nombre del negocio: ${input.nombreNegocio}` : null].filter(Boolean).join('\\n') || null,
           etapaDeCompra,
           califica: true,
           conversacionDelChat,
