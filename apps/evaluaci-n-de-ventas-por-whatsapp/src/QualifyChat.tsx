@@ -121,6 +121,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           califica: r.califica ?? false,
           conversacionDelChat: `${initialContext}\n\n${transcript}`,
           diagnostico: r.diagnostico ?? [],
+          recomendaciones: r.recomendaciones ?? [],
           resumenDelLead: r.resumen,
           perfil,
           sessionId: r.sessionId ?? effectiveSessionId,
