@@ -72,10 +72,10 @@ function Intro({ onStart }: { onStart: () => void }) {
         Te mostraré qué puede estar frenando tus ventas <span className="em-accent">online</span>.
       </h1>
       <p className="max-w-md text-muted-foreground">
-        Trabajo con negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
+        En Ecoss Lead ayudamos a negocios que venden productos físicos por internet, ya sea por WhatsApp o chat,
         redes sociales o una tienda online: ropa, calzado, tecnología, ferretería, repuestos, cosmética y artículos para el hogar.
       </p>
-      <p className="max-w-md text-muted-foreground">Te haré unas preguntas rápidas y prepararé un diagnóstico inicial para identificar oportunidades de mejora en tu negocio.</p>
+      <p className="max-w-md text-muted-foreground">Fernanda, asistente virtual de Ecoss Lead, te hará algunas preguntas para comprender tu proceso comercial y preparar un diagnóstico inicial.</p>
       <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border bg-border">
         <div className="flex min-h-[7.5rem] min-w-0 flex-col justify-center bg-card p-3 sm:min-h-[8rem] sm:p-4">
           <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">20+</p>
@@ -87,7 +87,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         </div>
         <div className="flex min-h-[7.5rem] min-w-0 flex-col justify-center bg-card p-3 sm:min-h-[8rem] sm:p-4">
           <p className="text-2xl font-semibold leading-tight tracking-[-0.04em] sm:text-3xl">USD 25</p>
-          <p className="mono-label mt-1 text-muted-foreground">Diagnóstico completo</p>
+          <p className="mono-label mt-1 text-muted-foreground">Asesoría + Diagnóstico</p>
         </div>
       </div>
       <div className="space-y-3">
