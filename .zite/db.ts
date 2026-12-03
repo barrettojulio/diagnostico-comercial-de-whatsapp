@@ -65,6 +65,12 @@
 //
 // Link tables for zite.sql() JOINs (use these exact names):
 //   "ActividadLeadsDiagnosticosWhatsApp" — columns: "actividadLeadsId", "diagnosticosWhatsAppId" (joins "Actividad Leads" and "Diagnosticos WhatsApp")
+//   "ClientesDiagnosticosWhatsApp" — columns: "clientesId", "diagnosticosWhatsAppId" (joins "Clientes" and "Diagnosticos WhatsApp")
+//   "ClientesConversacionesIa" — columns: "clientesId", "conversacionesIaId" (joins "Clientes" and "Conversaciones IA")
+//   "ConversacionesIaDiagnosticosWhatsApp" — columns: "conversacionesIaId", "diagnosticosWhatsAppId" (joins "Conversaciones IA" and "Diagnosticos WhatsApp")
+//   "ConversacionesIaMensajesIa" — columns: "conversacionesIaId", "mensajesIaId" (joins "Conversaciones IA" and "Mensajes IA")
+//   "DiagnosticosWhatsAppSesionesDeDiagnostico" — columns: "diagnosticosWhatsAppId", "sesionesDeDiagnosticoId" (joins "Diagnosticos WhatsApp" and "Sesiones de Diagnóstico")
+//   "DiagnosticosWhatsAppEventosComerciales" — columns: "diagnosticosWhatsAppId", "eventosComercialesId" (joins "Diagnosticos WhatsApp" and "Eventos Comerciales")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -181,13 +187,36 @@ export type DiagnosticosWhatsAppRecordType = {
   /** "Cita Agendada". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   citaAgendada?: string;
   contactado?: boolean;
-  etapaCrm?: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | string;
+  etapaCrm?: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | "Reunión de diagnóstico agendada" | string;
   /** "Próximo Seguimiento". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
   proximoSeguimiento?: string;
   /** "Valor Estimado". Value is a raw number; display as currency with symbol "$", 2 decimal places, format: local (e.g. 1,000,000.50) */
   valorEstimado?: number;
   /** Links to actividadLeads ("Actividad Leads"). "Actividad Leads" */
   actividadLeads?: string | string[];
+  /** Links to clientes ("Clientes"). "Clientes" */
+  clientes?: string | string[];
+  /** Links to conversacionesIa ("Conversaciones IA"). Single record only. "Conversaciones IA" */
+  conversacionesIa?: string | string[];
+  sector?: "Vende productos físicos online" | "Vende productos en local y quiere empezar online" | "Vende productos en local sin interés online" | "Servicios" | "Bienes raíces" | "Software o productos digitales" | "Otro sector no elegible" | "Sector no claro" | string;
+  nivelesActuales?: ("WhatsApp Business bien organizado" | "CRM conectado a WhatsApp" | "Tienda online" | string)[];
+  nivelRecomendado?: "WhatsApp Business bien organizado" | "CRM conectado a WhatsApp" | "Tienda online" | string;
+  plataformaDeTienda?: string;
+  crmQueUsa?: string;
+  inversionEnPublicidadChat?: string;
+  conoceSuCostoPorCompra?: "Sí" | "No" | "No sabe" | "No aplica" | string;
+  costoPorCompraReportado?: string;
+  metaMuestraComprasAtribuidas?: "Sí" | "No" | "No sabe" | "No aplica" | string;
+  problemaComercialConcreto?: boolean;
+  presupuestoMinimoUsd200?: boolean;
+  tieneAutoridadParaDecidir?: boolean;
+  urgencia?: boolean;
+  serviciosComplementarios?: ("Asesoría de conversión" | "Capacitación del equipo" | "Revisión de publicidad y medición" | "Automatización de seguimiento" | string)[];
+  motivoDeCalificacion?: string;
+  /** Links to sesionesDeDiagnostico ("Sesiones de Diagnóstico"). Single record only. "Sesiones de Diagnóstico" */
+  sesionesDeDiagnostico?: string | string[];
+  /** Links to eventosComerciales ("Eventos Comerciales"). "Eventos Comerciales" */
+  eventosComerciales?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Diagnosticos WhatsApp" table. */
@@ -211,10 +240,29 @@ export type DiagnosticosWhatsAppRecordInput = {
   origen: string | null;
   citaAgendada: string | Date | null;
   contactado: string | boolean | null;
-  etapaCrm: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | string | null;
+  etapaCrm: "Nuevo" | "Contactado" | "Auditoría agendada" | "Propuesta" | "Ganado" | "Perdido" | "Reunión de diagnóstico agendada" | string | null;
   proximoSeguimiento: string | Date | null;
   valorEstimado: string | number | null;
   actividadLeads: string | string[] | null;
+  clientes: string | string[] | null;
+  conversacionesIa: string | string[] | null;
+  sector: "Vende productos físicos online" | "Vende productos en local y quiere empezar online" | "Vende productos en local sin interés online" | "Servicios" | "Bienes raíces" | "Software o productos digitales" | "Otro sector no elegible" | "Sector no claro" | string | null;
+  nivelesActuales: "WhatsApp Business bien organizado" | "CRM conectado a WhatsApp" | "Tienda online" | string | ("WhatsApp Business bien organizado" | "CRM conectado a WhatsApp" | "Tienda online" | string)[] | null;
+  nivelRecomendado: "WhatsApp Business bien organizado" | "CRM conectado a WhatsApp" | "Tienda online" | string | null;
+  plataformaDeTienda: string | null;
+  crmQueUsa: string | null;
+  inversionEnPublicidadChat: string | null;
+  conoceSuCostoPorCompra: "Sí" | "No" | "No sabe" | "No aplica" | string | null;
+  costoPorCompraReportado: string | null;
+  metaMuestraComprasAtribuidas: "Sí" | "No" | "No sabe" | "No aplica" | string | null;
+  problemaComercialConcreto: string | boolean | null;
+  presupuestoMinimoUsd200: string | boolean | null;
+  tieneAutoridadParaDecidir: string | boolean | null;
+  urgencia: string | boolean | null;
+  serviciosComplementarios: "Asesoría de conversión" | "Capacitación del equipo" | "Revisión de publicidad y medición" | "Automatización de seguimiento" | string | ("Asesoría de conversión" | "Capacitación del equipo" | "Revisión de publicidad y medición" | "Automatización de seguimiento" | string)[] | null;
+  motivoDeCalificacion: string | null;
+  sesionesDeDiagnostico: string | string[] | null;
+  eventosComerciales: string | string[] | null;
 };
 
 /** A record in the "Actividad Leads" table, as it is read back. */
@@ -238,6 +286,196 @@ export type ActividadLeadsRecordInput = {
   tipo: "Nota" | "Llamada" | "WhatsApp" | "Correo" | "Reunión" | "Cambio de etapa" | string | null;
 };
 
+/** A record in the "Clientes" table, as it is read back. */
+export type ClientesRecordType = {
+  id: string;
+  /** Primary field. "Nombre" */
+  nombre?: string;
+  negocio?: string;
+  correo?: string;
+  whatsApp?: string;
+  ciudad?: string;
+  estado?: "Prospecto" | "Cliente activo" | "Ex-cliente" | "Descartado" | string;
+  origen?: string;
+  /** "Valor del cliente". Value is a raw number; display as currency with symbol "$", 2 decimal places, format: local (e.g. 1,000,000.50) */
+  valorDelCliente?: number;
+  notas?: string;
+  /** Read-only. "Fecha de registro". Auto-set when record was created (ISO 8601) */
+  fechaDeRegistro?: string;
+  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). "Leads" */
+  leads?: string | string[];
+  /** Links to conversacionesIa ("Conversaciones IA"). Single record only. "Conversaciones IA" */
+  conversacionesIa?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Clientes" table. */
+export type ClientesRecordInput = {
+  nombre: string | null;
+  negocio: string | null;
+  correo: string | null;
+  whatsApp: string | null;
+  ciudad: string | null;
+  estado: "Prospecto" | "Cliente activo" | "Ex-cliente" | "Descartado" | string | null;
+  origen: string | null;
+  valorDelCliente: string | number | null;
+  notas: string | null;
+  leads: string | string[] | null;
+  conversacionesIa: string | string[] | null;
+};
+
+/** A record in the "Conversaciones IA" table, as it is read back. */
+export type ConversacionesIaRecordType = {
+  id: string;
+  /** Primary field. "Título" */
+  titulo?: string;
+  /** Links to clientes ("Clientes"). Single record only. "Cliente" */
+  cliente?: string | string[];
+  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). Single record only. "Lead" */
+  lead?: string | string[];
+  canal?: "Evaluación web" | "WhatsApp" | "Otro" | string;
+  resumen?: string;
+  transcripcionCompleta?: string;
+  /** "Etapa de compra". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  etapaDeCompra?: number;
+  califica?: boolean;
+  /** Read-only. "Fecha". Auto-set when record was created (ISO 8601) */
+  fecha?: string;
+  /** Links to mensajesIa ("Mensajes IA"). Single record only. "Mensajes IA" */
+  mensajesIa?: string | string[];
+  terminoLaConversacion?: boolean;
+  /** "Cantidad de mensajes". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  cantidadDeMensajes?: number;
+  temas?: ("Responder más rápido" | "Catálogo y productos" | "Seguimiento de prospectos" | "Organizar clientes (CRM)" | "Tienda online" | "Publicidad y medición" | "Capacitar al equipo" | "Precio" | "Otro" | string)[];
+  necesidadPrincipal?: string;
+  objecionesODudas?: string;
+  /** "Evaluación del bot". Max rating: 5 */
+  evaluacionDelBot?: number;
+  notasDeEvaluacion?: string;
+  revisada?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "Conversaciones IA" table. */
+export type ConversacionesIaRecordInput = {
+  titulo: string | null;
+  cliente: string | string[] | null;
+  lead: string | string[] | null;
+  canal: "Evaluación web" | "WhatsApp" | "Otro" | string | null;
+  resumen: string | null;
+  transcripcionCompleta: string | null;
+  etapaDeCompra: string | number | null;
+  califica: string | boolean | null;
+  mensajesIa: string | string[] | null;
+  terminoLaConversacion: string | boolean | null;
+  cantidadDeMensajes: string | number | null;
+  temas: "Responder más rápido" | "Catálogo y productos" | "Seguimiento de prospectos" | "Organizar clientes (CRM)" | "Tienda online" | "Publicidad y medición" | "Capacitar al equipo" | "Precio" | "Otro" | string | ("Responder más rápido" | "Catálogo y productos" | "Seguimiento de prospectos" | "Organizar clientes (CRM)" | "Tienda online" | "Publicidad y medición" | "Capacitar al equipo" | "Precio" | "Otro" | string)[] | null;
+  necesidadPrincipal: string | null;
+  objecionesODudas: string | null;
+  evaluacionDelBot: string | number | null;
+  notasDeEvaluacion: string | null;
+  revisada: string | boolean | null;
+};
+
+/** A record in the "Mensajes IA" table, as it is read back. */
+export type MensajesIaRecordType = {
+  id: string;
+  /** Primary field. "Mensaje" */
+  mensaje?: string;
+  /** Links to conversacionesIa ("Conversaciones IA"). Single record only. "Conversación" */
+  conversacion?: string | string[];
+  rol?: "Cliente" | "IA" | string;
+  /** "Orden". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  orden?: number;
+  /** Read-only. "Fecha". Auto-set when record was created (ISO 8601) */
+  fecha?: string;
+  feedbackDelCliente?: "Útil" | "No útil" | string;
+};
+
+/** What you may write when creating or updating a record in the "Mensajes IA" table. */
+export type MensajesIaRecordInput = {
+  mensaje: string | null;
+  conversacion: string | string[] | null;
+  rol: "Cliente" | "IA" | string | null;
+  orden: string | number | null;
+  feedbackDelCliente: "Útil" | "No útil" | string | null;
+};
+
+/** A record in the "Sesiones de Diagnóstico" table, as it is read back. */
+export type SesionesDeDiagnosticoRecordType = {
+  id: string;
+  /** Primary field. Read-only. "ID" */
+  id2?: number;
+  tokenDeSesion?: string;
+  estado?: "En proceso" | "Completada" | "Expirada" | "Descartada" | string;
+  /** "Fecha de expiración". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  fechaDeExpiracion?: string;
+  historialDeConversacion?: string;
+  respuestasDelUsuario?: string;
+  calificada?: boolean;
+  criterioSectorElegible?: boolean;
+  criterioProblemaComercial?: boolean;
+  criterioPresupuestoUsd200?: boolean;
+  criterioAutoridadDeDecision?: boolean;
+  criterioUrgencia?: boolean;
+  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). Single record only. "Lead asociado" */
+  leadAsociado?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Sesiones de Diagnóstico" table. */
+export type SesionesDeDiagnosticoRecordInput = {
+  tokenDeSesion: string | null;
+  estado: "En proceso" | "Completada" | "Expirada" | "Descartada" | string | null;
+  fechaDeExpiracion: string | Date | null;
+  historialDeConversacion: string | null;
+  respuestasDelUsuario: string | null;
+  calificada: string | boolean | null;
+  criterioSectorElegible: string | boolean | null;
+  criterioProblemaComercial: string | boolean | null;
+  criterioPresupuestoUsd200: string | boolean | null;
+  criterioAutoridadDeDecision: string | boolean | null;
+  criterioUrgencia: string | boolean | null;
+  leadAsociado: string | string[] | null;
+};
+
+/** A record in the "Eventos Comerciales" table, as it is read back. */
+export type EventosComercialesRecordType = {
+  id: string;
+  /** Primary field. "referencia" */
+  referencia?: string;
+  tipo?: "Lead" | "Purchase" | string;
+  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). "leadId" */
+  leadId?: string | string[];
+  whatsappNormalizado?: string;
+  /** "valor". 2 decimal places, format: local (e.g. 1,000,000.50) */
+  valor?: number;
+  moneda?: string;
+  estado?: "pendiente" | "confirmado" | string;
+  detalle?: string;
+  metaEventId?: string;
+  metaEstadoEnvio?: "pendiente" | "enviado" | "error" | string;
+  /** "metaEnviadoEn". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  metaEnviadoEn?: string;
+  metaError?: string;
+  /** "metaReintentos". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  metaReintentos?: number;
+};
+
+/** What you may write when creating or updating a record in the "Eventos Comerciales" table. */
+export type EventosComercialesRecordInput = {
+  referencia: string | null;
+  tipo: "Lead" | "Purchase" | string | null;
+  leadId: string | string[] | null;
+  whatsappNormalizado: string | null;
+  valor: string | number | null;
+  moneda: string | null;
+  estado: "pendiente" | "confirmado" | string | null;
+  detalle: string | null;
+  metaEventId: string | null;
+  metaEstadoEnvio: "pendiente" | "enviado" | "error" | string | null;
+  metaEnviadoEn: string | Date | null;
+  metaError: string | null;
+  metaReintentos: string | number | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -251,6 +489,11 @@ export const zite = {
   diagnsticoComercialDeWhatsappSubmissions: createTableClient<DiagnsticoComercialDeWhatsappSubmissionsRecordType, DiagnsticoComercialDeWhatsappSubmissionsRecordInput>('DiagnsticoComercialDeWhatsappSubmissions'), // "Diagnstico comercial de Whatsapp submissions"
   diagnosticosWhatsApp: createTableClient<DiagnosticosWhatsAppRecordType, DiagnosticosWhatsAppRecordInput>('DiagnosticosWhatsApp'), // "Diagnosticos WhatsApp"
   actividadLeads: createTableClient<ActividadLeadsRecordType, ActividadLeadsRecordInput>('ActividadLeads'), // "Actividad Leads"
+  clientes: createTableClient<ClientesRecordType, ClientesRecordInput>('Clientes'), // "Clientes"
+  conversacionesIa: createTableClient<ConversacionesIaRecordType, ConversacionesIaRecordInput>('ConversacionesIa'), // "Conversaciones IA"
+  mensajesIa: createTableClient<MensajesIaRecordType, MensajesIaRecordInput>('MensajesIa'), // "Mensajes IA"
+  sesionesDeDiagnostico: createTableClient<SesionesDeDiagnosticoRecordType, SesionesDeDiagnosticoRecordInput>('SesionesDeDiagnostico'), // "Sesiones de Diagnóstico"
+  eventosComerciales: createTableClient<EventosComercialesRecordType, EventosComercialesRecordInput>('EventosComerciales'), // "Eventos Comerciales"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

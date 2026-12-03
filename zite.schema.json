@@ -911,6 +911,11 @@
                   "value": "7ZE2",
                   "label": "Perdido",
                   "color": "red"
+                },
+                {
+                  "value": "pUwN",
+                  "label": "Reunión de diagnóstico agendada",
+                  "color": "purple"
                 }
               ],
               "disableColors": false
@@ -952,6 +957,351 @@
               "isInverse": true,
               "allowMultiple": true,
               "inverseFieldId": "fwTdgTjQui3"
+            }
+          }
+        },
+        {
+          "id": "fncw7Dk5KG7",
+          "sdkName": "clientes",
+          "definition": {
+            "name": "Clientes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "ti6zEXnSdHB",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fsbuKdRDFh6"
+            }
+          }
+        },
+        {
+          "id": "f6vP3Q9rzjp",
+          "sdkName": "conversacionesIa",
+          "definition": {
+            "name": "Conversaciones IA",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbjJ3PfoieM",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fjsWGsV9cMN"
+            }
+          }
+        },
+        {
+          "id": "fbudcnRtZ4e",
+          "sdkName": "sector",
+          "definition": {
+            "name": "Sector",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "13A8",
+                  "label": "Vende productos físicos online",
+                  "color": "green"
+                },
+                {
+                  "value": "sYZJ",
+                  "label": "Vende productos en local y quiere empezar online",
+                  "color": "blue"
+                },
+                {
+                  "value": "9v9y",
+                  "label": "Vende productos en local sin interés online",
+                  "color": "gray"
+                },
+                {
+                  "value": "5DjA",
+                  "label": "Servicios",
+                  "color": "orange"
+                },
+                {
+                  "value": "p7aj",
+                  "label": "Bienes raíces",
+                  "color": "orange"
+                },
+                {
+                  "value": "8fm3",
+                  "label": "Software o productos digitales",
+                  "color": "orange"
+                },
+                {
+                  "value": "hNqk",
+                  "label": "Otro sector no elegible",
+                  "color": "red"
+                },
+                {
+                  "value": "7ub6",
+                  "label": "Sector no claro",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fmUbg6YFWux",
+          "sdkName": "nivelesActuales",
+          "definition": {
+            "name": "Niveles actuales",
+            "type": "multiple_select",
+            "template": {
+              "options": [
+                {
+                  "value": "szoi",
+                  "label": "WhatsApp Business bien organizado",
+                  "color": "green"
+                },
+                {
+                  "value": "o8Uu",
+                  "label": "CRM conectado a WhatsApp",
+                  "color": "blue"
+                },
+                {
+                  "value": "5FNY",
+                  "label": "Tienda online",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fvp2GY97WPi",
+          "sdkName": "nivelRecomendado",
+          "definition": {
+            "name": "Nivel recomendado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "cLW1",
+                  "label": "WhatsApp Business bien organizado",
+                  "color": "green"
+                },
+                {
+                  "value": "sP9p",
+                  "label": "CRM conectado a WhatsApp",
+                  "color": "blue"
+                },
+                {
+                  "value": "oeva",
+                  "label": "Tienda online",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "facN37dx9fn",
+          "sdkName": "plataformaDeTienda",
+          "definition": {
+            "name": "Plataforma de tienda",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fj7rvWwsZjN",
+          "sdkName": "crmQueUsa",
+          "definition": {
+            "name": "CRM que usa",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcU8pMmyg31",
+          "sdkName": "inversionEnPublicidadChat",
+          "definition": {
+            "name": "Inversión en publicidad (chat)",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fj6NgrbJRbA",
+          "sdkName": "conoceSuCostoPorCompra",
+          "definition": {
+            "name": "Conoce su costo por compra",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "fBxE",
+                  "label": "Sí",
+                  "color": "green"
+                },
+                {
+                  "value": "u68N",
+                  "label": "No",
+                  "color": "red"
+                },
+                {
+                  "value": "ti2w",
+                  "label": "No sabe",
+                  "color": "orange"
+                },
+                {
+                  "value": "1fGD",
+                  "label": "No aplica",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f5Ybuh1yENi",
+          "sdkName": "costoPorCompraReportado",
+          "definition": {
+            "name": "Costo por compra reportado",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6c9bt49aWa",
+          "sdkName": "metaMuestraComprasAtribuidas",
+          "definition": {
+            "name": "Meta muestra compras atribuidas",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "syeH",
+                  "label": "Sí",
+                  "color": "green"
+                },
+                {
+                  "value": "vNSE",
+                  "label": "No",
+                  "color": "red"
+                },
+                {
+                  "value": "fKP9",
+                  "label": "No sabe",
+                  "color": "orange"
+                },
+                {
+                  "value": "iPPL",
+                  "label": "No aplica",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fwRqMvSNqk3",
+          "sdkName": "problemaComercialConcreto",
+          "definition": {
+            "name": "Problema comercial concreto",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f47D8nLnJYx",
+          "sdkName": "presupuestoMinimoUsd200",
+          "definition": {
+            "name": "Presupuesto mínimo USD 200",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fhqPHTSF9Tb",
+          "sdkName": "tieneAutoridadParaDecidir",
+          "definition": {
+            "name": "Tiene autoridad para decidir",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbMKygQZiNR",
+          "sdkName": "urgencia",
+          "definition": {
+            "name": "Urgencia",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fs2RiC3n4hn",
+          "sdkName": "serviciosComplementarios",
+          "definition": {
+            "name": "Servicios complementarios",
+            "type": "multiple_select",
+            "template": {
+              "options": [
+                {
+                  "value": "qY1t",
+                  "label": "Asesoría de conversión",
+                  "color": "blue"
+                },
+                {
+                  "value": "vJs7",
+                  "label": "Capacitación del equipo",
+                  "color": "green"
+                },
+                {
+                  "value": "uJ39",
+                  "label": "Revisión de publicidad y medición",
+                  "color": "orange"
+                },
+                {
+                  "value": "2jgW",
+                  "label": "Automatización de seguimiento",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fkmjoiBmWDQ",
+          "sdkName": "motivoDeCalificacion",
+          "definition": {
+            "name": "Motivo de calificación",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fc3NCzKhQyt",
+          "sdkName": "sesionesDeDiagnostico",
+          "definition": {
+            "name": "Sesiones de Diagnóstico",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tt782c7PAcA",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fwV1xTsbwG5"
+            }
+          }
+        },
+        {
+          "id": "fpJu9cLjTqo",
+          "sdkName": "eventosComerciales",
+          "definition": {
+            "name": "Eventos Comerciales",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tiDis7hRwye",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "feJzt1BBy2Y"
             }
           }
         }
@@ -1049,6 +1399,885 @@
               "dateFormat": "local",
               "timeFormat": "12h",
               "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ti6zEXnSdHB",
+      "sdkName": "clientes",
+      "name": "Clientes",
+      "primaryFieldId": "fsEN8ZLKipD",
+      "fields": [
+        {
+          "id": "fsEN8ZLKipD",
+          "sdkName": "nombre",
+          "definition": {
+            "name": "Nombre",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmNaWoYCqZd",
+          "sdkName": "negocio",
+          "definition": {
+            "name": "Negocio",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsW4pmvTMY2",
+          "sdkName": "correo",
+          "definition": {
+            "name": "Correo",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fhGwhKzQFkJ",
+          "sdkName": "whatsApp",
+          "definition": {
+            "name": "WhatsApp",
+            "type": "phone_number",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwooyTjmZsz",
+          "sdkName": "ciudad",
+          "definition": {
+            "name": "Ciudad",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwX1gaXy1U3",
+          "sdkName": "estado",
+          "definition": {
+            "name": "Estado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "6VSy",
+                  "label": "Prospecto",
+                  "color": "gray"
+                },
+                {
+                  "value": "uR1V",
+                  "label": "Cliente activo",
+                  "color": "green"
+                },
+                {
+                  "value": "jKWr",
+                  "label": "Ex-cliente",
+                  "color": "orange"
+                },
+                {
+                  "value": "8Luh",
+                  "label": "Descartado",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f7RfopMTjk4",
+          "sdkName": "origen",
+          "definition": {
+            "name": "Origen",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkWNq6zQKoG",
+          "sdkName": "valorDelCliente",
+          "definition": {
+            "name": "Valor del cliente",
+            "type": "currency",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2,
+              "currencySymbol": "$"
+            }
+          }
+        },
+        {
+          "id": "ftNsGxNvhaE",
+          "sdkName": "notas",
+          "definition": {
+            "name": "Notas",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4WCZuLMWr6",
+          "sdkName": "fechaDeRegistro",
+          "definition": {
+            "name": "Fecha de registro",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fsbuKdRDFh6",
+          "sdkName": "leads",
+          "definition": {
+            "name": "Leads",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fncw7Dk5KG7"
+            }
+          }
+        },
+        {
+          "id": "frDHSnxHZ1z",
+          "sdkName": "conversacionesIa",
+          "definition": {
+            "name": "Conversaciones IA",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbjJ3PfoieM",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fjyfPQebS2X"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbjJ3PfoieM",
+      "sdkName": "conversacionesIa",
+      "name": "Conversaciones IA",
+      "primaryFieldId": "frgrHspcKmy",
+      "fields": [
+        {
+          "id": "frgrHspcKmy",
+          "sdkName": "titulo",
+          "definition": {
+            "name": "Título",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjyfPQebS2X",
+          "sdkName": "cliente",
+          "definition": {
+            "name": "Cliente",
+            "type": "linked_record",
+            "template": {
+              "tableId": "ti6zEXnSdHB",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "frDHSnxHZ1z"
+            }
+          }
+        },
+        {
+          "id": "fjsWGsV9cMN",
+          "sdkName": "lead",
+          "definition": {
+            "name": "Lead",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "f6vP3Q9rzjp"
+            }
+          }
+        },
+        {
+          "id": "f3YZZbhE2VW",
+          "sdkName": "canal",
+          "definition": {
+            "name": "Canal",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "kh5z",
+                  "label": "Evaluación web",
+                  "color": "blue"
+                },
+                {
+                  "value": "cfwg",
+                  "label": "WhatsApp",
+                  "color": "green"
+                },
+                {
+                  "value": "fDsP",
+                  "label": "Otro",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fnqRzbM7xCR",
+          "sdkName": "resumen",
+          "definition": {
+            "name": "Resumen",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpSaWL26tLB",
+          "sdkName": "transcripcionCompleta",
+          "definition": {
+            "name": "Transcripción completa",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fm4Mvmrj6Qa",
+          "sdkName": "etapaDeCompra",
+          "definition": {
+            "name": "Etapa de compra",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fsMprmP2BgF",
+          "sdkName": "califica",
+          "definition": {
+            "name": "Califica",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fn2zT43wrxc",
+          "sdkName": "fecha",
+          "definition": {
+            "name": "Fecha",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fpVXkTBE7mr",
+          "sdkName": "mensajesIa",
+          "definition": {
+            "name": "Mensajes IA",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t4F3sPZX3pk",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "f9kT6fJ7B5V"
+            }
+          }
+        },
+        {
+          "id": "fmBbMhVgEjE",
+          "sdkName": "terminoLaConversacion",
+          "definition": {
+            "name": "Terminó la conversación",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftCmtD19g3a",
+          "sdkName": "cantidadDeMensajes",
+          "definition": {
+            "name": "Cantidad de mensajes",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f19EUxpvFbM",
+          "sdkName": "temas",
+          "definition": {
+            "name": "Temas",
+            "type": "multiple_select",
+            "template": {
+              "options": [
+                {
+                  "value": "ofgP",
+                  "label": "Responder más rápido",
+                  "color": "blue"
+                },
+                {
+                  "value": "csrE",
+                  "label": "Catálogo y productos",
+                  "color": "green"
+                },
+                {
+                  "value": "1sxS",
+                  "label": "Seguimiento de prospectos",
+                  "color": "orange"
+                },
+                {
+                  "value": "n7Cp",
+                  "label": "Organizar clientes (CRM)",
+                  "color": "purple"
+                },
+                {
+                  "value": "4M97",
+                  "label": "Tienda online",
+                  "color": "red"
+                },
+                {
+                  "value": "a663",
+                  "label": "Publicidad y medición",
+                  "color": "gray"
+                },
+                {
+                  "value": "qzSu",
+                  "label": "Capacitar al equipo",
+                  "color": "yellow"
+                },
+                {
+                  "value": "hUA4",
+                  "label": "Precio",
+                  "color": "gray"
+                },
+                {
+                  "value": "tvp9",
+                  "label": "Otro",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fa56mCDBQah",
+          "sdkName": "necesidadPrincipal",
+          "definition": {
+            "name": "Necesidad principal",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxfqgyV4okW",
+          "sdkName": "objecionesODudas",
+          "definition": {
+            "name": "Objeciones o dudas",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7mRx2VUT7v",
+          "sdkName": "evaluacionDelBot",
+          "definition": {
+            "name": "Evaluación del bot",
+            "type": "rating",
+            "template": {
+              "maxRating": 5
+            }
+          }
+        },
+        {
+          "id": "fomxfn8oMke",
+          "sdkName": "notasDeEvaluacion",
+          "definition": {
+            "name": "Notas de evaluación",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f66AbEsDSqD",
+          "sdkName": "revisada",
+          "definition": {
+            "name": "Revisada",
+            "type": "checkbox",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4F3sPZX3pk",
+      "sdkName": "mensajesIa",
+      "name": "Mensajes IA",
+      "primaryFieldId": "fd9tU6d6xgn",
+      "fields": [
+        {
+          "id": "fd9tU6d6xgn",
+          "sdkName": "mensaje",
+          "definition": {
+            "name": "Mensaje",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9kT6fJ7B5V",
+          "sdkName": "conversacion",
+          "definition": {
+            "name": "Conversación",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tbjJ3PfoieM",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fpVXkTBE7mr"
+            }
+          }
+        },
+        {
+          "id": "fsi1WJiBB5S",
+          "sdkName": "rol",
+          "definition": {
+            "name": "Rol",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "561E",
+                  "label": "Cliente",
+                  "color": "blue"
+                },
+                {
+                  "value": "8oo6",
+                  "label": "IA",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f9Jdn7b1sd3",
+          "sdkName": "orden",
+          "definition": {
+            "name": "Orden",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fty2XEBSfBu",
+          "sdkName": "fecha",
+          "definition": {
+            "name": "Fecha",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fiuaWLSHrtZ",
+          "sdkName": "feedbackDelCliente",
+          "definition": {
+            "name": "Feedback del cliente",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "pev3",
+                  "label": "Útil",
+                  "color": "green"
+                },
+                {
+                  "value": "iSeD",
+                  "label": "No útil",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tt782c7PAcA",
+      "sdkName": "sesionesDeDiagnostico",
+      "name": "Sesiones de Diagnóstico",
+      "primaryFieldId": "f4n55fSs5GK",
+      "fields": [
+        {
+          "id": "f4n55fSs5GK",
+          "sdkName": "id2",
+          "definition": {
+            "name": "ID",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqzurQPJfX5",
+          "sdkName": "tokenDeSesion",
+          "definition": {
+            "name": "Token de sesión",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmguZ4FkTEJ",
+          "sdkName": "estado",
+          "definition": {
+            "name": "Estado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "vaGJ",
+                  "label": "En proceso",
+                  "color": "blue"
+                },
+                {
+                  "value": "g38g",
+                  "label": "Completada",
+                  "color": "green"
+                },
+                {
+                  "value": "to2a",
+                  "label": "Expirada",
+                  "color": "orange"
+                },
+                {
+                  "value": "xrFn",
+                  "label": "Descartada",
+                  "color": "gray"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fw4zZwatWtr",
+          "sdkName": "fechaDeExpiracion",
+          "definition": {
+            "name": "Fecha de expiración",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fdjauEugSux",
+          "sdkName": "historialDeConversacion",
+          "definition": {
+            "name": "Historial de conversación",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fr2p5zaTbkr",
+          "sdkName": "respuestasDelUsuario",
+          "definition": {
+            "name": "Respuestas del usuario",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6MrGjxyUuV",
+          "sdkName": "calificada",
+          "definition": {
+            "name": "Calificada",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqSpyvShNwH",
+          "sdkName": "criterioSectorElegible",
+          "definition": {
+            "name": "Criterio: Sector elegible",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8vuTBKVecT",
+          "sdkName": "criterioProblemaComercial",
+          "definition": {
+            "name": "Criterio: Problema comercial",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1M1X9jsEV5",
+          "sdkName": "criterioPresupuestoUsd200",
+          "definition": {
+            "name": "Criterio: Presupuesto ≥ USD 200",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "feaBDEiqe7C",
+          "sdkName": "criterioAutoridadDeDecision",
+          "definition": {
+            "name": "Criterio: Autoridad de decisión",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkjCNQXA77j",
+          "sdkName": "criterioUrgencia",
+          "definition": {
+            "name": "Criterio: Urgencia",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwV1xTsbwG5",
+          "sdkName": "leadAsociado",
+          "definition": {
+            "name": "Lead asociado",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fc3NCzKhQyt"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tiDis7hRwye",
+      "sdkName": "eventosComerciales",
+      "name": "Eventos Comerciales",
+      "primaryFieldId": "fwZZLeyfUfM",
+      "fields": [
+        {
+          "id": "fwZZLeyfUfM",
+          "sdkName": "referencia",
+          "definition": {
+            "name": "referencia",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fv343mExCME",
+          "sdkName": "tipo",
+          "definition": {
+            "name": "tipo",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "gQet",
+                  "label": "Lead",
+                  "color": "blue"
+                },
+                {
+                  "value": "ugGL",
+                  "label": "Purchase",
+                  "color": "green"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "feJzt1BBy2Y",
+          "sdkName": "leadId",
+          "definition": {
+            "name": "leadId",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fpJu9cLjTqo"
+            }
+          }
+        },
+        {
+          "id": "ffopmLF9Tr7",
+          "sdkName": "whatsappNormalizado",
+          "definition": {
+            "name": "whatsappNormalizado",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fw5BRp6Q7bv",
+          "sdkName": "valor",
+          "definition": {
+            "name": "valor",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 2
+            }
+          }
+        },
+        {
+          "id": "f4J2uooCKvK",
+          "sdkName": "moneda",
+          "definition": {
+            "name": "moneda",
+            "type": "single_line_text",
+            "template": {
+              "defaultValue": "USD"
+            }
+          }
+        },
+        {
+          "id": "ftCLdssrwwP",
+          "sdkName": "estado",
+          "definition": {
+            "name": "estado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8e6N",
+                  "label": "pendiente",
+                  "color": "orange"
+                },
+                {
+                  "value": "daJa",
+                  "label": "confirmado",
+                  "color": "green"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fqwwE7U8JfC",
+          "sdkName": "detalle",
+          "definition": {
+            "name": "detalle",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fo2Fn9QFqBX",
+          "sdkName": "metaEventId",
+          "definition": {
+            "name": "metaEventId",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwG2zk1hCap",
+          "sdkName": "metaEstadoEnvio",
+          "definition": {
+            "name": "metaEstadoEnvio",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "989w",
+                  "label": "pendiente",
+                  "color": "orange"
+                },
+                {
+                  "value": "cMND",
+                  "label": "enviado",
+                  "color": "green"
+                },
+                {
+                  "value": "bu76",
+                  "label": "error",
+                  "color": "red"
+                }
+              ],
+              "defaultValue": "989w",
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fgB24buS8Dr",
+          "sdkName": "metaEnviadoEn",
+          "definition": {
+            "name": "metaEnviadoEn",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f74cqQW7XuZ",
+          "sdkName": "metaError",
+          "definition": {
+            "name": "metaError",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9vhj1dx6fB",
+          "sdkName": "metaReintentos",
+          "definition": {
+            "name": "metaReintentos",
+            "type": "number",
+            "template": {
+              "defaultValue": 0,
+              "numberFormat": "local",
+              "decimalPlaces": 0
             }
           }
         }
