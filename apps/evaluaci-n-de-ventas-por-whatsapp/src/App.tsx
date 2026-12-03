@@ -154,7 +154,7 @@ function Discard() {
         <p className="mono-label text-muted-foreground">POR AHORA, NO CONTINUARÉ CON TU DIAGNÓSTICO</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
-          Por lo que me contaste, creo que quizá este no sea el momento adecuado para ayudarte. Mientras tanto, quiero compartirte algunas ideas prácticas:
+          Por tus respuestas, quizá todavía no sea el momento de avanzar con este servicio. Estas ideas pueden ayudarte mientras tanto:
         </p>
       </div>
       <section className="space-y-3 text-left">
@@ -243,7 +243,7 @@ export default function App() {
 
   const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }) => {
     if (final.califica !== true) {
-      toast.error('Solo los leads calificados se guardan en el CRM.');
+      setStep(DISCARD_STEP);
       return;
     }
     setSending(true);
@@ -270,19 +270,33 @@ export default function App() {
     }
   };
 
-  const select = (v: string) => {
-    const question = QUESTIONS[step];
-    const next = { ...answers, [question.key]: v };
-    setAnswers(next);
-    const isWhatsAppNo = question.key === 'vendePorWhatsApp' && v === 'No';
+  const advanceQuestion = (questionIndex: number, value: string) => {
+    const question = QUESTIONS[questionIndex];
+    const isWhatsAppNo = question.key === 'vendePorWhatsApp' && value === 'No';
     const isNoInvestmentOption = question.key === 'disposicionAInvertir'
-      && v === question.options[question.options.length - 1];
-    if (isWhatsAppNo || isNoInvestmentOption) setTimeout(() => setStep(DISCARD_STEP), 250);
-    else if (step < QUESTIONS.length - 1) setTimeout(goNext, 250);
-    else setTimeout(() => setStep(CHAT_STEP), 250);
+      && value === question.options[question.options.length - 1];
+
+    if (isWhatsAppNo || isNoInvestmentOption) {
+      setStep(DISCARD_STEP);
+    } else if (questionIndex < QUESTIONS.length - 1) {
+      setStep(questionIndex + 1);
+    } else {
+      setStep(CHAT_STEP);
+    }
   };
 
-  const goNext = () => setStep((s) => s + 1);
+  const select = (v: string) => {
+    const question = QUESTIONS[step];
+    if (!question) return;
+    setAnswers((current) => ({ ...current, [question.key]: v }));
+    advanceQuestion(step, v);
+  };
+
+  const goNext = () => {
+    const question = QUESTIONS[step];
+    if (!question) return;
+    advanceQuestion(step, answers[question.key] ?? '');
+  };
 
   const inQuestions = step >= 0 && step < QUESTIONS.length;
   const isLast = step === QUESTIONS.length - 1;
