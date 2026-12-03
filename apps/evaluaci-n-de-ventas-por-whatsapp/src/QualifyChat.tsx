@@ -139,7 +139,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
           onDiscard();
           return;
         }
-        const contactPrompt = 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.';
+        const contactPrompt = 'Antes de generar tu diagnóstico, ayúdame con tu nombre.';
         const contactMessages: Msg[] = [...historyBeforeReply, { role: 'assistant', content: contactPrompt }];
         const contactTranscript = contactMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
         const qualifiedResult: ChatResult = {
@@ -270,7 +270,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
         whatsApp: updatedDetails.whatsApp,
         nombreNegocio: updatedDetails.nombreNegocio,
       } });
-      const captureStart = nextMessages.findIndex((message) => message.role === 'assistant' && message.content === 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.');
+      const captureStart = nextMessages.findIndex((message) => message.role === 'assistant' && message.content === 'Antes de generar tu diagnóstico, ayúdame con tu nombre.');
       const captureTranscript = nextMessages.slice(captureStart).map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
       const finalResult: ChatResult = {
         ...completedResult,
@@ -438,7 +438,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
         {contactCaptureStep !== null && (
           <form onSubmit={submitContactCapture} className="flex items-end gap-2 border-t p-3">
             <label className="sr-only" htmlFor="diagnostic-contact-input">
-              {contactCaptureStep === 0 ? 'Tu nombre y apellido' : contactCaptureStep === 1 ? 'Tu número de WhatsApp' : 'Nombre de tu negocio'}
+              {contactCaptureStep === 0 ? 'Tu nombre' : contactCaptureStep === 1 ? 'Tu número de WhatsApp' : 'Nombre de tu negocio'}
             </label>
             <textarea
               id="diagnostic-contact-input"
@@ -446,7 +446,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
               onChange={(e) => setContactCaptureValue(e.target.value)}
               maxLength={contactCaptureStep === 1 ? 30 : 150}
               rows={1}
-              placeholder={contactCaptureStep === 0 ? 'Tu nombre y apellido…' : contactCaptureStep === 1 ? 'Tu número de WhatsApp…' : 'Nombre de tu negocio…'}
+              placeholder={contactCaptureStep === 0 ? 'Tu nombre…' : contactCaptureStep === 1 ? 'Tu número de WhatsApp…' : 'Nombre de tu negocio…'}
               disabled={savingContactDetails}
               className="max-h-28 min-h-11 flex-1 resize-y rounded-2xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-60"
             />
