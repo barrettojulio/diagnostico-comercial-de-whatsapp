@@ -965,7 +965,7 @@
       "fields": [
         {
           "id": "fsdiag0001",
-          "sdkName": "id",
+          "sdkName": "id2",
           "definition": {
             "name": "ID",
             "type": "autonumber",
