@@ -13,12 +13,6 @@ export const submitDiagnostico = publicFn({
   .validator(z.object({
     sessionId: z.string().min(1),
     token: z.string().min(1),
-    vendePorWhatsApp: z.string().max(100),
-    tipoDeWhatsApp: z.string().max(100).optional(),
-    comoMuestraProductos: z.string().max(100).optional(),
-    gestionDeConversaciones: z.string().max(100).optional(),
-    inversionEnPublicidad: z.string().max(100).optional(),
-    disposicionAInvertir: z.string().max(100).optional(),
     nombresCompletos: z.string().max(150).optional(),
     whatsApp: z.string().max(30).optional(),
     correo: z.string().max(150).optional(),
@@ -31,7 +25,7 @@ export const submitDiagnostico = publicFn({
     origen: z.string().max(200).optional(),
   }))
   .handler(async ({ data: input }) => {
-    // 1. Validar el token de sesión
+    // 1. Validar el token de sesión (nunca confiar en datos del navegador para la calificación)
     const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
     if (!session) {
       throw new Error('Sesión no encontrada.');
@@ -52,33 +46,54 @@ export const submitDiagnostico = publicFn({
       throw new Error('La sesión ha expirado.');
     }
 
-    // 4. Verificar que está finalizada
+    // 4. Verificar que está finalizada y calificada en el servidor
     if (session.estado !== 'completada') {
       throw new Error('La sesión no ha sido completada.');
     }
 
-    // 5. Recuperar la calificación almacenada en el servidor (no confiar en el navegador)
     if (!session.calificada) {
       throw new Error('El diagnóstico no está calificado en el servidor.');
     }
 
-    // 6. Confirmar que los cinco criterios se cumplen en el servidor
+    // 5. Confirmar que los cinco criterios se cumplen en el servidor
     if (!(session.criterioSector && session.criterioProblema && session.criterioPresupuesto && session.criterioAutoridad && session.criterioUrgencia)) {
       throw new Error('No se cumplen los cinco criterios de calificación.');
     }
 
-    // 7. Comprobar que el diagnóstico no se haya registrado previamente para esta sesión
+    // 6. Comprobar que el diagnóstico no se haya registrado previamente para esta sesión
     if (session.lead) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
-    // 8. Crear el registro de diagnóstico usando los datos de la sesión validada
-    const { sessionId, token, ...diagnosticoData } = input;
-    const rec = await zite.diagnosticosWhatsApp.create({ record: diagnosticoData });
+    // 7. Recuperar las respuestas originales del formulario desde el servidor (no del navegador)
+    const storedResponses = session.respuestas ? JSON.parse(session.respuestas) : {};
+
+    // 8. Crear el registro de diagnóstico usando datos del servidor y del formulario de contacto
+    const rec = await zite.diagnosticosWhatsApp.create({
+      record: {
+        vendePorWhatsApp: storedResponses.vendePorWhatsApp ?? null,
+        tipoDeWhatsApp: storedResponses.tipoDeWhatsApp ?? null,
+        comoMuestraProductos: storedResponses.comoMuestraProductos ?? null,
+        gestionDeConversaciones: storedResponses.gestionDeConversaciones ?? null,
+        inversionEnPublicidad: storedResponses.inversionEnPublicidad ?? null,
+        disposicionAInvertir: storedResponses.disposicionAInvertir ?? null,
+        nombresCompletos: input.nombresCompletos ?? null,
+        whatsApp: input.whatsApp ?? null,
+        correo: input.correo ?? null,
+        ciudad: input.ciudad ?? null,
+        comentariosAdicionales: input.comentariosAdicionales ?? null,
+        etapaDeCompra: input.etapaDeCompra ?? null,
+        califica: true,
+        conversacionDelChat: input.conversacionDelChat ?? null,
+        resumenDelLead: input.resumenDelLead ?? null,
+        diagnosticoPersonalizado: input.diagnosticoPersonalizado ?? null,
+        origen: input.origen ?? null,
+      },
+    });
 
     // Vincular el lead a la sesión para evitar duplicados
     await zite.sesionesDiagnostico.update({
-      id: sessionId,
+      id: session.id,
       record: { lead: rec.id },
     });
     if ((input.etapaDeCompra ?? 0) >= 4 && input.correo) {
@@ -88,7 +103,7 @@ export const submitDiagnostico = publicFn({
         html: `<h2>Nuevo lead caliente (etapa ${input.etapaDeCompra}/5)</h2>
 <p><b>Nombre:</b> ${esc(input.nombresCompletos)}<br><b>WhatsApp:</b> ${esc(input.whatsApp)}<br><b>Correo:</b> ${esc(input.correo)}<br><b>Ciudad:</b> ${esc(input.ciudad)}<br><b>Origen:</b> ${esc(input.origen)}</p>
 <h3>Resumen</h3><p>${esc(input.resumenDelLead).replace(/\n/g, '<br>')}</p>
-<h3>Respuestas</h3><p>Tipo de WhatsApp: ${esc(input.tipoDeWhatsApp)}<br>Cómo muestra productos: ${esc(input.comoMuestraProductos)}<br>Gestión: ${esc(input.gestionDeConversaciones)}<br>Publicidad: ${esc(input.inversionEnPublicidad)}<br>Disposición: ${esc(input.disposicionAInvertir)}</p>
+<h3>Respuestas</h3><p>Tipo de WhatsApp: ${esc(storedResponses.tipoDeWhatsApp)}<br>Cómo muestra productos: ${esc(storedResponses.comoMuestraProductos)}<br>Gestión: ${esc(storedResponses.gestionDeConversaciones)}<br>Publicidad: ${esc(storedResponses.inversionEnPublicidad)}<br>Disposición: ${esc(storedResponses.disposicionAInvertir)}</p>
 ${input.whatsApp ? `<p><a href="https://wa.me/${input.whatsApp.replace(/\D/g, '')}">Escribirle por WhatsApp</a></p>` : ''}`,
       }).catch((e) => console.error('Aviso por correo falló', e));
     }

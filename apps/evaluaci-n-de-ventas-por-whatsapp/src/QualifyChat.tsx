@@ -21,7 +21,7 @@ export const SECTOR_LABELS: Record<QualificationProfile['sector'], string> = {
   otro: 'Otro sector no elegible',
   no_claro: 'Sector no claro',
 };
-export const SUPPLEMENTAL_SERVICE_LABELS: Record<QualificationProfile['serviciosComplementarios'][number], string> = {
+export const SUPPLEMENTAL_SERVICE_LABELS: Record<string, string> = {
   asesoria_conversion: 'Asesoría de conversión',
   capacitacion: 'Capacitación del equipo',
   publicidad_medicion: 'Revisión de publicidad y medición',
@@ -35,7 +35,7 @@ export const formatQualificationProfile = (profile: QualificationProfile) => [
   `Publicidad: ${profile.inversionPublicidad || 'No informada'}; conoce costo por compra: ${profile.conoceCostoPorCompra}; costo reportado: ${profile.costoPorCompra || 'No informado'}; Meta muestra compras atribuidas: ${profile.metaMuestraCompras}`,
   `Calificación: problema ${profile.problemaComercial ? 'sí' : 'no'}, presupuesto ≥ USD 200 ${profile.presupuestoMinimo200 ? 'sí' : 'no'}, autoridad ${profile.autoridad ? 'sí' : 'no'}, urgencia ${profile.urgencia ? 'sí' : 'no'}`,
   `Motivo: ${profile.motivoCalificacion}`,
-  `Complementos: ${profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ') || 'Ninguno'}`,
+  `Complementos: ${(profile.serviciosComplementarios ?? []).map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ') || 'Ninguno'}`,
 ].join('\n');
 
 export type ChatResult = {
@@ -45,6 +45,8 @@ export type ChatResult = {
   diagnostico: string[];
   resumenDelLead?: string;
   perfil: QualificationProfile;
+  sessionId: string;
+  token: string;
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -60,13 +62,12 @@ const isYesNoQuestion = (content: string) => {
   return /^(?:sabes|conoces|tienes|usas|utilizas|vendes|inviertes|puedes|quieres|planeas|estás|has|hay|existe|cuentas con|te interesa|te gustaría)\b/iu.test(question);
 };
 
-export default function QualifyChat({ initialContext, onDone }: { initialContext: string; onDone: (r: ChatResult) => void }) {
+export default function QualifyChat({ initialContext, onDone, formAnswers }: { initialContext: string; onDone: (r: ChatResult) => void; formAnswers: Record<string, string> }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
-  const [failedHistory, setFailedHistory] = useState<Msg[] | null>(null);
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
   const endRef = useRef<HTMLDivElement>(null);
   const responseFeedbackRef = useRef<Record<number, ResponseFeedback>>({});
@@ -81,7 +82,6 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
     }
     setTyping(true);
     setRequestError(false);
-    setFailedHistory(null);
     try {
       const r = await qualifyChat({ data: {
         sessionId,
@@ -93,7 +93,7 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
         if (!r.perfil) throw new Error('El chat no devolvió el perfil de calificación.');
         perfil = r.perfil;
       }
-      const visibleHistory = history.length ? history : [INTRO_MESSAGE];
+      const visibleHistory = msgs.length ? msgs : [INTRO_MESSAGE];
       const all: Msg[] = [...visibleHistory, { role: 'assistant', content: r.reply }];
       setMsgs(all);
       if (r.done && perfil) {
@@ -114,12 +114,13 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
           perfil,
+          sessionId: r.sessionId ?? sessionId ?? '',
+          token: r.token ?? token ?? '',
         }), r.califica ? 6000 : 7000);
       }
     } catch {
-      setMsgs(history.length ? history.slice(0, -1) : [INTRO_MESSAGE]);
-      if (history.length) setText(history[history.length - 1].content);
-      setFailedHistory(history);
+      setMsgs(msgs.length ? msgs.slice(0, -1) : [INTRO_MESSAGE]);
+      if (msgs.length) setText(msgs[msgs.length - 1].content);
       setRequestError(true);
     } finally {
       setTyping(false);
@@ -127,13 +128,25 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setMsgs([INTRO_MESSAGE]);
-      void ask([]);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    let mounted = true;
+    const startSession = async () => {
+      try {
+        const res = await createSession({ data: { respuestas: formAnswers } });
+        if (mounted) {
+          setSessionId(res.sessionId);
+          setToken(res.token);
+          setSessionReady(true);
+          setMsgs([INTRO_MESSAGE]);
+          void ask('');
+        }
+      } catch {
+        if (mounted) setRequestError(true);
+      }
+    };
+    startSession();
+    return () => { mounted = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [formAnswers]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -141,19 +154,16 @@ export default function QualifyChat({ initialContext, onDone }: { initialContext
 
   const send = (message = text) => {
     const t = message.trim();
-    if (!t || typing || finished) return;
+    if (!t || typing || finished || !sessionReady) return;
     const next: Msg[] = [...msgs, { role: 'user', content: t.slice(0, 1000) }];
     setMsgs(next);
     setText('');
-    ask(next);
+    ask(t);
   };
 
   const retry = () => {
-    if (failedHistory === null || typing) return;
-    const history = failedHistory;
-    setMsgs(history.length ? history : [INTRO_MESSAGE]);
-    setText('');
-    ask(history);
+    if (typing || !sessionReady) return;
+    send();
   };
 
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
