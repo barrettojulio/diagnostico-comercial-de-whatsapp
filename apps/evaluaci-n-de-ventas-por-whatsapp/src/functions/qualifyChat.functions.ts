@@ -132,9 +132,18 @@ export const qualifyChat = publicFn({
     ].join("\n");
 
     const recentMessages = allMessages.slice(-8);
-    const messages = recentMessages.length
-      ? recentMessages.map((m) => ({ role: m.role, content: m.content }))
-      : [{ role: 'user' as const, content: 'Inicia el diagnóstico. Saluda brevemente como Fernanda, asistente virtual de Ecoss Lead. Haz únicamente esta primera pregunta: «¿Qué productos vendes actualmente?». No preguntes todavía a qué tipo de clientes llega ni añadas otra pregunta.' }];
+    // Anthropic exige que el primer mensaje de la conversación tenga role "user".
+    // El historial persistido empieza con la respuesta de Fernanda, por eso añadimos
+    // una instrucción inicial breve antes del historial en cada llamada.
+    const messages = [
+      {
+        role: 'user' as const,
+        content: recentMessages.length
+          ? 'Continúa el diagnóstico siguiendo las instrucciones del sistema y teniendo en cuenta el historial de esta conversación.'
+          : 'Inicia el diagnóstico. Saluda brevemente como Fernanda, asistente virtual de Ecoss Lead. Haz únicamente esta primera pregunta: «¿Qué productos vendes actualmente?». No preguntes todavía a qué tipo de clientes llega ni añadas otra pregunta.',
+      },
+      ...recentMessages.map((m) => ({ role: m.role, content: m.content })),
+    ];
 
     const { accessToken } = await integrations.get('anthropic');
     const client = new Anthropic({ apiKey: accessToken });
