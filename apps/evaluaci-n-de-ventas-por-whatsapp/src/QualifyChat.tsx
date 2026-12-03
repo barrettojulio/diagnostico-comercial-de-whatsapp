@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, CheckCircle2, Circle, Loader2, Send, ThumbsDown, ThumbsUp, XCircle } from 'lucide-react';
+import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 import { createSession, type CreateSessionOutputType } from './functions/createSession.functions';
 
@@ -50,10 +50,6 @@ export type ChatResult = {
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
-type CriterionState = 'pendiente' | 'confirmado' | 'no_cumple';
-type Criteria = Record<'sector' | 'problemaComercial' | 'disposicionAInvertir' | 'autoridad' | 'urgencia', CriterionState>;
-const CRITERIA_LABELS: Record<keyof Criteria, string> = { sector: 'Sector elegible', problemaComercial: 'Problema comercial', disposicionAInvertir: 'Disposición a invertir', autoridad: 'Decisión de compra', urgencia: 'Prioridad de solución' };
-const EMPTY_CRITERIA: Criteria = { sector: 'pendiente', problemaComercial: 'pendiente', disposicionAInvertir: 'pendiente', autoridad: 'pendiente', urgencia: 'pendiente' };
 const PREPARATION_STEPS = ['Analizando tu proceso comercial…', 'Identificando oportunidades de mejora…', 'Organizando los hallazgos y la recomendación…'];
 type ResponseFeedback = 'like' | 'dislike';
 const isYesNoQuestion = (content: string) => {
@@ -69,7 +65,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
   const [preparing, setPreparing] = useState(false);
   const [preparationStep, setPreparationStep] = useState(0);
   const [completedResult, setCompletedResult] = useState<ChatResult | null>(null);
-  const [criteria, setCriteria] = useState<Criteria>(() => ({ ...EMPTY_CRITERIA, disposicionAInvertir: (formAnswers.disposicionAInvertir ?? '').toLowerCase().includes('estoy dispuesto') ? 'confirmado' : 'pendiente' }));
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
@@ -107,7 +102,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
       }
       const all: Msg[] = [...historyBeforeReply, { role: 'assistant', content: r.reply }];
       setMsgs(all);
-      if (r.criterios) setCriteria((current) => ({ ...current, ...r.criterios }));
       if (r.done && perfil) {
         setFinished(true);
         setPreparing(true);
@@ -132,7 +126,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           token: r.token ?? effectiveToken,
         };
         setCompletedResult(result);
-        if (r.criterios) setCriteria((current) => ({ ...current, ...r.criterios }));
         await new Promise((resolve) => setTimeout(resolve, 1500));
         setPreparationStep(1);
         await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -220,7 +213,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
 
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
   const showQuickReplies = !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
-  const criterionIcon = (status: CriterionState) => status === 'confirmado' ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" /> : status === 'no_cumple' ? <XCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" /> : <Circle className="h-4 w-4 text-muted-foreground/50" aria-hidden="true" />;
   const rateResponse = (index: number, feedback: ResponseFeedback) => {
     const updatedFeedback = { ...responseFeedbackRef.current, [index]: feedback };
     responseFeedbackRef.current = updatedFeedback;
@@ -243,10 +235,12 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
             <p className="text-xs opacity-80">Diagnóstico personalizado</p>
           </div>
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
-            {typing
-              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
-              : finished
-                ? 'Diagnóstico listo'
+            {preparing
+              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Preparando diagnóstico</>
+              : typing
+                ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
+                : finished
+                  ? 'Diagnóstico listo'
                 : <><motion.span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} />Esperando respuesta</>}
           </span>
         </div>
@@ -257,14 +251,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           aria-live="polite"
           aria-relevant="additions"
         >
-          <section className="mb-2 rounded-xl border bg-card p-3" aria-label="Criterios del diagnóstico">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Evaluación en curso</p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {(Object.keys(CRITERIA_LABELS) as (keyof Criteria)[]).map((key) => (
-                <div key={key} className="flex items-center gap-2 text-xs">{criterionIcon(criteria[key])}<span className={criteria[key] === 'confirmado' ? 'text-foreground' : 'text-muted-foreground'}>{CRITERIA_LABELS[key]}</span></div>
-              ))}
-            </div>
-          </section>
           <AnimatePresence initial={false}>
             {msgs.map((m, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -301,7 +287,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           {preparing && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[92%] self-start rounded-2xl rounded-tl-sm bg-card p-4 shadow-sm" role="status" aria-live="polite">
               <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />{PREPARATION_STEPS[preparationStep]}</div>
-              <div className="h-2 overflow-hidden rounded-full bg-muted"><motion.div className="h-full w-1/3 rounded-full bg-primary" animate={{ x: ['0%', '200%', '0%'] }} transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }} /></div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-label={`Etapa ${preparationStep + 1} de 3`}><motion.div className="h-full rounded-full bg-primary" initial={{ width: '0%' }} animate={{ width: `${((preparationStep + 1) / PREPARATION_STEPS.length) * 100}%` }} transition={{ duration: 0.6, ease: 'easeOut' }} /></div>
               <p className="mt-2 text-xs text-muted-foreground">Estamos revisando tus respuestas para preparar una orientación clara.</p>
             </motion.div>
           )}
