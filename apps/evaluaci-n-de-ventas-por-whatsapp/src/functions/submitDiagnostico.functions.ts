@@ -102,7 +102,7 @@ export const submitDiagnostico = publicFn({
           whatsApp: input.whatsApp ?? null,
           correo: input.correo ?? null,
           ciudad: input.ciudad ?? null,
-          comentariosAdicionales: [input.comentariosAdicionales, input.nombreNegocio ? `Nombre del negocio: ${input.nombreNegocio}` : null].filter(Boolean).join('\\n'),
+          comentariosAdicionales: [input.comentariosAdicionales, input.nombreNegocio ? `Nombre del negocio: ${input.nombreNegocio}` : null].filter(Boolean).join('\n'),
           etapaDeCompra,
           califica: true,
           conversacionDelChat,
