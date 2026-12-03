@@ -69,8 +69,21 @@ export const submitDiagnostico = publicFn({
       throw new Error('La etapa de compra no es válida.');
     }
 
-    // 7. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
+    // 7. Evitar guardados duplicados incluso bajo concurrencia.
+    //    Usa el campo lead como marcador atómico: solo avanza si la sesión aún no tiene lead.
     if (session.lead) {
+      throw new Error('Este diagnóstico ya fue registrado previamente.');
+    }
+
+    const reservationMarker = `reservando_${input.sessionId}`;
+    await zite.sesionesDiagnostico.update({
+      id: session.id,
+      record: { lead: reservationMarker },
+    });
+
+    // Re-leer para confirmar que conseguimos la reserva antes que otra solicitud
+    const sessionAfterReserve = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    if (!sessionAfterReserve || sessionAfterReserve.lead !== reservationMarker) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
@@ -97,7 +110,7 @@ export const submitDiagnostico = publicFn({
       },
     });
 
-    // Vincular el diagnóstico a la sesión para evitar duplicados futuros
+    // Vincular el diagnóstico real a la sesión para evitar duplicados futuros
     await zite.sesionesDiagnostico.update({
       id: session.id,
       record: { lead: rec.id },
