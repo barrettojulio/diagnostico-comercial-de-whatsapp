@@ -351,7 +351,7 @@ export const qualifyChat = publicFn({
     const reply = califica
       ? 'Tu diagnóstico inicial está listo. A continuación podrás revisar los hallazgos y la recomendación prioritaria.'
       : qualificationPending
-        ? 'Tu diagnóstico inicial está listo. Hay oportunidades de mejora, pero todavía falta confirmar algunos datos para determinar si conviene avanzar.'
+        ? 'Gracias por compartir la información de tu negocio. Todavía falta confirmar algunas condiciones para realizar el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.'
         : 'Gracias por compartir la información de tu negocio. Por ahora, no se cumplen las condiciones necesarias para avanzar con el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.';
 
     const assistantMessage: StoredMessage = { role: 'assistant', content: reply };
