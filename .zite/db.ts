@@ -64,7 +64,6 @@
 //   - In the Zite editor, the "zite:sql" skill is the full SQL reference (formulas, lookups, etc.)
 //
 // Link tables for zite.sql() JOINs (use these exact names):
-//   "DiagnosticosWhatsAppSesionesDiagnostico" — columns: "diagnosticosWhatsAppId", "sesionesDiagnosticoId" (joins "Diagnosticos WhatsApp" and "Sesiones de Diagnóstico")
 //   "ActividadLeadsDiagnosticosWhatsApp" — columns: "actividadLeadsId", "diagnosticosWhatsAppId" (joins "Actividad Leads" and "Diagnosticos WhatsApp")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
@@ -218,43 +217,6 @@ export type DiagnosticosWhatsAppRecordInput = {
   actividadLeads: string | string[] | null;
 };
 
-/** A record in the "Sesiones de Diagnóstico" table, as it is read back. */
-export type SesionesDiagnosticoRecordType = {
-  id: string;
-  /** Primary field. Read-only. "ID" */
-  id2?: number;
-  token?: string;
-  estado?: "En proceso" | "Completada" | "Expirada" | "Descartada" | string;
-  /** "Fecha de expiración". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
-  expiresAt?: string;
-  historial?: string;
-  respuestas?: string;
-  calificada?: boolean;
-  criterioSector?: boolean;
-  criterioProblema?: boolean;
-  criterioPresupuesto?: boolean;
-  criterioAutoridad?: boolean;
-  criterioUrgencia?: boolean;
-  /** Links to diagnosticosWhatsApp ("Diagnosticos WhatsApp"). Single record only. "Lead asociado" */
-  lead?: string | string[];
-};
-
-/** What you may write when creating or updating a record in the "Sesiones de Diagnóstico" table. */
-export type SesionesDiagnosticoRecordInput = {
-  token: string | null;
-  estado: "En proceso" | "Completada" | "Expirada" | "Descartada" | string | null;
-  expiresAt: string | Date | null;
-  historial: string | null;
-  respuestas: string | null;
-  calificada: string | boolean | null;
-  criterioSector: string | boolean | null;
-  criterioProblema: string | boolean | null;
-  criterioPresupuesto: string | boolean | null;
-  criterioAutoridad: string | boolean | null;
-  criterioUrgencia: string | boolean | null;
-  lead: string | string[] | null;
-};
-
 /** A record in the "Actividad Leads" table, as it is read back. */
 export type ActividadLeadsRecordType = {
   id: string;
@@ -288,7 +250,6 @@ export interface ZiteAuthUser {
 export const zite = {
   diagnsticoComercialDeWhatsappSubmissions: createTableClient<DiagnsticoComercialDeWhatsappSubmissionsRecordType, DiagnsticoComercialDeWhatsappSubmissionsRecordInput>('DiagnsticoComercialDeWhatsappSubmissions'), // "Diagnstico comercial de Whatsapp submissions"
   diagnosticosWhatsApp: createTableClient<DiagnosticosWhatsAppRecordType, DiagnosticosWhatsAppRecordInput>('DiagnosticosWhatsApp'), // "Diagnosticos WhatsApp"
-  sesionesDiagnostico: createTableClient<SesionesDiagnosticoRecordType, SesionesDiagnosticoRecordInput>('SesionesDiagnostico'), // "Sesiones de Diagnóstico"
   actividadLeads: createTableClient<ActividadLeadsRecordType, ActividadLeadsRecordInput>('ActividadLeads'), // "Actividad Leads"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
