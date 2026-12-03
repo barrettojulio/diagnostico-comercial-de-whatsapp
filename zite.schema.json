@@ -1053,6 +1053,149 @@
           }
         }
       ]
+    },
+    {
+      "id": "sesionesDiagnosticoId",
+      "sdkName": "sesionesDiagnostico",
+      "name": "Sesiones de Diagnóstico",
+      "primaryFieldId": "sesionId",
+      "fields": [
+        {
+          "id": "sesionId",
+          "sdkName": "id",
+          "definition": {
+            "name": "ID",
+            "type": "autonumber",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionToken",
+          "sdkName": "token",
+          "definition": {
+            "name": "Token de sesión",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionEstado",
+          "sdkName": "estado",
+          "definition": {
+            "name": "Estado",
+            "type": "single_select",
+            "template": {
+              "options": [
+                { "value": "en_proceso", "label": "En proceso", "color": "blue" },
+                { "value": "completada", "label": "Completada", "color": "green" },
+                { "value": "expirada", "label": "Expirada", "color": "gray" },
+                { "value": "descartada", "label": "Descartada", "color": "red" }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "sesionExpiresAt",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Fecha de expiración",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "24h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "sesionHistorial",
+          "sdkName": "historial",
+          "definition": {
+            "name": "Historial de conversación",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionRespuestas",
+          "sdkName": "respuestas",
+          "definition": {
+            "name": "Respuestas del usuario",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCalificada",
+          "sdkName": "calificada",
+          "definition": {
+            "name": "Calificada",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCriterioSector",
+          "sdkName": "criterioSector",
+          "definition": {
+            "name": "Criterio: Sector elegible",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCriterioProblema",
+          "sdkName": "criterioProblema",
+          "definition": {
+            "name": "Criterio: Problema comercial",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCriterioPresupuesto",
+          "sdkName": "criterioPresupuesto",
+          "definition": {
+            "name": "Criterio: Presupuesto ≥ USD 200",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCriterioAutoridad",
+          "sdkName": "criterioAutoridad",
+          "definition": {
+            "name": "Criterio: Autoridad de decisión",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionCriterioUrgencia",
+          "sdkName": "criterioUrgencia",
+          "definition": {
+            "name": "Criterio: Urgencia",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "sesionLeadId",
+          "sdkName": "lead",
+          "definition": {
+            "name": "Lead asociado",
+            "type": "linked_record",
+            "template": {
+              "tableId": "treEGGaWASr",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": null
+            }
+          }
+        }
+      ]
     }
   ]
 }
