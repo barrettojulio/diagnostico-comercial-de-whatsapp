@@ -51,11 +51,6 @@ export type ChatResult = {
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
-const INTRO_MESSAGE: Msg = {
-  role: 'assistant',
-  content: 'Hola, soy Fernanda, asistente virtual de Ecoss Lead. Ya revisé tus respuestas y quiero conocer un poco más sobre cómo funciona tu proceso de ventas.',
-};
-
 const isYesNoQuestion = (content: string) => {
   const question = content.match(/¿([^?]+)\?/u)?.[1]?.trim();
   if (!question || /\s+o\s+/iu.test(question)) return false;
@@ -75,7 +70,12 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
   const [token, setToken] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
 
-  const ask = async (userResponse: string, sid?: string, tkn?: string) => {
+  const ask = async (
+    userResponse: string,
+    sid: string | undefined,
+    tkn: string | undefined,
+    historyBeforeReply: Msg[],
+  ) => {
     const effectiveSessionId = sid ?? sessionId;
     const effectiveToken = tkn ?? token;
     if (!effectiveSessionId || !effectiveToken) {
@@ -95,8 +95,7 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
         if (!r.perfil) throw new Error('El chat no devolvió el perfil de calificación.');
         perfil = r.perfil;
       }
-      const visibleHistory = msgs.length ? msgs : [INTRO_MESSAGE];
-      const all: Msg[] = [...visibleHistory, { role: 'assistant', content: r.reply }];
+      const all: Msg[] = [...historyBeforeReply, { role: 'assistant', content: r.reply }];
       setMsgs(all);
       if (r.done && perfil) {
         setFinished(true);
@@ -105,24 +104,26 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
           const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
           const feedback = responseFeedbackRef.current[index];
           const feedbackNote = feedback
-            ? `\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
+            ? `\\n[Feedback del cliente: ${feedback === 'like' ? 'útil' : 'no útil'}]`
             : '';
           return `${speaker}: ${message.content}${feedbackNote}`;
-        }).join('\n');
+        }).join('\\n');
         setTimeout(() => onDone({
           etapaDeCompra: etapa,
           califica: r.califica ?? false,
-          conversacionDelChat: `${initialContext}\n\n${transcript}`,
+          conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
           diagnostico: r.diagnostico ?? [],
           resumenDelLead: r.resumen,
           perfil,
-          sessionId: r.sessionId ?? sessionId ?? '',
-          token: r.token ?? token ?? '',
+          sessionId: r.sessionId ?? effectiveSessionId,
+          token: r.token ?? effectiveToken,
         }), r.califica ? 6000 : 7000);
       }
-    } catch {
-      setMsgs(msgs.length ? msgs.slice(0, -1) : [INTRO_MESSAGE]);
-      if (msgs.length) setText(msgs[msgs.length - 1].content);
+    } catch (error) {
+      // Conserva el historial y la respuesta del usuario para que pueda reintentar.
+      console.error('Error al consultar el diagnóstico de Fernanda:', error);
+      setMsgs(historyBeforeReply);
+      setText(userResponse);
       setRequestError(true);
     } finally {
       setTyping(false);
@@ -146,8 +147,8 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
           setSessionId(res.sessionId);
           setToken(res.token);
           setSessionReady(true);
-          setMsgs([INTRO_MESSAGE]);
-          void ask('', res.sessionId, res.token);
+          setMsgs([]);
+          void ask('', res.sessionId, res.token, []);
         }
       } catch {
         if (mounted) setRequestError(true);
@@ -168,12 +169,18 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
     const next: Msg[] = [...msgs, { role: 'user', content: t.slice(0, 1000) }];
     setMsgs(next);
     setText('');
-    ask(t);
+    ask(t, sessionId ?? undefined, token ?? undefined, next);
   };
 
   const retry = () => {
     if (typing || !sessionReady) return;
-    send();
+    const lastUserMessage = [...msgs].reverse().find((message) => message.role === 'user');
+    void ask(
+      lastUserMessage?.content ?? '',
+      sessionId ?? undefined,
+      token ?? undefined,
+      msgs,
+    );
   };
 
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
@@ -221,7 +228,7 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
                 <div className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.role === 'assistant' ? 'rounded-tl-sm bg-card text-foreground shadow-sm' : 'rounded-tr-sm bg-primary text-primary-foreground'}`}>
                   {m.content}
                 </div>
-                {m.role === 'assistant' && i > 0 && (
+                {m.role === 'assistant' && (
                   <div className="mt-1 flex items-center gap-1 self-start">
                     <span className="sr-only">Valora esta respuesta:</span>
                     <button
