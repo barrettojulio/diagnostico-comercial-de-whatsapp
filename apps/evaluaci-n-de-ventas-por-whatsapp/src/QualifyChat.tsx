@@ -43,6 +43,7 @@ export type ChatResult = {
   califica: boolean;
   conversacionDelChat: string;
   diagnostico: string[];
+  recomendaciones: { servicio: string; prioridad: number; problema: string; evidencia: string; objetivo: string }[];
   resumenDelLead?: string;
   perfil: QualificationProfile;
   sessionId: string;
@@ -293,14 +294,40 @@ export default function QualifyChat({ initialContext, onDone, onContinue, formAn
           )}
           {completedResult && !preparing && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[95%] self-start rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm">
-              <p className="mb-3 flex items-center gap-2 font-semibold"><Bot className="h-4 w-4 text-primary" />Tu diagnóstico comercial inicial</p>
-              <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">{completedResult.diagnostico.map((item, index) => <li key={index}>{item}</li>)}</ol>
-              <div className="mt-4 space-y-2 rounded-lg bg-muted/50 p-3 text-sm">
-                <p><strong>Lo que identificamos:</strong> {completedResult.perfil.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
-                <p><strong>Recomendación prioritaria:</strong> {completedResult.perfil.nivelRecomendado ? SYSTEM_LEVEL_LABELS[completedResult.perfil.nivelRecomendado] : 'Revisar primero el proceso comercial actual'}</p>
+              <p className="mb-2 flex items-center gap-2 font-semibold"><Bot className="h-4 w-4 text-primary" />Diagnóstico comercial inicial</p>
+              <p className="mb-4 text-sm leading-relaxed text-muted-foreground">A partir de tus respuestas, estos son los problemas que identifico y el orden en que conviene abordarlos.</p>
+              <ol className="space-y-3">
+                {completedResult.diagnostico.map((item, index) => (
+                  <li key={index} className="rounded-xl border bg-background p-3 text-sm leading-relaxed">
+                    <p className="mb-1 font-semibold">Prioridad {index + 1}</p>
+                    <p className="whitespace-pre-wrap">{item.replace(/^PRIORIDAD\s*\d+\s*[—-]\s*/i, '')}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 space-y-3">
+                <p className="text-sm font-semibold">Soluciones que conviene evaluar</p>
+                {completedResult.recomendaciones.length > 0 ? [...completedResult.recomendaciones].sort((a, b) => a.prioridad - b.prioridad).map((rec, index) => {
+                  const labels: Record<string, string> = {
+                    whatsapp_business: 'Optimización de WhatsApp Business',
+                    crm_whatsapp: 'Implementación de CRM',
+                    tienda_online: 'Tienda online',
+                    publicidad_medicion: 'Publicidad y medición',
+                    asesoria_conversion: 'Optimización de conversión',
+                    automatizacion: 'Automatización de seguimiento',
+                    capacitacion: 'Capacitación comercial',
+                  };
+                  return (
+                    <div key={rec.servicio + index} className="rounded-xl bg-muted/50 p-3 text-sm">
+                      <p className="font-semibold">{index + 1}. {labels[rec.servicio] ?? rec.servicio}</p>
+                      <p className="mt-1">{rec.problema}</p>
+                      <p className="mt-1 text-muted-foreground"><strong>Evidencia:</strong> {rec.evidencia}</p>
+                      <p className="mt-1 text-muted-foreground"><strong>Objetivo:</strong> {rec.objetivo}</p>
+                    </div>
+                  );
+                }) : <p className="rounded-xl bg-muted/50 p-3 text-sm text-muted-foreground">Con la información disponible todavía no hay evidencia suficiente para recomendar un servicio específico. Primero habría que profundizar en los puntos señalados.</p>}
               </div>
-              {completedResult.califica && <button type="button" onClick={onContinue} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">Continuar con la asesoría</button>}
-              {!completedResult.califica && <p className="mt-4 text-sm text-muted-foreground">Esta orientación te permite identificar qué conviene revisar primero. Por ahora no te recomendaría avanzar a la contratación de la asesoría.</p>}
+              {completedResult.califica && <button type="button" onClick={onContinue} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">Quiero resolver estos problemas</button>}
+              {!completedResult.califica && <p className="mt-4 text-sm text-muted-foreground">Este diagnóstico es una orientación inicial. Con los datos disponibles todavía no puedo recomendar avanzar a la asesoría; primero habría que confirmar los criterios pendientes.</p>}
             </motion.div>
           )}
           {typing && !preparing && (
