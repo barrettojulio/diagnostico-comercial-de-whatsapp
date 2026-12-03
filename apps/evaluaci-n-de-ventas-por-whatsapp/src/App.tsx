@@ -273,10 +273,7 @@ export default function App() {
   const advanceQuestion = (questionIndex: number, value: string) => {
     const question = QUESTIONS[questionIndex];
     const isWhatsAppNo = question.key === 'vendePorWhatsApp' && value === 'No';
-    const isNoInvestmentOption = question.key === 'disposicionAInvertir'
-      && value === question.options[question.options.length - 1];
-
-    if (isWhatsAppNo || isNoInvestmentOption) {
+    if (isWhatsAppNo) {
       setStep(DISCARD_STEP);
     } else if (questionIndex < QUESTIONS.length - 1) {
       setStep(questionIndex + 1);
@@ -318,11 +315,8 @@ export default function App() {
               <QualifyChat
                 initialContext={chatContext}
                 formAnswers={answers}
-                onDone={(result) => {
-                  setChat(result);
-                  if (result.califica) setStep(result.diagnostico.length ? RESULT_STEP : CONTACT_STEP);
-                  else setStep(DISCARD_STEP);
-                }}
+                onDone={(result) => setChat(result)}
+                onContinue={() => setStep(CONTACT_STEP)}
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
