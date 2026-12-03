@@ -78,7 +78,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
   const [token, setToken] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionStartAttempt, setSessionStartAttempt] = useState(0);
-  const [contactCaptureStep, setContactCaptureStep] = useState<number | null>(null);
+  const [contactCaptureStep, setContactCaptureStep] = useState<0 | 1 | 2 | null>(null);
   const [contactCaptureValue, setContactCaptureValue] = useState('');
   const [savingContactDetails, setSavingContactDetails] = useState(false);
   const [leadDetails, setLeadDetails] = useState({ nombresCompletos: '', whatsApp: '', nombreNegocio: '' });
@@ -139,10 +139,17 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
           onDiscard();
           return;
         }
-        setCompletedResult(result);
+        const contactPrompt = 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.';
+        const contactMessages: Msg[] = [...historyBeforeReply, { role: 'assistant', content: contactPrompt }];
+        const contactTranscript = contactMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
+        const qualifiedResult: ChatResult = {
+          ...result,
+          conversacionDelChat: `${initialContext}\n\n${contactTranscript}`,
+        };
+        setCompletedResult(qualifiedResult);
         setFinished(true);
         setContactCaptureStep(0);
-        setMsgs([...all, { role: 'assistant', content: 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.' }]);
+        setMsgs(contactMessages);
       }
     } catch (error) {
       // Conserva el historial y la respuesta del usuario para que pueda reintentar.
@@ -244,7 +251,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
     if (contactCaptureStep < 2) {
       nextMessages.push({ role: 'assistant', content: prompts[contactCaptureStep] });
       setMsgs(nextMessages);
-      setContactCaptureStep(contactCaptureStep + 1);
+      setContactCaptureStep((contactCaptureStep + 1) as 1 | 2);
       return;
     }
 
