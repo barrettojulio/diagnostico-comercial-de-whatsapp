@@ -42,7 +42,7 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
         <DepositCreditNotice />
         <p>Si decides avanzar, podrás elegir una fecha, hora y forma de pago para solicitar una pre-reserva. Un asesor de Ecoss Lead realizará la sesión.</p>
       </section>
-      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para agendar el diagnóstico completo <ArrowRight className="ml-2 h-4 w-4" /></Button>
+      <Button data-btn size="lg" className="w-full sm:w-auto" onClick={onNext}>Continuar para contratar la asesoría <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </div>
   );
 }
