@@ -32,20 +32,20 @@ export const createSession = publicFn({
     const token = generateToken();
     const expires = expiresAt();
 
-    const rec = await zite.sesionesDiagnostico.create({
+    const rec = await zite.sesionesDeDiagnostico.create({
       record: {
-        token,
-        estado: 'en_proceso',
-        expiresAt: expires,
-        historial: '',
-        respuestas: JSON.stringify(input.respuestas),
+        tokenDeSesion: token,
+        estado: 'En proceso',
+        fechaDeExpiracion: expires,
+        historialDeConversacion: '',
+        respuestasDelUsuario: JSON.stringify(input.respuestas),
         calificada: false,
-        criterioSector: false,
-        criterioProblema: false,
-        criterioPresupuesto: false,
-        criterioAutoridad: false,
+        criterioSectorElegible: false,
+        criterioProblemaComercial: false,
+        criterioPresupuestoUsd200: false,
+        criterioAutoridadDeDecision: false,
         criterioUrgencia: false,
-        lead: null,
+        leadAsociado: null,
       },
     });
 
