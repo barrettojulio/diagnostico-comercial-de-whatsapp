@@ -31,29 +31,31 @@ export const bookSlot = publicFn({
   }))
   .handler(async ({ data: input }) => {
     // 1. Validar sesión de servidor
-    const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    const session = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
     if (!session) {
       throw new Error('Sesión no encontrada.');
     }
-    if (session.token !== input.token) {
+    if (session.tokenDeSesion !== input.token) {
       throw new Error('Token de sesión inválida.');
     }
-    const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    const expiresAt = session.fechaDeExpiracion ? new Date(session.fechaDeExpiracion).getTime() : 0;
     if (!expiresAt || Date.now() > expiresAt) {
       throw new Error('La sesión ha expirado.');
     }
-    if (session.estado !== 'completada') {
+    if (session.estado !== 'Completada') {
       throw new Error('La sesión no ha sido completada.');
     }
     if (!session.calificada) {
       throw new Error('El diagnóstico no está calificado.');
     }
     // 1b. Verificar los cinco criterios de calificación en el servidor
-    if (!(session.criterioSector && session.criterioProblema && session.criterioPresupuesto && session.criterioAutoridad && session.criterioUrgencia)) {
+    if (!(session.criterioSectorElegible && session.criterioProblemaComercial && session.criterioPresupuestoUsd200 && session.criterioAutoridadDeDecision && session.criterioUrgencia)) {
       throw new Error('No se cumplen los cinco criterios de calificación.');
     }
     // 2. Verificar que la sesión esté vinculada a este diagnóstico
-    if (session.lead !== input.recordId) {
+    const linkedLeadValue = session.leadAsociado;
+    const linkedLeadId = Array.isArray(linkedLeadValue) ? linkedLeadValue[0] : linkedLeadValue;
+    if (linkedLeadId !== input.recordId) {
       throw new Error('La sesión no pertenece a este diagnóstico.');
     }
 
