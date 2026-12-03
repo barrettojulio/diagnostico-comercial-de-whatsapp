@@ -69,12 +69,8 @@ export const submitDiagnostico = publicFn({
       throw new Error('La etapa de compra no es válida.');
     }
 
-    // 7. Evitar guardados duplicados incluso bajo concurrencia: solo vincula si la sesión aún no tiene lead
-    const updated = await zite.sesionesDiagnostico.update({
-      id: session.id,
-      record: { lead: input.sessionId },
-    });
-    if (!updated || updated.fields?.lead) {
+    // 7. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
+    if (session.lead) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
@@ -101,7 +97,7 @@ export const submitDiagnostico = publicFn({
       },
     });
 
-    // Vincular el diagnóstico real a la sesión para evitar duplicados futuros
+    // Vincular el diagnóstico a la sesión para evitar duplicados futuros
     await zite.sesionesDiagnostico.update({
       id: session.id,
       record: { lead: rec.id },
