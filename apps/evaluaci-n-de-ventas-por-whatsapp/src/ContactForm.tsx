@@ -12,6 +12,7 @@ const schema = z.object({
   whatsApp: z.string().trim().min(1, 'Necesitamos tu número de WhatsApp').max(25),
   correo: z.string().trim().email('Necesitamos un correo válido').max(150),
   ciudad: z.string().trim().max(100).optional(),
+  nombreNegocio: z.string().trim().max(150).optional(),
 });
 export type Contact = z.infer<typeof schema>;
 
@@ -20,6 +21,7 @@ const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: st
   { key: 'whatsApp', required: true, label: 'Número de WhatsApp', placeholder: 'Ej. 99 123 4567', type: 'tel' },
   { key: 'correo', required: true, label: 'Correo electrónico', placeholder: 'tu@correo.com', type: 'email' },
   { key: 'ciudad', label: 'Ciudad', placeholder: 'Ej. Guayaquil', type: 'text' },
+  { key: 'nombreNegocio', label: 'Nombre del negocio', placeholder: 'Ej. Mi tienda', type: 'text' },
 ];
 
 const formatPhone = (raw: string, iso: string) => {
@@ -27,9 +29,12 @@ const formatPhone = (raw: string, iso: string) => {
   return new AsYouType(iso as CountryCode).input(digits);
 };
 
-export default function ContactForm({ initial, sending, onBack, onSubmit }: { initial?: Contact | null; sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
-  const [values, setValues] = useState<Contact>({ nombresCompletos: initial?.nombresCompletos ?? '', whatsApp: initial?.whatsApp.split(' ').slice(1).join(' ') ?? '', correo: initial?.correo ?? '', ciudad: initial?.ciudad ?? '' });
-  const [iso, setIso] = useState<string>(() => COUNTRIES.find((c) => c.code === initial?.whatsApp.split(' ')[0])?.iso ?? 'EC');
+export default function ContactForm({ initial, sending, onBack, onSubmit }: { initial?: Partial<Contact> | null; sending: boolean; onBack: () => void; onSubmit: (c: Contact) => void }) {
+  const initialPhone = initial?.whatsApp ?? '';
+  const initialCountryCode = initialPhone.match(/^(\\+\\d{1,3})\\s+/)?.[1];
+  const initialPhoneNumber = initialCountryCode ? initialPhone.slice(initialCountryCode.length).trim() : initialPhone;
+  const [values, setValues] = useState<Contact>({ nombresCompletos: initial?.nombresCompletos ?? '', whatsApp: initialPhoneNumber, correo: initial?.correo ?? '', ciudad: initial?.ciudad ?? '', nombreNegocio: initial?.nombreNegocio ?? '' });
+  const [iso, setIso] = useState<string>(() => COUNTRIES.find((c) => c.code === initialCountryCode)?.iso ?? 'EC');
   const [errors, setErrors] = useState<Partial<Record<keyof Contact, string>>>({});
 
   const handle = (e: React.FormEvent) => {
