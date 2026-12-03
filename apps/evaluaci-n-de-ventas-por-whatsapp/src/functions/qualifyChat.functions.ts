@@ -159,39 +159,53 @@ export const qualifyChat = publicFn({
 
     const { accessToken } = await integrations.get('anthropic');
     const client = new Anthropic({ apiKey: accessToken });
-    const response = await client.messages.create({
+    const callModel = (retry: boolean) => client.messages.create({
       model: QUESTION_MODEL,
-      max_tokens: forceClose ? 2000 : 700,
+      max_tokens: forceClose || retry ? 3000 : 900,
       system: [
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: formContextNote },
         { type: 'text', text: PROGRESS_CRITERIA_INSTRUCTION },
+        ...(retry
+          ? [{ type: 'text' as const, text: 'IMPORTANTE: tu respuesta anterior no era JSON válido. Responde ÚNICAMENTE con un objeto JSON válido y completo, sin texto adicional ni bloques de código, y sé conciso.' }]
+          : []),
       ],
       messages,
       output_config: { effort: 'low' },
     } as Anthropic.MessageCreateParamsNonStreaming);
 
-    // The first content block can be a thinking block, so gather every text block.
-    const rawText = response.content
-      .map((block) => (block.type === 'text' ? block.text : ''))
-      .join('')
-      .trim();
-    const match = rawText.match(/\{[\s\S]*\}/);
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(match ? match[0] : rawText);
-    } catch {
-      // The model sometimes answers in plain text or gets cut off mid-JSON.
-      // For an ordinary follow-up question, recover the reply instead of failing.
-      const replyMatch = rawText.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
-      const recovered = replyMatch
-        ? replyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"')
-        : rawText.replace(/```(?:json)?/g, '').trim();
-      if (forceClose || !recovered || recovered.startsWith('{')) {
-        console.error('Respuesta no parseable de Fernanda:', JSON.stringify({ text: rawText.slice(0, 500), stop: response.stop_reason, blocks: response.content.map((b) => b.type) }));
-        throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
+    const tryParse = (res: Anthropic.Message): unknown => {
+      // The first content block can be a thinking block, so gather every text block.
+      const rawText = res.content
+        .map((block) => (block.type === 'text' ? block.text : ''))
+        .join('')
+        .trim();
+      const match = rawText.match(/\{[\s\S]*\}/);
+      try {
+        return JSON.parse(match ? match[0] : rawText);
+      } catch {
+        // Plain text or cut-off JSON: for an ordinary question, recover the reply.
+        const replyMatch = rawText.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+        const recovered = replyMatch
+          ? replyMatch[1].replace(/\\n/g, '\n').replace(/\\"/g, '"')
+          : rawText.replace(/```(?:json)?/g, '').trim();
+        if (forceClose || !recovered || recovered.startsWith('{')) {
+          console.error('Respuesta no parseable de Fernanda:', JSON.stringify({ text: rawText.slice(0, 800), stop: res.stop_reason, blocks: res.content.map((b) => b.type) }));
+          return null;
+        }
+        return { reply: recovered, done: false };
       }
-      parsed = { reply: recovered, done: false };
+    };
+
+    let response = await callModel(false);
+    let parsed = tryParse(response);
+    if (parsed === null) {
+      const firstUsage = response.usage;
+      response = await callModel(true);
+      response.usage.input_tokens += firstUsage.input_tokens;
+      response.usage.output_tokens += firstUsage.output_tokens;
+      parsed = tryParse(response);
+      if (parsed === null) throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new Error('Fernanda no devolvió una respuesta válida.');
@@ -265,7 +279,6 @@ export const qualifyChat = publicFn({
         crm: optStr,
         presupuestoMejoras: optStr,
         inversionPublicidad: optStr,
-        presupuestoMejoras: optStr,
         conoceCostoPorCompra: optStr,
         costoPorCompra: optStr,
         metaMuestraCompras: optStr,
