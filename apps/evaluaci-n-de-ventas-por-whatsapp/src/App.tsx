@@ -154,7 +154,7 @@ function Discard() {
         <p className="mono-label text-muted-foreground">POR AHORA, NO CONTINUARÉ CON TU DIAGNÓSTICO</p>
         <h2 className="text-2xl font-semibold">Gracias por responder</h2>
         <p className="text-muted-foreground">
-          Por tus respuestas, quizá todavía no sea el momento de avanzar con este servicio. Estas ideas pueden ayudarte mientras tanto:
+          Por tus respuestas, por ahora no se cumplen las condiciones necesarias para realizar el diagnóstico comercial inicial. Estas ideas pueden ayudarte a preparar tu proceso de ventas para dar ese siguiente paso:
         </p>
       </div>
       <section className="space-y-3 text-left">
@@ -317,6 +317,7 @@ export default function App() {
                 formAnswers={answers}
                 onDone={(result) => setChat(result)}
                 onContinue={() => setStep(CONTACT_STEP)}
+                onDiscard={() => setStep(DISCARD_STEP)}
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
