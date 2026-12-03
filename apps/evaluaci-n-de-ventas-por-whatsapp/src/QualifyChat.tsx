@@ -33,7 +33,7 @@ export const formatQualificationProfile = (profile: QualificationProfile) => [
   `Nivel recomendado: ${profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica'}`,
   `Plataforma: ${profile.plataforma || 'No informada'}; CRM: ${profile.crm || 'No informado'}`,
   `Publicidad: ${profile.inversionPublicidad || 'No informada'}; conoce costo por compra: ${profile.conoceCostoPorCompra}; costo reportado: ${profile.costoPorCompra || 'No informado'}; Meta muestra compras atribuidas: ${profile.metaMuestraCompras}`,
-  `Calificación: problema ${profile.problemaComercial ? 'sí' : 'no'}, presupuesto ≥ USD 200 ${profile.presupuestoMinimo200 ? 'sí' : 'no'}, autoridad ${profile.autoridad ? 'sí' : 'no'}, urgencia ${profile.urgencia ? 'sí' : 'no'}`,
+  `Calificación: problema ${profile.problemaComercial ? 'sí' : 'no'}, disposición a invertir ${profile.disposicionAInvertir ? 'sí' : 'no'}, autoridad ${profile.autoridad ? 'sí' : 'no'}, urgencia ${profile.urgencia ? 'sí' : 'no'}`,
   `Motivo: ${profile.motivoCalificacion}`,
   `Complementos: ${(profile.serviciosComplementarios ?? []).map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ') || 'Ninguno'}`,
 ].join('\n');
