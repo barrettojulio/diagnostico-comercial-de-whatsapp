@@ -120,40 +120,40 @@ export const qualifyChat = publicFn({
   }))
   .handler(async ({ data: input }) => {
     // 1. Recuperar la sesión desde la base de datos (nunca confiar en el navegador)
-    const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    const session = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
     if (!session) {
       throw new Error('Sesión no encontrada.');
     }
 
     // 2. Validar token de sesión
-    if (session.token !== input.token) {
+    if (session.tokenDeSesion !== input.token) {
       throw new Error('Token de sesión inválido.');
     }
 
     // 3. Verificar que no haya expirado
-    const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    const expiresAt = session.fechaDeExpiracion ? new Date(session.fechaDeExpiracion).getTime() : 0;
     if (!expiresAt || Date.now() > expiresAt) {
-      await zite.sesionesDiagnostico.update({
+      await zite.sesionesDeDiagnostico.update({
         id: session.id,
-        record: { estado: 'expirada' },
+        record: { estado: 'Expirada' },
       });
       throw new Error('La sesión ha expirado. Inicie un nuevo diagnóstico.');
     }
 
     // 4. Verificar que la sesión esté activa
-    if (session.estado !== 'en_proceso') {
+    if (session.estado !== 'En proceso') {
       throw new Error('La sesión no está activa.');
     }
 
     // 5. Recuperar el historial real desde el servidor (no del navegador)
-    const storedMessages: StoredMessage[] = parseStoredMessages(session.historial);
+    const storedMessages: StoredMessage[] = parseStoredMessages(session.historialDeConversacion);
 
     // 6. Verificar regla de descarte: si el negocio dijo que no vende por WhatsApp, no continuar
-    const storedResponses = parseStoredResponses(session.respuestas);
+    const storedResponses = parseStoredResponses(session.respuestasDelUsuario);
     if (storedResponses.vendePorWhatsApp === 'No') {
-      await zite.sesionesDiagnostico.update({
+      await zite.sesionesDeDiagnostico.update({
         id: session.id,
-        record: { estado: 'descartada' },
+        record: { estado: 'Descartada' },
       });
       throw new Error('Este negocio no vende por WhatsApp y no califica para el diagnóstico.');
     }
@@ -242,9 +242,9 @@ Reglas:
 
       // Guardar historial actualizado en el servidor (usuario + asistente)
       const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
-      await zite.sesionesDiagnostico.update({
+      await zite.sesionesDeDiagnostico.update({
         id: session.id,
-        record: { historial: updatedHistorial },
+        record: { historialDeConversacion: updatedHistorial },
       });
 
       return {
@@ -297,7 +297,7 @@ Reglas:
     const assistantMessage: StoredMessage = { role: 'assistant', content: reply };
     const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
 
-    const initialResponses = parseStoredResponses(session.respuestas);
+    const initialResponses = parseStoredResponses(session.respuestasDelUsuario);
     const updatedRespuestas = JSON.stringify({
       ...initialResponses,
       etapa: final.data.etapa ?? 1,
@@ -307,18 +307,18 @@ Reglas:
     });
 
     const updateRecord: Record<string, unknown> = {
-      historial: updatedHistorial,
-      respuestas: updatedRespuestas,
-      estado: 'completada',
+      historialDeConversacion: updatedHistorial,
+      respuestasDelUsuario: updatedRespuestas,
+      estado: 'Completada',
       calificada: califica,
-      criterioSector: eligibleSector,
-      criterioProblema: profile.problemaComercial,
-      criterioPresupuesto: profile.disposicionAInvertir,
-      criterioAutoridad: profile.autoridad,
-      criterioUrgencia: profile.urgencia,
+      criterioSectorElegible: eligibleSector,
+      criterioProblemaComercial: profile.problemaComercial ?? false,
+      criterioPresupuestoUsd200: profile.disposicionAInvertir ?? false,
+      criterioAutoridadDeDecision: profile.autoridad ?? false,
+      criterioUrgencia: profile.urgencia ?? false,
     };
 
-    await zite.sesionesDiagnostico.update({
+    await zite.sesionesDeDiagnostico.update({
       id: session.id,
       record: updateRecord,
     });
@@ -327,7 +327,7 @@ Reglas:
       reply,
       done: true,
       sessionId: session.id,
-      token: session.token,
+      token: session.tokenDeSesion,
       etapa: califica ? Math.max(4, final.data.etapa ?? 1) : final.data.etapa ?? 1,
       califica,
       diagnostico: final.data.diagnostico,
