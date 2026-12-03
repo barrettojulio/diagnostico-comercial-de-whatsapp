@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Bot, CheckCircle2, Circle, Loader2, Send, ThumbsDown, ThumbsUp, XCircle } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 import { createSession, type CreateSessionOutputType } from './functions/createSession.functions';
 
@@ -50,6 +50,11 @@ export type ChatResult = {
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
+type CriterionState = 'pendiente' | 'confirmado' | 'no_cumple';
+type Criteria = Record<'sector' | 'problemaComercial' | 'disposicionAInvertir' | 'autoridad' | 'urgencia', CriterionState>;
+const CRITERIA_LABELS: Record<keyof Criteria, string> = { sector: 'Sector elegible', problemaComercial: 'Problema comercial', disposicionAInvertir: 'Disposición a invertir', autoridad: 'Decisión de compra', urgencia: 'Prioridad de solución' };
+const EMPTY_CRITERIA: Criteria = { sector: 'pendiente', problemaComercial: 'pendiente', disposicionAInvertir: 'pendiente', autoridad: 'pendiente', urgencia: 'pendiente' };
+const PREPARATION_STEPS = ['Analizando tu proceso comercial…', 'Identificando oportunidades de mejora…', 'Organizando los hallazgos y la recomendación…'];
 type ResponseFeedback = 'like' | 'dislike';
 const isYesNoQuestion = (content: string) => {
   const question = content.match(/¿([^?]+)\?/u)?.[1]?.trim();
@@ -57,10 +62,14 @@ const isYesNoQuestion = (content: string) => {
   return /^(?:sabes|conoces|tienes|usas|utilizas|vendes|inviertes|puedes|quieres|planeas|estás|has|hay|existe|cuentas con|te interesa|te gustaría)\b/iu.test(question);
 };
 
-export default function QualifyChat({ initialContext, onDone, formAnswers }: { initialContext: string; onDone: (r: ChatResult) => void; formAnswers: Record<string, string> }) {
+export default function QualifyChat({ initialContext, onDone, onContinue, formAnswers }: { initialContext: string; onDone: (r: ChatResult) => void; onContinue: () => void; formAnswers: Record<string, string> }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [preparationStep, setPreparationStep] = useState(0);
+  const [completedResult, setCompletedResult] = useState<ChatResult | null>(null);
+  const [criteria, setCriteria] = useState<Criteria>(() => ({ ...EMPTY_CRITERIA, disposicionAInvertir: (formAnswers.disposicionAInvertir ?? '').toLowerCase().includes('estoy dispuesto') ? 'confirmado' : 'pendiente' }));
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
@@ -199,6 +208,7 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
 
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
   const showQuickReplies = !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
+  const criterionIcon = (status: CriterionState) => status === 'confirmado' ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" /> : status === 'no_cumple' ? <XCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" /> : <Circle className="h-4 w-4 text-muted-foreground/50" aria-hidden="true" />;
   const rateResponse = (index: number, feedback: ResponseFeedback) => {
     const updatedFeedback = { ...responseFeedbackRef.current, [index]: feedback };
     responseFeedbackRef.current = updatedFeedback;
@@ -229,7 +239,7 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
           </span>
         </div>
         <div
-          className="flex max-h-[420px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
+          className="flex max-h-[560px] min-h-[300px] flex-col gap-2 overflow-y-auto bg-background/60 p-4"
           role="log"
           aria-label="Conversación con Fernanda"
           aria-live="polite"
