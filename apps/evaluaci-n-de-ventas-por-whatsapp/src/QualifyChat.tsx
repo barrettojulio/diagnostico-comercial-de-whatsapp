@@ -131,6 +131,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
           perfil,
           sessionId: r.sessionId ?? effectiveSessionId,
           token: r.token ?? effectiveToken,
+          datosContacto: { nombresCompletos: '', whatsApp: '', nombreNegocio: '' },
         };
         if (!result.califica) {
           setFinishingDiscard(true);
@@ -224,6 +225,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
     event.preventDefault();
     const value = contactCaptureValue.trim();
     if (!value || contactCaptureStep === null || savingContactDetails) return;
+    setRequestError(false);
 
     const keys = ['nombresCompletos', 'whatsApp', 'nombreNegocio'] as const;
     const prompts = [
@@ -257,11 +259,12 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
         whatsApp: updatedDetails.whatsApp,
         nombreNegocio: updatedDetails.nombreNegocio,
       } });
-      const transcript = nextMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
+      const captureStart = nextMessages.findIndex((message) => message.role === 'assistant' && message.content === 'Antes de generar tu diagnóstico, ayúdame con tu nombre y apellido.');
+      const captureTranscript = nextMessages.slice(captureStart).map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
       const finalResult: ChatResult = {
         ...completedResult,
         datosContacto: updatedDetails,
-        conversacionDelChat: `${completedResult.conversacionDelChat}\\n\\n${transcript}`,
+        conversacionDelChat: `${completedResult.conversacionDelChat}\\n\\n${captureTranscript}`,
       };
       setCompletedResult(finalResult);
       setContactCaptureStep(null);
@@ -276,9 +279,9 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
       onDone(finalResult);
     } catch (error) {
       console.error('No se pudieron guardar los datos de contacto del diagnóstico:', error);
-      setRequestError(true);
+      setContactCaptureValue(updatedDetails.nombreNegocio);
       setContactCaptureStep(2);
-      setMsgs([...nextMessages, { role: 'assistant', content: 'No pude guardar tus datos. Inténtalo nuevamente.' }]);
+      setMsgs([...nextMessages, { role: 'assistant', content: 'No pude guardar tus datos. Pulsa enviar para intentarlo nuevamente.' }]);
     } finally {
       setSavingContactDetails(false);
     }
@@ -373,7 +376,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
               <p className="mt-2 text-xs text-muted-foreground">Estamos revisando tus respuestas para preparar una orientación clara.</p>
             </motion.div>
           )}
-          {completedResult && !preparing && (
+          {completedResult && !preparing && contactCaptureStep === null && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[95%] self-start rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm">
               <p className="mb-2 flex items-center gap-2 font-semibold"><Bot className="h-4 w-4 text-primary" />Diagnóstico comercial inicial</p>
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">A partir de tus respuestas, estos son los problemas que identifico y el orden en que conviene abordarlos.</p>
