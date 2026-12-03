@@ -69,39 +69,72 @@ export const submitDiagnostico = publicFn({
       throw new Error('La etapa de compra no es válida.');
     }
 
-    // 7. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
+    // 7. Validaciones del servidor basadas en información concreta del formulario
+    //    (no únicamente booleanos devueltos por Claude)
+    if (storedResponses.vendePorWhatsApp !== 'Sí') {
+      throw new Error('El negocio no vende por WhatsApp según los datos del formulario.');
+    }
+    if (storedResponses.disposicionAInvertir !== 'Sí, estoy dispuesto a invertir.') {
+      throw new Error('No hay disposición confirmada para invertir al menos USD 200.');
+    }
+
+    // 8. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
     if (session.lead) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
-    // 8. Crear el registro de diagnóstico usando datos del servidor y el formulario de contacto
-    const rec = await zite.diagnosticosWhatsApp.create({
-      record: {
-        vendePorWhatsApp: storedResponses.vendePorWhatsApp ?? null,
-        tipoDeWhatsApp: storedResponses.tipoDeWhatsApp ?? null,
-        comoMuestraProductos: storedResponses.comoMuestraProductos ?? null,
-        gestionDeConversaciones: storedResponses.gestionDeConversaciones ?? null,
-        inversionEnPublicidad: storedResponses.inversionEnPublicidad ?? null,
-        disposicionAInvertir: storedResponses.disposicionAInvertir ?? null,
-        nombresCompletos: input.nombresCompletos ?? null,
-        whatsApp: input.whatsApp ?? null,
-        correo: input.correo ?? null,
-        ciudad: input.ciudad ?? null,
-        comentariosAdicionales: input.comentariosAdicionales ?? null,
-        etapaDeCompra,
-        califica: true,
-        conversacionDelChat,
-        resumenDelLead,
-        diagnosticoPersonalizado,
-        origen: input.origen ?? null,
-      },
-    });
+    // 9. Crear el registro de diagnóstico usando datos del servidor y el formulario de contacto
+    let rec;
+    try {
+      rec = await zite.diagnosticosWhatsApp.create({
+        record: {
+          vendePorWhatsApp: storedResponses.vendePorWhatsApp ?? null,
+          tipoDeWhatsApp: storedResponses.tipoDeWhatsApp ?? null,
+          comoMuestraProductos: storedResponses.comoMuestraProductos ?? null,
+          gestionDeConversaciones: storedResponses.gestionDeConversaciones ?? null,
+          inversionEnPublicidad: storedResponses.inversionEnPublicidad ?? null,
+          disposicionAInvertir: storedResponses.disposicionAInvertir ?? null,
+          nombresCompletos: input.nombresCompletos ?? null,
+          whatsApp: input.whatsApp ?? null,
+          correo: input.correo ?? null,
+          ciudad: input.ciudad ?? null,
+          comentariosAdicionales: input.comentariosAdicionales ?? null,
+          etapaDeCompra,
+          califica: true,
+          conversacionDelChat,
+          resumenDelLead,
+          diagnosticoPersonalizado,
+          origen: input.origen ?? null,
+        },
+      });
+    } catch (err) {
+      throw new Error(`No se pudo crear el diagnóstico: ${err instanceof Error ? err.message : String(err)}`);
+    }
 
-    // Vincular el diagnóstico a la sesión para evitar duplicados futuros
-    await zite.sesionesDiagnostico.update({
-      id: session.id,
-      record: { lead: rec.id },
-    });
+    // 10. Vincular el diagnóstico a la sesión solo si aún no tiene lead.
+    //     Zite no expone UPDATE condicional, así que escribimos el lead y luego verificamos
+    //     que el valor quede nuestro. Si otro request ya ganó, eliminamos este diagnóstico
+    //     huérfano y rechazamos para no dejar registros duplicados ni sesiones bloqueadas.
+    try {
+      await zite.sesionesDiagnostico.update({
+        id: session.id,
+        record: { lead: rec.id },
+      });
+    } catch (err) {
+      // Si falla el vínculo, limpiamos el diagnóstico recién creado
+      await zite.diagnosticosWhatsApp.delete({ id: rec.id }).catch(() => {});
+      throw new Error(`No se pudo vincular el diagnóstico a la sesión: ${err instanceof Error ? err.message : String(err)}`);
+    }
+
+    // Verificar que conseguimos el vínculo antes que otra solicitud concurrente
+    const sessionAfterLink = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    if (!sessionAfterLink || sessionAfterLink.lead !== rec.id) {
+      // Otro request ganó la carrera: limpiar nuestro diagnóstico huérfano
+      await zite.diagnosticosWhatsApp.delete({ id: rec.id }).catch(() => {});
+      throw new Error('Este diagnóstico ya fue registrado previamente.');
+    }
+
+    // 11. Enviar notificación por correo (no bloqueante)
     if (etapaDeCompra >= 4 && input.correo) {
       await Email.send({
         to: NOTIFY_TO,
@@ -113,5 +146,6 @@ export const submitDiagnostico = publicFn({
 ${input.whatsApp ? `<p><a href="https://wa.me/${input.whatsApp.replace(/\D/g, '')}">Escribirle por WhatsApp</a></p>` : ''}`,
       }).catch((e) => console.error('Aviso por correo falló', e));
     }
+
     return { success: true, id: rec.id };
   });
