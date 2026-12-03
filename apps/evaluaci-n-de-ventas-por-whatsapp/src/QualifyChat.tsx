@@ -75,10 +75,8 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
   const [token, setToken] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
 
-  const ask = async (userResponse: string, sid?: string, tkn?: string) => {
-    const effectiveSessionId = sid ?? sessionId;
-    const effectiveToken = tkn ?? token;
-    if (!effectiveSessionId || !effectiveToken) {
+  const ask = async (userResponse: string) => {
+    if (!sessionId || !token) {
       setRequestError(true);
       return;
     }
@@ -86,8 +84,8 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
     setRequestError(false);
     try {
       const r = await qualifyChat({ data: {
-        sessionId: effectiveSessionId,
-        token: effectiveToken,
+        sessionId,
+        token,
         userResponse,
       } });
       let perfil: QualificationProfile | undefined;
@@ -133,21 +131,13 @@ export default function QualifyChat({ initialContext, onDone, formAnswers }: { i
     let mounted = true;
     const startSession = async () => {
       try {
-        const sessionAnswers = {
-          vendePorWhatsApp: formAnswers['vendePorWhatsApp'] ?? '',
-          tipoDeWhatsApp: formAnswers['tipoDeWhatsApp'] ?? '',
-          comoMuestraProductos: formAnswers['comoMuestraProductos'] ?? '',
-          gestionDeConversaciones: formAnswers['gestionDeConversaciones'] ?? '',
-          inversionEnPublicidad: formAnswers['inversionEnPublicidad'] ?? '',
-          disposicionAInvertir: formAnswers['disposicionAInvertir'] ?? '',
-        };
-        const res = await createSession({ data: { respuestas: sessionAnswers } });
+        const res = await createSession({ data: { respuestas: formAnswers } });
         if (mounted) {
           setSessionId(res.sessionId);
           setToken(res.token);
           setSessionReady(true);
           setMsgs([INTRO_MESSAGE]);
-          void ask('', res.sessionId, res.token);
+          void ask('');
         }
       } catch {
         if (mounted) setRequestError(true);

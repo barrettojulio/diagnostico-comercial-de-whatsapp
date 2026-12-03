@@ -249,14 +249,15 @@ export default function App() {
     setSending(true);
     try {
       const { diagnostico, perfil, ...rest } = final;
+      const perfilResumen = perfil ? `PERFIL DE CALIFICACIÓN\n${formatQualificationProfile(perfil)}` : undefined;
+      const resumenLibre = rest.resumenDelLead?.slice(0, Math.max(0, 2000 - (perfilResumen?.length ?? 0) - 2));
+      const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
       const res = await submitDiagnostico({ data: {
         sessionId: final.sessionId ?? '',
         token: final.token ?? '',
-        nombresCompletos: rest.nombresCompletos ?? undefined,
-        whatsApp: rest.whatsApp ?? undefined,
-        correo: rest.correo ?? undefined,
-        ciudad: rest.ciudad ?? undefined,
-        comentariosAdicionales: rest.comentariosAdicionales ?? undefined,
+        ...(rest as Required<Answers>),
+        resumenDelLead: resumenDelLead || undefined,
+        diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       } });
       storeGtmUserData(final);

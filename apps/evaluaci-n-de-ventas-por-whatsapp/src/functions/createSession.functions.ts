@@ -19,14 +19,7 @@ export const createSession = publicFn({
   description: 'Crea una nueva sesión de diagnóstico segura',
 })
   .validator(z.object({
-    respuestas: z.object({
-      vendePorWhatsApp: z.string().min(1),
-      tipoDeWhatsApp: z.string().min(1),
-      comoMuestraProductos: z.string().min(1),
-      gestionDeConversaciones: z.string().min(1),
-      inversionEnPublicidad: z.string().min(1),
-      disposicionAInvertir: z.string().min(1),
-    }),
+    respuestas: z.record(z.string(), z.string()).optional(),
   }))
   .handler(async ({ data: input }) => {
     const token = generateToken();
@@ -38,7 +31,7 @@ export const createSession = publicFn({
         estado: 'en_proceso',
         expiresAt: expires,
         historial: '',
-        respuestas: JSON.stringify(input.respuestas),
+        respuestas: JSON.stringify(input.respuestas ?? {}),
         calificada: false,
         criterioSector: false,
         criterioProblema: false,

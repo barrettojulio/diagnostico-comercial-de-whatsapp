@@ -173,7 +173,7 @@ CONTEXTO DEL FORMULARIO (respuestas previas del lead, no volver a preguntar):
 - ¿Estarías dispuesto a invertir para mejorar tus ventas por WhatsApp?: ${storedResponses.disposicionAInvertir ?? 'No respondida'}
 
 Reglas:
-- Un "No" a vender por WhatsApp descarta al prospecto inmediatamente.
+- Un "No" a vender por WhatsApp no descarta automáticamente; averigua qué vende y si quiere vender productos físicos por internet.
 - No vuelvas a preguntar las seis respuestas del formulario.
 - Haz solo las preguntas de seguimiento necesarias, una por mensaje.
 - No superes ${MAX_FOLLOW_UP_REPLIES} preguntas de seguimiento.
@@ -297,18 +297,8 @@ Reglas:
     const assistantMessage: StoredMessage = { role: 'assistant', content: reply };
     const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
 
-    const initialResponses = parseStoredResponses(session.respuestas);
-    const updatedRespuestas = JSON.stringify({
-      ...initialResponses,
-      etapa: final.data.etapa ?? 1,
-      diagnostico: final.data.diagnostico ?? [],
-      resumen: final.data.resumen ?? '',
-      conversacionDelChat: updatedHistorial,
-    });
-
     const updateRecord: Record<string, unknown> = {
       historial: updatedHistorial,
-      respuestas: updatedRespuestas,
       estado: 'completada',
       calificada: califica,
       criterioSector: eligibleSector,

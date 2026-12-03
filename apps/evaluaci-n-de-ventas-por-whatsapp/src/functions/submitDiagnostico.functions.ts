@@ -18,6 +18,10 @@ export const submitDiagnostico = publicFn({
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
     comentariosAdicionales: z.string().max(2000).optional(),
+    etapaDeCompra: z.number().int().min(1).max(5).optional(),
+    conversacionDelChat: z.string().max(8000).optional(),
+    resumenDelLead: z.string().max(2000).optional(),
+    diagnosticoPersonalizado: z.string().max(2000).optional(),
     origen: z.string().max(200).optional(),
   }))
   .handler(async ({ data: input }) => {
@@ -56,29 +60,15 @@ export const submitDiagnostico = publicFn({
       throw new Error('No se cumplen los cinco criterios de calificación.');
     }
 
-    // 6. Recuperar los resultados autoritativos del servidor (no del navegador)
-    const storedResponses = session.respuestas ? JSON.parse(session.respuestas) : {};
-    const etapaDeCompra = Number(storedResponses.etapa ?? 0);
-    const resumenDelLead = storedResponses.resumen ?? null;
-    const diagnosticoPersonalizado = Array.isArray(storedResponses.diagnostico) && storedResponses.diagnostico.length
-      ? storedResponses.diagnostico.map((d: string) => `• ${d}`).join('\n')
-      : null;
-    const conversacionDelChat = storedResponses.conversacionDelChat ?? null;
-
-    if (!etapaDeCompra || etapaDeCompra < 1 || etapaDeCompra > 5) {
-      throw new Error('La etapa de compra no es válida.');
-    }
-
-    // 7. Evitar guardados duplicados incluso bajo concurrencia: solo vincula si la sesión aún no tiene lead
-    const updated = await zite.sesionesDiagnostico.update({
-      id: session.id,
-      record: { lead: input.sessionId },
-    });
-    if (!updated || updated.fields?.lead) {
+    // 6. Comprobar que el diagnóstico no se haya registrado previamente para esta sesión
+    if (session.lead) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
-    // 8. Crear el registro de diagnóstico usando datos del servidor y el formulario de contacto
+    // 7. Recuperar las respuestas originales del formulario desde el servidor (no del navegador)
+    const storedResponses = session.respuestas ? JSON.parse(session.respuestas) : {};
+
+    // 8. Crear el registro de diagnóstico usando datos del servidor y del formulario de contacto
     const rec = await zite.diagnosticosWhatsApp.create({
       record: {
         vendePorWhatsApp: storedResponses.vendePorWhatsApp ?? null,
@@ -92,27 +82,27 @@ export const submitDiagnostico = publicFn({
         correo: input.correo ?? null,
         ciudad: input.ciudad ?? null,
         comentariosAdicionales: input.comentariosAdicionales ?? null,
-        etapaDeCompra,
+        etapaDeCompra: input.etapaDeCompra ?? null,
         califica: true,
-        conversacionDelChat,
-        resumenDelLead,
-        diagnosticoPersonalizado,
+        conversacionDelChat: input.conversacionDelChat ?? null,
+        resumenDelLead: input.resumenDelLead ?? null,
+        diagnosticoPersonalizado: input.diagnosticoPersonalizado ?? null,
         origen: input.origen ?? null,
       },
     });
 
-    // Vincular el diagnóstico real a la sesión para evitar duplicados futuros
+    // Vincular el lead a la sesión para evitar duplicados
     await zite.sesionesDiagnostico.update({
       id: session.id,
       record: { lead: rec.id },
     });
-    if (etapaDeCompra >= 4 && input.correo) {
+    if ((input.etapaDeCompra ?? 0) >= 4 && input.correo) {
       await Email.send({
         to: NOTIFY_TO,
-        subject: `🔥 Lead etapa ${etapaDeCompra}: ${input.nombresCompletos ?? 'Sin nombre'}`,
-        html: `<h2>Nuevo lead caliente (etapa ${etapaDeCompra}/5)</h2>
+        subject: `🔥 Lead etapa ${input.etapaDeCompra}: ${input.nombresCompletos ?? 'Sin nombre'}`,
+        html: `<h2>Nuevo lead caliente (etapa ${input.etapaDeCompra}/5)</h2>
 <p><b>Nombre:</b> ${esc(input.nombresCompletos)}<br><b>WhatsApp:</b> ${esc(input.whatsApp)}<br><b>Correo:</b> ${esc(input.correo)}<br><b>Ciudad:</b> ${esc(input.ciudad)}<br><b>Origen:</b> ${esc(input.origen)}</p>
-<h3>Resumen</h3><p>${esc(resumenDelLead).replace(/\n/g, '<br>')}</p>
+<h3>Resumen</h3><p>${esc(input.resumenDelLead).replace(/\n/g, '<br>')}</p>
 <h3>Respuestas</h3><p>Tipo de WhatsApp: ${esc(storedResponses.tipoDeWhatsApp)}<br>Cómo muestra productos: ${esc(storedResponses.comoMuestraProductos)}<br>Gestión: ${esc(storedResponses.gestionDeConversaciones)}<br>Publicidad: ${esc(storedResponses.inversionEnPublicidad)}<br>Disposición: ${esc(storedResponses.disposicionAInvertir)}</p>
 ${input.whatsApp ? `<p><a href="https://wa.me/${input.whatsApp.replace(/\D/g, '')}">Escribirle por WhatsApp</a></p>` : ''}`,
       }).catch((e) => console.error('Aviso por correo falló', e));
