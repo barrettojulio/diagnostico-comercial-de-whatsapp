@@ -256,6 +256,7 @@ export default function App() {
         whatsApp: rest.whatsApp ?? undefined,
         correo: rest.correo ?? undefined,
         ciudad: rest.ciudad ?? undefined,
+        nombreNegocio: rest.nombreNegocio ?? undefined,
         comentariosAdicionales: rest.comentariosAdicionales ?? undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       } });
@@ -336,7 +337,16 @@ export default function App() {
               />
             )}
             {step === CONTACT_STEP && (
-              <ContactForm initial={contact} sending={sending} onBack={() => setStep(RESULT_STEP)} onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }} />
+              <ContactForm
+                initial={contact ?? (chat ? {
+                  nombresCompletos: chat.datosContacto.nombresCompletos,
+                  whatsApp: chat.datosContacto.whatsApp,
+                  nombreNegocio: chat.datosContacto.nombreNegocio,
+                } : null)}
+                sending={sending}
+                onBack={() => setStep(RESULT_STEP)}
+                onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }}
+              />
             )}
           </motion.div>
         </AnimatePresence>
