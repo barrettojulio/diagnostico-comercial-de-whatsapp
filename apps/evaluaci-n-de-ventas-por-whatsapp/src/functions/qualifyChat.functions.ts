@@ -227,33 +227,44 @@ export const qualifyChat = publicFn({
       return { reply: assistantReply, done: false, sessionId: session.id };
     }
 
+    // Lenient: the model often sends numbers/booleans as strings, nulls, or extra/longer fields.
+    const optStr = z.preprocess((v) => (v == null ? undefined : typeof v === 'string' ? v : JSON.stringify(v)), z.string().optional());
+    const optBool = z.preprocess((v) => {
+      if (typeof v === 'boolean') return v;
+      if (typeof v === 'string') return ['true', 'sí', 'si', 'yes'].includes(v.trim().toLowerCase());
+      return undefined;
+    }, z.boolean().optional());
+    const strList = z.preprocess(
+      (v) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))) : typeof v === 'string' && v ? [v] : []),
+      z.array(z.string()),
+    );
     const finalResponseSchema = z.object({
-      reply: z.string().min(1),
-      done: z.literal(true),
-      etapa: z.number().int().min(1).max(5).optional(),
-      califica: z.boolean().optional(),
-      diagnostico: z.array(z.string().min(1)).min(2).max(5),
-      resumen: z.string().max(2000).optional(),
-      memoria: z.string().max(1200).optional(),
+      reply: z.string().catch(''),
+      etapa: z.coerce.number().int().min(1).max(5).optional().catch(undefined),
+      diagnostico: strList.transform((list) => list.filter(Boolean).slice(0, 5)),
+      resumen: optStr.transform((s) => s?.slice(0, 2000)),
       perfil: z.object({
-        sector: z.string(),
-        nivelesActuales: z.array(z.string()),
-        nivelRecomendado: z.string().nullable().optional(),
-        plataforma: z.string().optional(),
-        crm: z.string().optional(),
-        inversionPublicidad: z.string().optional(),
-        conoceCostoPorCompra: z.string().optional(),
-        costoPorCompra: z.string().optional(),
-        metaMuestraCompras: z.string().optional(),
-        problemaComercial: z.boolean().optional(),
-        disposicionAInvertir: z.boolean().optional(),
-        autoridad: z.boolean().optional(),
-        urgencia: z.boolean().optional(),
-        serviciosComplementarios: z.array(z.string()).optional(),
-        motivoCalificacion: z.string().optional(),
-      }),
+        sector: z.string().catch(''),
+        nivelesActuales: strList,
+        nivelRecomendado: optStr,
+        plataforma: optStr,
+        crm: optStr,
+        inversionPublicidad: optStr,
+        conoceCostoPorCompra: optStr,
+        costoPorCompra: optStr,
+        metaMuestraCompras: optStr,
+        problemaComercial: optBool,
+        disposicionAInvertir: optBool,
+        autoridad: optBool,
+        urgencia: optBool,
+        serviciosComplementarios: strList.optional(),
+        motivoCalificacion: optStr,
+      }).catch({ sector: '', nivelesActuales: [] }),
     }).safeParse(parsed);
-    if (!finalResponseSchema.success) throw new Error('El diagnóstico final no contiene todos los datos requeridos.');
+    if (!finalResponseSchema.success || finalResponseSchema.data.diagnostico.length === 0) {
+      console.error('Diagnóstico final inválido:', JSON.stringify(parsed).slice(0, 1500));
+      throw new Error('El diagnóstico final no contiene todos los datos requeridos.');
+    }
 
     const final = finalResponseSchema.data;
     const profile = final.perfil;
