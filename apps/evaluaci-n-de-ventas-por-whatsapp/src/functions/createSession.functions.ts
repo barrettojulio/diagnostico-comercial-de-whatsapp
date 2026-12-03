@@ -19,7 +19,7 @@ export const createSession = publicFn({
   description: 'Crea una nueva sesión de diagnóstico segura',
 })
   .validator(z.object({
-    origen: z.string().max(200).optional(),
+    respuestas: z.record(z.string(), z.string()).optional(),
   }))
   .handler(async ({ data: input }) => {
     const token = generateToken();
@@ -31,14 +31,14 @@ export const createSession = publicFn({
         estado: 'en_proceso',
         expiresAt: expires,
         historial: '',
-        respuestas: '{}',
+        respuestas: JSON.stringify(input.respuestas ?? {}),
         calificada: false,
         criterioSector: false,
         criterioProblema: false,
         criterioPresupuesto: false,
         criterioAutoridad: false,
         criterioUrgencia: false,
-        origen: input.origen ?? undefined,
+        lead: null,
       },
     });
 

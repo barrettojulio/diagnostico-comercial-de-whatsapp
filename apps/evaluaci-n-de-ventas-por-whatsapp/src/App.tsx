@@ -253,8 +253,9 @@ export default function App() {
       const resumenLibre = rest.resumenDelLead?.slice(0, Math.max(0, 2000 - (perfilResumen?.length ?? 0) - 2));
       const resumenDelLead = [resumenLibre, perfilResumen].filter(Boolean).join('\n\n');
       const res = await submitDiagnostico({ data: {
+        sessionId: final.sessionId ?? '',
+        token: final.token ?? '',
         ...(rest as Required<Answers>),
-        califica: true,
         resumenDelLead: resumenDelLead || undefined,
         diagnosticoPersonalizado: diagnostico?.length ? diagnostico.map((d) => `• ${d}`).join('\n') : undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
@@ -303,6 +304,7 @@ export default function App() {
             {step === CHAT_STEP && (
               <QualifyChat
                 initialContext={chatContext}
+                formAnswers={answers}
                 onDone={(result) => {
                   setChat(result);
                   if (result.califica) setStep(result.diagnostico.length ? RESULT_STEP : CONTACT_STEP);
@@ -311,7 +313,7 @@ export default function App() {
               />
             )}
             {step === RESULT_STEP && chat && <DiagnosisResult items={chat.diagnostico} profile={chat.perfil} onNext={() => setStep(CONTACT_STEP)} />}
-            {step === BOOKING_STEP && <Booking recordId={recordId} />}
+            {step === BOOKING_STEP && chat && <Booking recordId={recordId} sessionId={chat.sessionId} token={chat.token} />}
             {step === CONSENT_STEP && (
               <Consent
                 sending={sending}

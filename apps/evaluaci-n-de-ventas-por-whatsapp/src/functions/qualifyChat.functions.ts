@@ -44,6 +44,32 @@ function parseStoredResponses(serialized: string | null | undefined): Record<str
   }
   return {};
 }
+
+const finalResponseSchema = z.object({
+  reply: z.string().min(1),
+  done: z.literal(true),
+  etapa: z.number().int().min(1).max(5).optional(),
+  califica: z.boolean().optional(),
+  diagnostico: z.array(z.string()).min(2).max(5).optional(),
+  resumen: z.string().max(2000).optional(),
+  perfil: z.object({
+    sector: z.string(),
+    nivelesActuales: z.array(z.string()),
+    nivelRecomendado: z.string().nullable().optional(),
+    plataforma: z.string().optional(),
+    crm: z.string().optional(),
+    inversionPublicidad: z.string().optional(),
+    conoceCostoPorCompra: z.string().optional(),
+    costoPorCompra: z.string().optional(),
+    metaMuestraCompras: z.string().optional(),
+    problemaComercial: z.boolean().optional(),
+    presupuestoMinimo200: z.boolean().optional(),
+    autoridad: z.boolean().optional(),
+    urgencia: z.boolean().optional(),
+    serviciosComplementarios: z.array(z.string()).optional(),
+    motivoCalificacion: z.string().optional(),
+  }),
+});
 const SYSTEM =
 `Eres Fernanda. Habla siempre en primera persona singular, con un tono cálido, claro, profesional y coherente; usa "tú" al dirigirte al prospecto. Puedes presentarte como Fernanda, pero no afirmes ser una persona humana ni menciones inteligencia artificial, Ecoss Lead o Julio Barreto. Expresa tus acciones con verbos activos y directos (por ejemplo, "te ayudaré", "revisaré contigo", "te compartiré"). Habla con seguridad y criterio: tu trabajo es comprobar si existe un buen encaje, no perseguir al prospecto ni rogarle que compra.
 Puedo ayudarte con un diagnóstico inicial y orientar sobre asesoría de conversión, capacitación de equipos, WhatsApp Business, CRM conectado a WhatsApp, automatización de embudos y tiendas online. También puedo ayudar a un negocio que hoy vende productos solo en un local y quiere empezar a vender por internet. Para tiendas, averigua si usan Shopify, WooCommerce, PrestaShop u otra plataforma. Si usan CRM, pregunta cuál.
@@ -90,7 +116,7 @@ export const qualifyChat = publicFn({
   .validator(z.object({
     sessionId: z.string().min(1),
     token: z.string().min(1),
-    userResponse: z.string().min(1).max(1000),
+    userResponse: z.string().max(1000),
   }))
   .handler(async ({ data: input }) => {
     // 1. Recuperar la sesión desde la base de datos (nunca confiar en el navegador)
@@ -155,8 +181,10 @@ Reglas:
     `.trim();
 
     // 9. Incorporar únicamente la respuesta nueva del usuario al historial del servidor
-    const newUserMessage: StoredMessage = { role: 'user', content: input.userResponse };
-    const allMessages: StoredMessage[] = [...storedMessages, newUserMessage];
+    const allMessages: StoredMessage[] = [...storedMessages];
+    if (input.userResponse && input.userResponse.trim()) {
+      allMessages.push({ role: 'user', content: input.userResponse.trim() });
+    }
 
     const { accessToken } = await integrations.get('anthropic');
     const client = new Anthropic({ apiKey: accessToken });
@@ -289,7 +317,8 @@ Reglas:
       reply,
       done: true,
       sessionId: session.id,
-      etapa: califica ? Math.max(4, final.data.etapa) : final.data.etapa,
+      token: session.token,
+      etapa: califica ? Math.max(4, final.data.etapa ?? 1) : final.data.etapa ?? 1,
       califica,
       diagnostico: final.data.diagnostico,
       resumen: final.data.resumen,

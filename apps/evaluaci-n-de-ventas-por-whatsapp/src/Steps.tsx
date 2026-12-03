@@ -24,8 +24,8 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
       <div className="space-y-2 rounded-xl border bg-card p-4 text-sm">
         <p><span className="font-semibold">Lo que identifico:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
         <p><span className="font-semibold">Lo que te recomiendo:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
-        {profile.serviciosComplementarios.length > 0 && (
-          <p><span className="font-semibold">También puedo revisar:</span> {profile.serviciosComplementarios.map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')} durante la reunión.</p>
+        {(profile.serviciosComplementarios ?? []).length > 0 && (
+          <p><span className="font-semibold">También puedo revisar:</span> {(profile.serviciosComplementarios ?? []).map((service) => SUPPLEMENTAL_SERVICE_LABELS[service]).join(', ')} durante la reunión.</p>
         )}
       </div>
       <section className="space-y-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/10 p-5 text-sm sm:p-6">
@@ -123,7 +123,7 @@ Celular: 0979345683`;
 const PAYMENT_LINK = 'https://ppls.me/G5IRn2yBXUbWNaxUk5Xw';
 const WHATSAPP_NUMBER = '593979345683';
 
-export function Booking({ recordId }: { recordId: string }) {
+export function Booking({ recordId, sessionId, token }: { recordId: string; sessionId: string; token: string }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [allSlots, setAllSlots] = useState<string[]>([]);
   const [calendarStarted, setCalendarStarted] = useState(false);
@@ -189,7 +189,7 @@ export function Booking({ recordId }: { recordId: string }) {
     if (!selectedSlot) return;
     setBusy(paymentMethod);
     try {
-      const result = await bookSlot({ data: { recordId, start: selectedSlot, paymentMethod } });
+      const result = await bookSlot({ data: { sessionId, token, recordId, start: selectedSlot, paymentMethod } });
       setPrebooking({ start: selectedSlot, expiresAt: result.expiresAt, paymentMethod });
       setReservationNotice('');
     }
