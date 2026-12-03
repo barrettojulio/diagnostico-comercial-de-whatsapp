@@ -36,7 +36,7 @@ export const bookSlot = publicFn({
       throw new Error('Sesión no encontrada.');
     }
     if (session.token !== input.token) {
-      throw new Error('Token de sesión inválido.');
+      throw new Error('Token de sesión inválida.');
     }
     const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
     if (!expiresAt || Date.now() > expiresAt) {
@@ -48,8 +48,9 @@ export const bookSlot = publicFn({
     if (!session.calificada) {
       throw new Error('El diagnóstico no está calificado.');
     }
-    if (session.estado === 'descartada') {
-      throw new Error('El lead está descartado y no puede reservar.');
+    // 1b. Verificar los cinco criterios de calificación en el servidor
+    if (!(session.criterioSector && session.criterioProblema && session.criterioPresupuesto && session.criterioAutoridad && session.criterioUrgencia)) {
+      throw new Error('No se cumplen los cinco criterios de calificación.');
     }
     // 2. Verificar que la sesión esté vinculada a este diagnóstico
     if (session.lead !== input.recordId) {
@@ -83,7 +84,7 @@ export const bookSlot = publicFn({
     if (!slots.includes(start)) throw new Error('Ese horario ya no está disponible. Elige otro.');
     const end = new Date(Date.parse(start) + SLOT_MIN * 60_000).toISOString();
     const now = Date.now();
-    const expiresAt = Math.min(addBusinessHours(now, 4, timeZone), Date.parse(start) - 30 * 60_000);
+    const holdExpiresAt = Math.min(addBusinessHours(now, 4, timeZone), Date.parse(start) - 30 * 60_000);
     const paymentMethodLabel = input.paymentMethod === 'transfer' ? 'transferencia o depósito' : 'tarjeta mediante PayPhone';
     let calendarEventId: string | undefined;
     const holdDetails = {
@@ -92,7 +93,7 @@ export const bookSlot = publicFn({
         'Pre-reserva pendiente de validación manual del pago.',
         `Método elegido: ${paymentMethodLabel}.`,
         `WhatsApp: ${rec.whatsApp ?? '—'}`,
-        `Vence: ${new Date(expiresAt).toISOString()}`,
+        `Vence: ${new Date(holdExpiresAt).toISOString()}`,
       ].join('\n'),
       status: 'tentative',
       transparency: 'opaque',
@@ -102,7 +103,7 @@ export const bookSlot = publicFn({
         private: {
           bookingType: PAYMENT_HOLD_TYPE,
           leadId: rec.id,
-          holdExpiresAt: new Date(expiresAt).toISOString(),
+          holdExpiresAt: new Date(holdExpiresAt).toISOString(),
           paymentMethod: input.paymentMethod,
         },
       },
@@ -131,5 +132,5 @@ export const bookSlot = publicFn({
     if (!calendarEventId) {
       throw new Error('No pude renovar el identificador de la pre-reserva anterior. Actualiza la agenda e inténtalo de nuevo.');
     }
-    return { success: true, start, expiresAt: new Date(expiresAt).toISOString(), paymentMethod: input.paymentMethod };
+    return { success: true, start, expiresAt: new Date(holdExpiresAt).toISOString(), paymentMethod: input.paymentMethod };
   });
