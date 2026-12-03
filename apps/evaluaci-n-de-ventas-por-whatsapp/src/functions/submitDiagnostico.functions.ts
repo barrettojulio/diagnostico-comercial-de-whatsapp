@@ -74,8 +74,9 @@ export const submitDiagnostico = publicFn({
     if (storedResponses.vendePorWhatsApp !== 'Sí') {
       throw new Error('El negocio no vende por WhatsApp según los datos del formulario.');
     }
-    if (storedResponses.disposicionAInvertir !== 'Sí, estoy dispuesto a invertir.') {
-      throw new Error('No hay disposición confirmada para invertir al menos USD 200.');
+    // Validación de disposición a invertir (sin umbral fijo USD 200)
+    if (!storedResponses.disposicionAInvertir || storedResponses.disposicionAInvertir === 'No tengo previsto invertir por el momento.') {
+      throw new Error('No hay disposición confirmada para invertir.');
     }
 
     // 8. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente

@@ -63,7 +63,7 @@ const finalResponseSchema = z.object({
     costoPorCompra: z.string().optional(),
     metaMuestraCompras: z.string().optional(),
     problemaComercial: z.boolean().optional(),
-    presupuestoMinimo200: z.boolean().optional(),
+    disposicionAInvertir: z.boolean().optional(),
     autoridad: z.boolean().optional(),
     urgencia: z.boolean().optional(),
     serviciosComplementarios: z.array(z.string()).optional(),
@@ -81,31 +81,31 @@ Usa primero las seis respuestas originales del formulario incluidas en el contex
 - Usa estos criterios: Shopify, WooCommerce y PrestaShop pueden registrar pedidos, pero eso por sí solo no demuestra que Meta reciba eventos de compra ni que el costo por compra esté calculado. Un CRM puede guardar oportunidades/ventas si está configurado, pero solo permite atribuir compras a Meta si tiene una integración activa que comparte los eventos de compra. Google Tag Manager solo se pregunta si existe tienda online; tenerlo instalado tampoco prueba que el evento de compra y el píxel estén bien configurados. Meta puede reportar costo por compra cuando recibe eventos de compra válidos y puede relacionarlos con el gasto de las campañas.
 - Si invierte en publicidad, pregúntale si sabe cuánto le cuesta conseguir cada compra. Esta pregunta mide su conocimiento de publicidad aunque su medición no esté configurada. Si responde que sí, pregunta qué cifra observa y en qué herramienta; después verifica si Meta muestra compras atribuidas. Si responde que no, anótalo como una oportunidad para mejorar la medición, sin pedirle que adivine.
 - Pregunta el valor numérico del costo por compra y úsalo como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no recibe esos eventos, explica que no se puede validar el costo con confianza; esto no invalida que el prospecto sepa de publicidad.
-- Pregunta cuánto invierte en anuncios y cuántas compras puede atribuir a esa inversión. Pregunta por problema, urgencia, quién decide o presupuesto de al menos USD 200 solo si no está claro en las seis respuestas.
+- Pregunta cuánto invierte en anuncios y cuántas compras puede atribuir a esa inversión. Pregunta por problema, urgencia, quién decide o disposición a invertir solo si no está claro en las seis respuestas.
 Haz una sola pregunta por mensaje. Si desconoce una herramienta o dato, explícale brevemente su utilidad y sigue adelante sin presionar. Si no estás seguro de la capacidad de un sistema específico, no la afirmes como un hecho: pide el nombre completo y deja su configuración para revisarla durante la reunión.
 Clasifica la etapa de compra:
 1 = No percibe un problema ni quiere cambiar.
-2 = Reconoce el problema, pero no tiene urgencia ni presupuesto.
-3 = Está buscando opciones, pero aún no confirma presupuesto, autoridad o urgencia.
-4 = Tiene un problema concreto, urgencia y presupuesto de al menos USD 200 o capacidad comprobable para contratar.
-5 = Puede decidir, tiene presupuesto y quiere empezar pronto.`;
+2 = Reconoce el problema, pero no tiene urgencia ni disposición a invertir.
+3 = Está buscando opciones, pero aún no confirma disposición a invertir, autoridad o urgencia.
+4 = Tiene un problema concreto, urgencia y disposición a invertir o capacidad comprobable para contratar.
+5 = Puede decidir, tiene disposición a invertir y quiere empezar pronto.`;
 + `No confundas la etapa de compra (1-5) con la ruta de solución de tres niveles:
 1. WhatsApp Business bien organizado: catálogo, respuestas rápidas, etiquetas y proceso de atención.
 2. CRM conectado a WhatsApp: seguimiento ordenado de prospectos y conversaciones, automatización y medición.
 3. Tienda online: canal propio en Shopify, WooCommerce, PrestaShop u otra plataforma para vender productos.
 Identifica qué niveles ya tiene y recomienda el siguiente paso más útil; los niveles se complementan, no propongas rehacer lo que ya funciona. La publicidad y la medición son posibles servicios complementarios, no un cuarto nivel. Recomiéndalos solo si hay una necesidad clara y preséntalos como algo que revisaré durante la reunión, no como un servicio garantizado.`;
-+ `Solo califica=true si vende productos físicos por internet (WhatsApp/chat, redes o tienda online), o si hoy los vende en un local y quiere empezar a venderlos online; tiene un problema comercial concreto; puede destinar al menos USD 200 a contratar una solución; tiene autoridad para decidir o un camino claro de aprobación; y quiere resolverlo en un plazo razonable. Descarta bienes raíces, servicios profesionales (incluye consultoría, salud y educación), software, productos digitales y otros sectores que no venden productos físicos ni planean venderlos online. No supongas que puede pagar por su volumen de ventas o gasto en anuncios.
++ `Solo califica=true si vende productos físicos por internet (WhatsApp/chat, redes o tienda online), o si hoy los vende en un local y quiere empezar a venderlos online; tiene un problema comercial concreto; tiene disposición a invertir si encuentra una propuesta adecuada; tiene autoridad para decidir o un camino claro de aprobación; y quiere resolverlo en un plazo razonable. Descarta bienes raíces, servicios profesionales (incluye consultoría, salud y educación), software, productos digitales y otros sectores que no venden productos físicos ni planean venderlos online. No supongas que puede pagar por su volumen de ventas o gasto en anuncios.
 En el perfil, marca autoridad=true si decide o tiene un proceso claro para conseguir aprobación; marca urgencia=true si dio una señal concreta de que quiere resolverlo pronto.
 No inventes métricas, resultados, precios ni pérdidas. Explica el costo de no resolverlo usando únicamente datos que haya dado. Puedes preguntar si conoce el costo por compra a quienes invierten en anuncios; usa la cifra como dato fiable solo si puede comprobarse en su sistema o en Meta con compras atribuidas. Si Meta no muestra compras o no se sabe si recibe los eventos, no pidas que estime una cantidad: explica que la atribución debe verificarse y que sin ella cuesta decidir dónde invertir.
 Responde SIEMPRE solo con JSON válido, sin texto extra:
 {"reply": "respuesta breve", "done": false}
 Al terminar la conversación responde:
-{"reply": "cierre breve", "done": true, "etapa": 3, "califica": false, "diagnostico": ["hallazgo 1", "hallazgo 2"], "resumen": "resumen interno", "perfil": {"sector": "productos_online", "nivelesActuales": ["whatsapp_business"], "nivelRecomendado": "crm_whatsapp", "plataforma": "", "crm": "", "inversionPublicidad": "", "conoceCostoPorCompra": "no_se", "costoPorCompra": "", "metaMuestraCompras": "no_aplica", "problemaComercial": true, "presupuestoMinimo200": false, "autoridad": false, "urgencia": false, "serviciosComplementarios": ["automatizacion"], "motivoCalificacion": "resumen de criterios"}}
+{"reply": "cierre breve", "done": true, "etapa": 3, "califica": false, "diagnostico": ["hallazgo 1", "hallazgo 2"], "resumen": "resumen interno", "perfil": {"sector": "productos_online", "nivelesActuales": ["whatsapp_business"], "nivelRecomendado": "crm_whatsapp", "plataforma": "", "crm": "", "inversionPublicidad": "", "conoceCostoPorCompra": "no_se", "costoPorCompra": "", "metaMuestraCompras": "no_aplica", "problemaComercial": true, "disposicionAInvertir": false, "autoridad": false, "urgencia": false, "serviciosComplementarios": ["automatizacion"], "motivoCalificacion": "resumen de criterios"}}
 - "perfil" es obligatorio al cerrar. Usa solo las opciones exactas indicadas. Valores permitidos: sector = productos_online, productos_local_quiere_online, productos_local_sin_interes, servicios, bienes_raices, software_digital, otro o no_claro; niveles y nivel recomendado = whatsapp_business, crm_whatsapp o tienda_online; conoceCostoPorCompra y metaMuestraCompras = si, no, no_se o no_aplica; servicios complementarios = asesoria_conversion, capacitacion, publicidad_medicion o automatizacion. Si un dato no se conoce, usa cadena vacía o el estado "no_se"; no lo inventes. Si el sector no encaja, nivelRecomendado debe ser null.
 - "nivelesActuales" solo incluye los niveles confirmados por lo que contó el prospecto.
 - "serviciosComplementarios" puede quedar vacío; publicidad/medición, asesoría, capacitación y automatización son complementos potenciales y su alcance se confirma durante la reunión.
 - "diagnostico": listado de 2 a 5 problemas detectados, ordenados del más urgente al menos urgente (el primero es el que más frena sus ventas hoy), cortos y sencillos, escritos en primera persona singular, cada uno con lo que observo, lo que puede costar seguir igual y qué recomiendo revisar. No inventes un costo numérico; menciona seguimiento, plataforma, CRM o medición solo cuando aplique.
-- "resumen": problema y sector; plataforma/CRM y capacidad conocida; publicidad, si conoce el costo por compra y si la cifra es verificable en Meta/sistema; urgencia, autoridad y presupuesto.
+- "resumen": problema y sector; plataforma/CRM y capacidad conocida; publicidad, si conoce el costo por compra y si la cifra es verificable en Meta/sistema; urgencia, autoridad y disposición a invertir.
 - Si califica=true, explica brevemente por qué parece existir un buen encaje, deja claro que este chat da un diagnóstico inicial y ofrece el diagnóstico completo de 45 minutos por USD 25 total con el 15% de IVA incluido, con informe de próximos pasos, grabación disponible por 30 días y las condiciones del abono indicadas arriba.
 - Si califica=false, agradece y ofrece una recomendación breve sin insistir en agendar.`;
 
@@ -264,7 +264,7 @@ Reglas:
       || profile.sector === 'productos_local_quiere_online';
     const califica = eligibleSector
       && profile.problemaComercial
-      && profile.presupuestoMinimo200
+      && profile.disposicionAInvertir
       && profile.autoridad
       && profile.urgencia;
 
@@ -273,7 +273,7 @@ Reglas:
     if (califica !== final.data.califica) {
       const fix = califica
         ? 'El perfil cumple todos los criterios: califica=true. Redacta de nuevo SOLO el "reply" de cierre ofreciendo el diagnóstico completo de USD 25 con todas sus condiciones.'
-        : 'El perfil NO cumple todos los criterios (sector, problema, presupuesto de USD 200, autoridad y urgencia): califica=false. Redacta de nuevo SOLO el "reply" de cierre: agradece, da una recomendación breve y NO ofrezcas ni menciones la sesión de USD 25 ni pidas fecha, hora o pago.';
+        : 'El perfil NO cumple todos los criterios (sector, problema, disposición a invertir, autoridad y urgencia): califica=false. Redacta de nuevo SOLO el "reply" de cierre: agradece, da una recomendación breve y NO ofrezcas ni menciones la sesión de USD 25 ni pidas fecha, hora o pago.';
       const retry = await client.messages.create({
         model: CLOSING_MODEL,
         max_tokens: 1200,
@@ -313,7 +313,7 @@ Reglas:
       calificada: califica,
       criterioSector: eligibleSector,
       criterioProblema: profile.problemaComercial,
-      criterioPresupuesto: profile.presupuestoMinimo200,
+      criterioPresupuesto: profile.disposicionAInvertir,
       criterioAutoridad: profile.autoridad,
       criterioUrgencia: profile.urgencia,
     };
