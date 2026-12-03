@@ -163,7 +163,8 @@ export const qualifyChat = publicFn({
       max_tokens: forceClose ? 2000 : 700,
       system: [
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: formContextNote },\n        { type: 'text', text: PROGRESS_CRITERIA_INSTRUCTION },
+        { type: 'text', text: formContextNote },
+        { type: 'text', text: PROGRESS_CRITERIA_INSTRUCTION },
       ],
       messages,
       output_config: { effort: 'low' },
@@ -212,7 +213,8 @@ export const qualifyChat = publicFn({
     if (parsedResponse.done !== true) {
       const progress = z.object({
         reply: z.string().trim().min(1),
-        memoria: z.string().optional(),\n        criterios: z.object({ sector: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), problemaComercial: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), disposicionAInvertir: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), autoridad: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), urgencia: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional() }).optional(),
+        memoria: z.string().optional(),
+        criterios: z.object({ sector: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), problemaComercial: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), disposicionAInvertir: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), autoridad: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional(), urgencia: z.enum(['pendiente', 'confirmado', 'no_cumple']).optional() }).optional(),
       }).passthrough().safeParse(parsed);
       if (!progress.success || forceClose) {
         console.error('Respuesta intermedia inválida de Fernanda:', JSON.stringify({ forceClose, parsed }).slice(0, 800));
@@ -259,7 +261,8 @@ export const qualifyChat = publicFn({
         nivelesActuales: strList,
         nivelRecomendado: optStr,
         plataforma: optStr,
-        crm: optStr,\n        presupuestoMejoras: optStr,
+        crm: optStr,
+        presupuestoMejoras: optStr,
         inversionPublicidad: optStr,
         conoceCostoPorCompra: optStr,
         costoPorCompra: optStr,
@@ -303,7 +306,8 @@ export const qualifyChat = publicFn({
     const missingAuthority = profile.autoridad !== true;
     const qualificationPending = !explicitInvestmentNo
       && (dispositionPending || (profile.disposicionAInvertir === true && (missingUrgency || missingAuthority)));
-    const criterios = { sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'), problemaComercial: profile.problemaComercial === true ? 'confirmado' : 'pendiente', disposicionAInvertir: profile.disposicionAInvertir === true ? 'confirmado' : explicitInvestmentNo ? 'no_cumple' : 'pendiente', autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente', urgencia: profile.urgencia === true ? 'confirmado' : 'pendiente' } as const;\n    const reply = califica
+    const criterios = { sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'), problemaComercial: profile.problemaComercial === true ? 'confirmado' : 'pendiente', disposicionAInvertir: profile.disposicionAInvertir === true ? 'confirmado' : explicitInvestmentNo ? 'no_cumple' : 'pendiente', autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente', urgencia: profile.urgencia === true ? 'confirmado' : 'pendiente' } as const;
+    const reply = califica
       ? 'Tu diagnóstico inicial está listo. A continuación podrás revisar los hallazgos y la recomendación prioritaria.'
       : qualificationPending
         ? 'Tu diagnóstico inicial está listo. Hay oportunidades de mejora, pero todavía falta confirmar algunos datos para determinar si conviene avanzar.'
@@ -345,7 +349,8 @@ export const qualifyChat = publicFn({
       califica,
       diagnostico: final.diagnostico,
       resumen: final.resumen,
-      perfil: profile,\n      criterios,
+      perfil: profile,
+      criterios,
     };
   });
 
