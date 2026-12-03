@@ -5,6 +5,7 @@ import { zite } from 'zitejs/db';
 import { integrations } from 'zitejs/integrations';
 
 const MAX_FOLLOW_UP_REPLIES = 8;
+const MAX_MODEL_CALLS_PER_SESSION = 9;
 const QUESTION_MODEL = 'claude-haiku-5-5';
 
 const keepFirstQuestion = (reply: string) => {
@@ -99,6 +100,12 @@ export const qualifyChat = publicFn({
       throw new Error('Este negocio no vende por WhatsApp y no califica para el diagnóstico.');
     }
 
+    const previousUsage = (storedResponses.tokenUsage ?? {}) as Record<string, unknown>;
+    const previousCalls = Number(previousUsage.calls ?? 0);
+    if (previousCalls >= MAX_MODEL_CALLS_PER_SESSION) {
+      throw new Error('Este diagnóstico alcanzó el límite de consultas. Inicia uno nuevo si necesitas continuar.');
+    }
+
     const newUserResponse = input.userResponse.trim();
     const allMessages: StoredMessage[] = [...storedMessages];
     if (newUserResponse) allMessages.push({ role: 'user', content: newUserResponse });
@@ -148,7 +155,6 @@ export const qualifyChat = publicFn({
       throw new Error('Fernanda no devolvió una respuesta válida.');
     }
 
-    const previousUsage = (storedResponses.tokenUsage ?? {}) as Record<string, unknown>;
     const tokenUsage = {
       model: QUESTION_MODEL,
       calls: Number(previousUsage.calls ?? 0) + 1,
