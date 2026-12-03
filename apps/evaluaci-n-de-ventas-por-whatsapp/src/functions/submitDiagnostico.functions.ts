@@ -22,28 +22,28 @@ export const submitDiagnostico = publicFn({
   }))
   .handler(async ({ data: input }) => {
     // 1. Validar el token de sesión (nunca confiar en datos del navegador para la calificación)
-    const session = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
+    const session = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
     if (!session) {
       throw new Error('Sesión no encontrada.');
     }
 
     // 2. Verificar token
-    if (session.token !== input.token) {
+    if (session.tokenDeSesion !== input.token) {
       throw new Error('Token de sesión inválido.');
     }
 
     // 3. Verificar que no ha expirado
-    const expiresAt = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    const expiresAt = session.fechaDeExpiracion ? new Date(session.fechaDeExpiracion).getTime() : 0;
     if (!expiresAt || Date.now() > expiresAt) {
-      await zite.sesionesDiagnostico.update({
+      await zite.sesionesDeDiagnostico.update({
         id: session.id,
-        record: { estado: 'expirada' },
+        record: { estado: 'Expirada' },
       });
       throw new Error('La sesión ha expirado.');
     }
 
     // 4. Verificar que está finalizada y calificada en el servidor
-    if (session.estado !== 'completada') {
+    if (session.estado !== 'Completada') {
       throw new Error('La sesión no ha sido completada.');
     }
 
@@ -52,12 +52,12 @@ export const submitDiagnostico = publicFn({
     }
 
     // 5. Confirmar que los cinco criterios se cumplen en el servidor
-    if (!(session.criterioSector && session.criterioProblema && session.criterioPresupuesto && session.criterioAutoridad && session.criterioUrgencia)) {
+    if (!(session.criterioSectorElegible && session.criterioProblemaComercial && session.criterioPresupuestoUsd200 && session.criterioAutoridadDeDecision && session.criterioUrgencia)) {
       throw new Error('No se cumplen los cinco criterios de calificación.');
     }
 
     // 6. Recuperar los resultados autoritativos del servidor (no del navegador)
-    const storedResponses = session.respuestas ? JSON.parse(session.respuestas) : {};
+    const storedResponses = session.respuestasDelUsuario ? JSON.parse(session.respuestasDelUsuario) : {};
     const etapaDeCompra = Number(storedResponses.etapa ?? 0);
     const resumenDelLead = storedResponses.resumen ?? null;
     const diagnosticoPersonalizado = Array.isArray(storedResponses.diagnostico) && storedResponses.diagnostico.length
@@ -80,7 +80,9 @@ export const submitDiagnostico = publicFn({
     }
 
     // 8. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
-    if (session.lead) {
+    const existingLeadValue = session.leadAsociado;
+    const existingLeadId = Array.isArray(existingLeadValue) ? existingLeadValue[0] : existingLeadValue;
+    if (existingLeadId) {
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
@@ -117,9 +119,9 @@ export const submitDiagnostico = publicFn({
     //     que el valor quede nuestro. Si otro request ya ganó, eliminamos este diagnóstico
     //     huérfano y rechazamos para no dejar registros duplicados ni sesiones bloqueadas.
     try {
-      await zite.sesionesDiagnostico.update({
+      await zite.sesionesDeDiagnostico.update({
         id: session.id,
-        record: { lead: rec.id },
+        record: { leadAsociado: rec.id },
       });
     } catch (err) {
       // Si falla el vínculo, limpiamos el diagnóstico recién creado
@@ -128,8 +130,10 @@ export const submitDiagnostico = publicFn({
     }
 
     // Verificar que conseguimos el vínculo antes que otra solicitud concurrente
-    const sessionAfterLink = await zite.sesionesDiagnostico.findOne({ id: input.sessionId });
-    if (!sessionAfterLink || sessionAfterLink.lead !== rec.id) {
+    const sessionAfterLink = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
+    const linkedLeadValue = sessionAfterLink?.leadAsociado;
+    const linkedLeadIds = Array.isArray(linkedLeadValue) ? linkedLeadValue : linkedLeadValue ? [linkedLeadValue] : [];
+    if (!linkedLeadIds.includes(rec.id)) {
       // Otro request ganó la carrera: limpiar nuestro diagnóstico huérfano
       await zite.diagnosticosWhatsApp.delete({ id: rec.id }).catch(() => {});
       throw new Error('Este diagnóstico ya fue registrado previamente.');
