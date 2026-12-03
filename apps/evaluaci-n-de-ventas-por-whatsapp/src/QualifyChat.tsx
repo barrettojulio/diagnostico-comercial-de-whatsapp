@@ -53,7 +53,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const INTRO_MESSAGE: Msg = {
   role: 'assistant',
-  content: 'Hola, soy Fernanda. Ya leí tus respuestas y te haré unas preguntas breves para darte un diagnóstico inicial.',
+  content: 'Hola, soy Fernanda, asistente virtual de Ecoss Lead. Ya revisé tus respuestas y quiero conocer un poco más sobre cómo funciona tu proceso de ventas.',
 };
 
 const isYesNoQuestion = (content: string) => {
