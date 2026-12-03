@@ -239,9 +239,16 @@ export const qualifyChat = publicFn({
       const assistantReply = keepFirstQuestion(progress.data.reply);
       const assistantMessage: StoredMessage = { role: 'assistant', content: assistantReply };
       const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
+      const previousCriteria = storedResponses.criteriosCalificacion !== null
+        && typeof storedResponses.criteriosCalificacion === 'object'
+        && !Array.isArray(storedResponses.criteriosCalificacion)
+        ? storedResponses.criteriosCalificacion as Record<string, unknown>
+        : {};
+      const accumulatedCriteria = { ...previousCriteria, ...(progress.data.criterios ?? {}) };
       const updatedResponses = JSON.stringify({
         ...storedResponses,
         memoriaDiagnostico: memory,
+        criteriosCalificacion: accumulatedCriteria,
         tokenUsage,
       });
       await zite.sesionesDeDiagnostico.update({
@@ -333,6 +340,7 @@ export const qualifyChat = publicFn({
     const updatedResponses = JSON.stringify({
       ...storedResponses,
       memoriaDiagnostico: memory,
+      criteriosCalificacion: criterios,
       tokenUsage,
       etapa: final.etapa ?? 1,
       diagnostico: final.diagnostico,
