@@ -1,7 +1,35 @@
 /**
  * Promptfoo provider for complete end-to-end Fernanda conversation tests.
- * Each Promptfoo test represents one full conversation.
+ * The simulated customer answers according to the meaning of Fernanda's latest question,
+ * not according to a fixed turn index.
  */
+const INTENTS = [
+  ["products", /qué productos|qué tipo de productos|qué vendes|productos comercializas/i],
+  ["problem", /dificultad|problema|qué.*cuesta|qué.*complica|qué ocurre|qué pasa.*(cliente|consulta|whatsapp)|principal.*(reto|problema)/i],
+  ["followUp", /seguimiento|qué haces.*(pregunta|interesa|compra|cliente)|vuelves a (contactar|escribir)|después.*(pregunta|consulta)|cómo.*(atiendes|gestionas).*(consulta|conversación)/i],
+  ["volume", /cuántas.*(consulta|pregunta|persona|cliente|mensaje)|volumen.*(consulta|mensaje)|por semana|semanal/i],
+  ["willingness", /dispuest[oa].*invertir|abiert[oa].*invertir|invertir.*(solución|propuesta)|considerarías.*invertir/i],
+  ["budget", /cuánto.*(destina|invierte|presupuesto)|presupuesto.*(herramienta|mejora|año)|dinero.*(destina|herramienta)/i],
+  ["authority", /quién.*(decide|aprueba)|decides tú|decisión.*(socio|compartida)|con quién.*(decides|consultas)/i],
+  ["urgency", /plazo|para cuándo|cuándo.*(resolver|solucionar|empezar)|en qué momento|qué tan pronto/i],
+  ["conversion", /conversión|cuántas.*(compran|terminan en compra|terminan en pedido)|mides.*(compra|pedido)|consultas.*(venta|pedido)/i],
+  ["organization", /crm|registro|anotas|organizas|sistema.*(chat|consulta)|control.*(conversación|cliente)|lista.*seguimiento/i],
+  ["orders", /pedido|entrega|coordina.*venta|proceso.*(pedido|compra)/i],
+  ["responseTime", /tiempo.*respuesta|tardas.*(responder|contestar)|demora.*respuesta|rapidez.*atención/i],
+  ["goal", /objetivo|qué.*(mejorar|resolver|buscas)|te gustaría.*(mejorar|conseguir)|qué necesitas/i],
+  ["additional", /algo más|otro punto|algo que agregar|información adicional|algo adicional/i],
+];
+
+function detectIntent(message) {
+  const text = String(message || "").toLowerCase();
+  // Use the most specific match first; do not classify a question only because it
+  // contains a broad word such as "cliente" or "proceso".
+  for (const [intent, pattern] of INTENTS) {
+    if (pattern.test(text)) return intent;
+  }
+  return null;
+}
+
 export default class FernandaConversationProvider {
   constructor(options = {}) {
     this.config = options.config || {};
@@ -22,12 +50,8 @@ export default class FernandaConversationProvider {
     let data;
     try { data = raw ? JSON.parse(raw) : {}; }
     catch { throw new Error(`Respuesta no JSON desde ${path}: ${raw.slice(0, 500)}`); }
-    if (!response.ok) {
-      throw new Error(`Error HTTP ${response.status} en ${path}: ${data.message || raw}`);
-    }
-    if (data?.statusCode && data?.message) {
-      throw new Error(`Error API en ${path}: ${data.message}`);
-    }
+    if (!response.ok) throw new Error(`Error HTTP ${response.status} en ${path}: ${data.message || raw}`);
+    if (data?.statusCode && data?.message) throw new Error(`Error API en ${path}: ${data.message}`);
     return data;
   }
 
@@ -42,24 +66,43 @@ export default class FernandaConversationProvider {
       disposicionAInvertir: "Sí, estoy dispuesto a invertir.",
     };
 
-    let replies = [];
+    let legacyReplies = [];
     try {
-      replies = Array.isArray(vars.replies)
-        ? vars.replies
-        : JSON.parse(String(vars.repliesJson || "[]"));
+      legacyReplies = Array.isArray(vars.replies) ? vars.replies : JSON.parse(String(vars.repliesJson || "[]"));
     } catch {
       return { error: "repliesJson no contiene una lista JSON válida." };
     }
-    if (!Array.isArray(replies) || replies.some((reply) => typeof reply !== "string")) {
+    if (!Array.isArray(legacyReplies) || legacyReplies.some((reply) => typeof reply !== "string")) {
       return { error: "Las respuestas del cliente deben ser una lista de textos." };
     }
-    if (replies.length > 14) return { error: "Cada simulación admite como máximo 14 respuestas del cliente." };
+
+    const profile = vars.customerProfile || {};
+    const fallbackReplies = [...legacyReplies];
+    let fallbackIndex = 0;
+    const answered = new Set();
+    const maxTurns = 15;
+
+    const answerCustomer = (assistantMessage, isFirst) => {
+      const intent = isFirst ? "products" : detectIntent(assistantMessage);
+      if (intent && Object.prototype.hasOwnProperty.call(profile, intent) && !answered.has(intent)) {
+        answered.add(intent);
+        return String(profile[intent]);
+      }
+      // If Fernanda repeats a question, repeat the same factual answer instead of
+      // advancing the customer to an unrelated answer.
+      if (intent && answered.has(intent) && Object.prototype.hasOwnProperty.call(profile, intent)) {
+        return String(profile[intent]);
+      }
+      // Compatibility fallback for older test cases without a customerProfile.
+      if (!Object.keys(profile).length && fallbackIndex < fallbackReplies.length) {
+        return String(fallbackReplies[fallbackIndex++]);
+      }
+      return "No tengo ese dato medido con exactitud.";
+    };
 
     try {
       const session = await this.post("/api/createSession", { respuestas: initialAnswers });
-      if (!session.sessionId || !session.token) {
-        throw new Error("createSession no devolvió sessionId y token.");
-      }
+      if (!session.sessionId || !session.token) throw new Error("createSession no devolvió sessionId y token.");
 
       const transcript = [];
       let result = await this.post("/api/qualifyChat", {
@@ -69,14 +112,14 @@ export default class FernandaConversationProvider {
       });
       transcript.push({ role: "assistant", content: result.reply || "" });
 
-      for (const customerReply of replies) {
-        if (result.done) break;
+      for (let turn = 0; turn < maxTurns && !result.done; turn++) {
+        const customerReply = answerCustomer(result.reply || "", turn === 0);
         result = await this.post("/api/qualifyChat", {
           sessionId: session.sessionId,
           token: session.token,
-          userResponse: String(customerReply),
+          userResponse: customerReply,
         });
-        transcript.push({ role: "user", content: String(customerReply) });
+        transcript.push({ role: "user", content: customerReply });
         transcript.push({ role: "assistant", content: result.reply || "" });
       }
 
@@ -88,7 +131,7 @@ export default class FernandaConversationProvider {
         recomendaciones: result.recomendaciones,
         perfil: result.perfil,
         criterios: result.criterios,
-      }, null, 2) : "La simulación terminó antes del cierre. Ejecuta otra prueba con más respuestas del cliente.";
+      }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
 
       return {
         output: `SESIÓN: ${session.sessionId}\n\n${rendered}\n\nRESULTADO FINAL:\n${finalData}`,
@@ -97,6 +140,7 @@ export default class FernandaConversationProvider {
           done: Boolean(result.done),
           turns: transcript.length,
           califica: result.califica ?? null,
+          answeredIntents: [...answered],
         },
       };
     } catch (error) {
