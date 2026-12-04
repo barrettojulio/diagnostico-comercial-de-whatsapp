@@ -5,9 +5,7 @@ import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
 import { submitDiagnostico } from './functions/submitDiagnostico.functions';
-import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
-import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
 import { Booking, DiagnosisResult, TIPS } from './Steps';
 
@@ -35,17 +33,13 @@ function pushGtmEvent(event: string) {
   w.dataLayer.push({ event });
 }
 
-function storeGtmUserData(contact: Partial<Contact>) {
+function storeGtmUserData(contact: { nombresCompletos?: string; whatsApp?: string }) {
   const fullName = contact.nombresCompletos?.trim();
-  const email = contact.correo?.trim().toLowerCase();
   const phone = contact.whatsApp?.replace(/[^\d+]/g, '');
-  if (!fullName || !email || !phone) {
-    console.error('No se pudieron preparar los datos de contacto para GTM: faltan campos requeridos.');
-    return;
-  }
+  if (!fullName || !phone) return;
 
   const [firstName, ...lastNameParts] = fullName.split(/\s+/);
-  const userData: Record<string, string> = { first_name: firstName, email, phone };
+  const userData: Record<string, string> = { first_name: firstName, phone };
   if (lastNameParts.length) userData.last_name = lastNameParts.join(' ');
 
   try {
@@ -187,8 +181,6 @@ function Discard() {
 }
 
 const DISCARD_STEP = QUESTIONS.length + 1;
-const CONTACT_STEP = QUESTIONS.length + 2;
-const CONSENT_STEP = QUESTIONS.length + 3;
 const TOTAL = QUESTIONS.length;
 const CHAT_STEP = QUESTIONS.length + 5;
 const RESULT_STEP = QUESTIONS.length + 6;
@@ -205,32 +197,12 @@ if (typeof window !== 'undefined' && !localStorage.getItem(ORIGIN_KEY)) {
 }
 
 
-function Consent({ sending, onBack, onSubmit }: { sending: boolean; onBack: () => void; onSubmit: () => void }) {
-  return (
-    <div className="space-y-5">
-      <p className="leading-relaxed text-muted-foreground">
-        Usaré estos datos para preparar tu diagnóstico personalizado y enviarte contenido práctico sobre ventas, marketing y crecimiento para negocios similares al tuyo.
-      </p>
-      <p className="leading-relaxed text-muted-foreground">
-        Al continuar, autorizas que comparta tu nombre, correo y WhatsApp con Meta y otras plataformas de medición y publicidad configuradas para medir los resultados de las campañas.
-      </p>
-      <p className="leading-relaxed text-muted-foreground">
-        Si ya no quieres recibir estos contenidos, podrás darte de baja con un solo clic desde cualquiera de los correos que te envíe.
-      </p>
-      <div className="flex items-center justify-between pt-3">
-        <Button data-btn variant="ghost" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Atrás</Button>
-        <Button data-btn disabled={sending} onClick={onSubmit}>{sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Continuar con mi diagnóstico</Button>
-      </div>
-    </div>
-  );
-}
 export default function App() {
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; } })();
   const resumable = saved && saved.step >= 0 && saved.step < QUESTIONS.length;
   const [step, setStep] = useState<number>(resumable ? saved.step : -1); // -1 intro, QUESTIONS.length = done
   const [answers, setAnswers] = useState<Answers>(resumable ? saved.answers ?? {} : {});
   const [sending, setSending] = useState(false);
-  const [contact, setContact] = useState<Contact | null>(null);
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
   useEffect(() => {
@@ -242,7 +214,7 @@ export default function App() {
     if (step === DISCARD_STEP) pushGtmEvent('lead_disqualified');
   }, [step]);
 
-  const submit = async (final: Answers & Partial<Contact> & Partial<ChatResult> & { comentariosAdicionales?: string }) => {
+  const submit = async (final: Answers & Partial<ChatResult> & { nombresCompletos?: string; whatsApp?: string; nombreNegocio?: string; comentariosAdicionales?: string }) => {
     if (final.califica !== true) {
       setStep(DISCARD_STEP);
       return;
@@ -256,13 +228,6 @@ export default function App() {
       if (!contactName || !contactWhatsApp || !businessName) {
         throw new Error('Confirma tus nombres completos, WhatsApp y nombre del negocio.');
       }
-      await saveLeadDetails({ data: {
-        sessionId: final.sessionId ?? '',
-        token: final.token ?? '',
-        nombresCompletos: contactName,
-        whatsApp: contactWhatsApp,
-        nombreNegocio: businessName,
-      } });
       const res = await submitDiagnostico({ data: {
         sessionId: final.sessionId ?? '',
         token: final.token ?? '',
@@ -339,31 +304,10 @@ export default function App() {
                 items={chat.diagnostico}
                 profile={chat.perfil}
                 recomendaciones={chat.recomendaciones}
-                onNext={() => setStep(CONTACT_STEP)}
+                onNext={() => { if (chat) void submit({ ...answers, ...chat, califica: true }); }}
               />
             )}
             {step === BOOKING_STEP && chat && <Booking recordId={recordId} sessionId={chat.sessionId} token={chat.token} />}
-            {step === CONSENT_STEP && (
-              <Consent
-                sending={sending}
-                onBack={() => setStep(CONTACT_STEP)}
-                onSubmit={() => {
-                  if (!chat?.califica) {
-                    setStep(DISCARD_STEP);
-                    return;
-                  }
-                  submit({ ...answers, ...contact, ...chat, califica: true });
-                }}
-              />
-            )}
-            {step === CONTACT_STEP && (
-              <ContactForm
-                initial={contact}
-                sending={sending}
-                onBack={() => setStep(RESULT_STEP)}
-                onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }}
-              />
-            )}
           </motion.div>
         </AnimatePresence>
         {inQuestions && (
