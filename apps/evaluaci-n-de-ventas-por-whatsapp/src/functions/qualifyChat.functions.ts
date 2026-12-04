@@ -340,20 +340,39 @@ export const qualifyChat = publicFn({
     ];
 
     const { accessToken } = await integrations.get('anthropic');
+    if (!accessToken || typeof accessToken !== 'string') {
+      console.error('Integración Anthropic sin accessToken válido.');
+      throw new Error('La integración de Anthropic no está configurada correctamente en Zite.');
+    }
     const client = new Anthropic({ apiKey: accessToken });
-    const callModel = (retry: boolean) => client.messages.create({
-      model: QUESTION_MODEL,
-      max_tokens: forceClose || retry ? 3000 : 900,
-      system: [
-        { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: formContextNote },
-        ...(retry
-          ? [{ type: 'text' as const, text: 'IMPORTANTE: tu respuesta anterior no era JSON válido. Responde ÚNICAMENTE con un objeto JSON válido y completo, sin texto adicional ni bloques de código, y sé conciso.' }]
-          : []),
-      ],
-      messages,
-      output_config: { effort: 'low' },
-    } as Anthropic.MessageCreateParamsNonStreaming);
+    const callModel = async (retry: boolean) => {
+      try {
+        return await client.messages.create({
+          model: QUESTION_MODEL,
+          max_tokens: forceClose || retry ? 3000 : 900,
+          // Usamos los parámetros base de Messages API para evitar que una
+          // opción avanzada incompatible bloquee todas las conversaciones.
+          system: [
+            SYSTEM,
+            formContextNote,
+            ...(retry
+              ? ['IMPORTANTE: tu respuesta anterior no era JSON válido. Responde ÚNICAMENTE con un objeto JSON válido y completo, sin texto adicional ni bloques de código, y sé conciso.']
+              : []),
+          ].join('\\n\\n'),
+          messages,
+        });
+      } catch (error) {
+        const apiError = error as { name?: string; message?: string; status?: number; request_id?: string };
+        console.error('Fallo en la solicitud a Anthropic:', JSON.stringify({
+          name: apiError?.name,
+          message: apiError?.message,
+          status: apiError?.status,
+          requestId: apiError?.request_id,
+          model: QUESTION_MODEL,
+        }).slice(0, 2000));
+        throw new Error('No se pudo consultar el modelo de Fernanda. Revisa la integración Anthropic y los registros de Zite.');
+      }
+    };
 
     const tryParse = (res: Anthropic.Message): unknown => {
       // The first content block can be a thinking block, so gather every text block.
