@@ -149,6 +149,20 @@ export default class FernandaConversationProvider {
           whatsApp: "+593991234567",
           nombreNegocio: "Tienda de Prueba E2E",
         };
+        let invalidPhoneRejected = false;
+        try {
+          await this.post("/api/saveLeadDetails", {
+            sessionId: session.sessionId,
+            token: session.token,
+            ...contact,
+            whatsApp: "0991234567",
+          });
+        } catch {
+          invalidPhoneRejected = true;
+        }
+        if (!invalidPhoneRejected) {
+          throw new Error("La API aceptó un número de WhatsApp sin código de país.");
+        }
         const contactSave = await this.post("/api/saveLeadDetails", {
           sessionId: session.sessionId,
           token: session.token,
@@ -209,6 +223,7 @@ export default class FernandaConversationProvider {
         criterios: result.criterios,
         estadoSesionPersistido: persistedSession?.estado ?? null,
         estadoComercialPersistido: persistedSession?.responses?.estadoComercial ?? null,
+        numeroInvalidoRechazado: result.califica === true ? invalidPhoneRejected : null,
         criteriosPersistidos: persistedSession?.responses?.criteriosCalificacion ?? null,
         leadIdPersistido: persistedSession?.leadId ?? null,
       }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
