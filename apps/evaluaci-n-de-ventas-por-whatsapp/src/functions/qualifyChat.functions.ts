@@ -633,7 +633,7 @@ export const qualifyChat = publicFn({
       /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
     );
     const authorityText = normalizeEvidence(authorityAnswer);
-    const authorityEvidence = /(?:solo )?yo tomo las decisiones|yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide|soy quien toma la decision)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador|quien toma la decision)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|yo y mi (?:socio|pareja) decidimos|decidimos (?:juntos|entre|con)|mi socio (?:decide|debe aprobar|tiene que aprobar|aprueba|participa)|mi pareja (?:decide|debe aprobar|tiene que aprobar|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
+    const authorityEvidence = /(?:solo )?yo tomo las decisiones|yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide|soy quien toma la decision)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador|quien toma la decision)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|yo y mi (?:socio|pareja) decidimos|decidimos (?:juntos|entre|con)|mi socio (?:tambien )?(?:decide|debe aprobar|tiene que aprobar|aprueba|participa(?:ra)?)|mi pareja (?:tambien )?(?:decide|debe aprobar|tiene que aprobar|aprueba|participa(?:ra)?)|puedo aprobar|tengo autoridad/.test(authorityText);
     const criteria = {
       sector: eligibleSector && firstProductAnswer.trim().length >= 3
         ? 'confirmado'
