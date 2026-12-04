@@ -1,0 +1,63 @@
+description: "Pruebas conversacionales en vivo de Fernanda"
+prompts:
+  - "{{scenarioName}}"
+providers:
+  - id: file://./fernanda-provider.mjs
+    label: "Fernanda - Ecoss Lead (sesión real)"
+    config:
+      baseUrl: "https://ecosslead.zite.so"
+tests:
+  - vars:
+      scenarioName: "Ciclismo: muchas consultas y pocas compras"
+      initialAnswers:
+        vendePorWhatsApp: "Sí"
+        tipoDeWhatsApp: "WhatsApp Business"
+        comoMuestraProductos: "Catálogo de WhatsApp."
+        gestionDeConversaciones: "Yo atiendo todo."
+        inversionEnPublicidad: "No invierto actualmente."
+        disposicionAInvertir: "Sí, estoy dispuesto a invertir."
+      replies:
+        - "Vendo productos de ciclismo."
+        - "Muchas personas preguntan y no compran."
+        - "No hago seguimiento tan seguido, solo cuando me acuerdo."
+        - "Unas 20 preguntas por semana."
+        - "Sí, estaría dispuesto a invertir si la propuesta encaja."
+        - "Unos 250 dólares al año."
+        - "Solo yo tomo las decisiones."
+        - "Lo antes posible."
+  - vars:
+      scenarioName: "Ropa: consultas por tallas y seguimiento irregular"
+      initialAnswers:
+        vendePorWhatsApp: "Sí"
+        tipoDeWhatsApp: "WhatsApp Business"
+        comoMuestraProductos: "Envío fotos y precios."
+        gestionDeConversaciones: "Yo atiendo todo."
+        inversionEnPublicidad: "Entre $150 y $500"
+        disposicionAInvertir: "Primero quisiera conocer la propuesta."
+      replies:
+        - "Vendo ropa para mujer."
+        - "Me preguntan por tallas y disponibilidad, pero muchas conversaciones se quedan ahí."
+        - "A veces les escribo después, pero no tengo un orden."
+        - "No llevo un registro exacto."
+        - "Sí, si la solución se ajusta a mi negocio estaría abierta a invertir."
+        - "Normalmente destino unos 100 dólares al año en herramientas."
+        - "Yo decido."
+        - "Quisiera resolverlo este mes."
+  - vars:
+      scenarioName: "Ferretería: consultas dispersas y proceso manual"
+      initialAnswers:
+        vendePorWhatsApp: "Sí"
+        tipoDeWhatsApp: "WhatsApp Business"
+        comoMuestraProductos: "Utilizo varias opciones."
+        gestionDeConversaciones: "No tengo un proceso organizado."
+        inversionEnPublicidad: "Menos de $150"
+        disposicionAInvertir: "Sí, estoy dispuesto a invertir."
+      replies:
+        - "Vendo herramientas y artículos de ferretería."
+        - "Recibo consultas, pero se me mezclan con los pedidos."
+        - "Busco los chats y respondo cuando tengo tiempo."
+        - "No tengo una lista para dar seguimiento."
+        - "Unas 30 consultas por semana."
+        - "Unos 200 dólares al año."
+        - "La decisión la tomo con mi socio."
+        - "Queremos ordenarlo en las próximas semanas."
