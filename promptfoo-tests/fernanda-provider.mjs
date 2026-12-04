@@ -136,6 +136,13 @@ export default class FernandaConversationProvider {
       let estadoComercial = result.estadoComercial ?? null;
       let datosContactoGuardados = false;
       let leadRegistrado = false;
+      let persistedSession = result.done
+        ? await this.post("/api/getSession", { sessionId: session.sessionId, token: session.token })
+        : null;
+      if (result.done && (!persistedSession || persistedSession.estado !== "Completada"
+        || persistedSession.responses?.estadoComercial !== result.estadoComercial)) {
+        throw new Error("El estado final de la sesión no coincide con el resultado devuelto por la API.");
+      }
       if (result.done && result.califica === true) {
         const contact = {
           nombresCompletos: "María Fernanda Prueba",
@@ -177,6 +184,11 @@ export default class FernandaConversationProvider {
           && lead.estadoComercial === "proceso_confirmado";
         if (!leadRegistrado) throw new Error("La API no confirmó el registro del prospecto en el CRM.");
         estadoComercial = lead.estadoComercial;
+        persistedSession = await this.post("/api/getSession", { sessionId: session.sessionId, token: session.token });
+        if (persistedSession.responses?.estadoComercial !== "proceso_confirmado"
+          || persistedSession.leadId !== lead.id) {
+          throw new Error("El CRM o el estado proceso_confirmado no quedaron persistidos en la sesión.");
+        }
       }
       const rendered = transcript.map((m) => `${m.role === "assistant" ? "FERNANDA" : "CLIENTE"}: ${m.content}`).join("\n\n");
       const finalData = result.done ? JSON.stringify({
@@ -195,6 +207,10 @@ export default class FernandaConversationProvider {
         recomendaciones: result.recomendaciones,
         perfil: result.perfil,
         criterios: result.criterios,
+        estadoSesionPersistido: persistedSession?.estado ?? null,
+        estadoComercialPersistido: persistedSession?.responses?.estadoComercial ?? null,
+        criteriosPersistidos: persistedSession?.responses?.criteriosCalificacion ?? null,
+        leadIdPersistido: persistedSession?.leadId ?? null,
       }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
 
       return {
