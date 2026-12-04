@@ -479,7 +479,7 @@ export const qualifyChat = publicFn({
     const reply = estadoComercial === 'calificado'
       ? 'Tu negocio cumple las condiciones para recibir el diagnóstico inicial. Antes de prepararlo, necesito confirmar tres datos. Te los pediré uno por uno.'
       : estadoComercial === 'pendiente'
-        ? 'Gracias por compartir la información de tu negocio. Todavía falta confirmar algunas condiciones para realizar el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.'
+        ? 'La evaluación queda pendiente porque todavía falta confirmar algunas condiciones. Por eso, aún no puedo preparar el diagnóstico comercial inicial.'
         : 'Gracias por compartir la información de tu negocio. Por ahora, no se cumplen las condiciones necesarias para avanzar con el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.';
 
     const assistantMessage: StoredMessage = { role: 'assistant', content: reply };
