@@ -358,8 +358,7 @@ export const qualifyChat = publicFn({
             ...(retry
               ? ['IMPORTANTE: tu respuesta anterior no era JSON válido. Responde ÚNICAMENTE con un objeto JSON válido y completo, sin texto adicional ni bloques de código, y sé conciso.']
               : []),
-          ].join('\\n\\n'),
-          messages,
+          ].join('\n\n'),          messages,
         });
       } catch (error) {
         const apiError = error as { name?: string; message?: string; status?: number; request_id?: string };
