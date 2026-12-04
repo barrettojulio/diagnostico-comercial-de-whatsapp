@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 import { createSession } from './functions/createSession.functions';
 import { saveLeadDetails } from './functions/saveLeadDetails.functions';
+import { submitDiagnostico } from './functions/submitDiagnostico.functions';
 import { isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import CountryCodePicker from './CountryCodePicker';
 
@@ -54,6 +55,7 @@ export type ChatResult = {
   nombresCompletos: string;
   whatsApp: string;
   nombreNegocio: string;
+  recordId: string;
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -231,7 +233,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
     setResponseFeedback(updatedFeedback);
   };
 
-  const submitContactAnswer = async (event: React.FormEvent) => {
+  const submitContactAnswer = async (event: FormEvent) => {
     event.preventDefault();
     if (contactStep === null || contactSaving) return;
     setContactError('');
@@ -278,6 +280,14 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         whatsApp: finalPhone,
         nombreNegocio: business,
       } });
+      const lead = await submitDiagnostico({ data: {
+        sessionId: pendingResult.sessionId,
+        token: pendingResult.token,
+        nombresCompletos: contactName.trim(),
+        whatsApp: finalPhone,
+        nombreNegocio: business,
+        origen: typeof window !== 'undefined' ? window.localStorage.getItem('diag-wa-origen') ?? undefined : undefined,
+      } });
       const finalMessages: Msg[] = [...msgs,
         { role: 'user', content: business },
         { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
@@ -291,6 +301,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         nombresCompletos: contactName.trim(),
         whatsApp: finalPhone,
         nombreNegocio: business,
+        recordId: lead.id,
         conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
       });
     } catch (error) {
