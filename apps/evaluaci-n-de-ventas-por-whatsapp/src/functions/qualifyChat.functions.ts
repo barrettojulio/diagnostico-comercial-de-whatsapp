@@ -240,7 +240,7 @@ export const qualifyChat = publicFn({
 
     const firstProductAnswer = allMessages.find((message) => message.role === 'user')?.content ?? '';
     const earlyDisqualification = classifyEarlyDisqualification(firstProductAnswer);
-    const explicitInvestmentNoForm = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no tengo intención de invertir/.test(String(storedResponses.disposicionAInvertir ?? '').toLowerCase());
+    const explicitInvestmentNoForm = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no voy a invertir|no tengo intencion de invertir/.test(normalizeEvidence(String(storedResponses.disposicionAInvertir ?? '')));
     const earlyDiscard = earlyDisqualification ?? (firstProductAnswer && explicitInvestmentNoForm
       ? { sector: 'no_claro' as const, reason: 'El formulario indica que por ahora no tiene previsto invertir.' }
       : null);
@@ -633,7 +633,7 @@ export const qualifyChat = publicFn({
       /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
     );
     const authorityText = normalizeEvidence(authorityAnswer);
-    const authorityEvidence = /yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|decidimos (?:juntos|entre|con)|mi socio (?:decide|aprueba|participa)|mi pareja (?:decide|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
+    const authorityEvidence = /yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide|soy quien toma la decision)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador|quien toma la decision)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|yo y mi (?:socio|pareja) decidimos|decidimos (?:juntos|entre|con)|mi socio (?:decide|debe aprobar|tiene que aprobar|aprueba|participa)|mi pareja (?:decide|debe aprobar|tiene que aprobar|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
     const criteria = {
       sector: eligibleSector && firstProductAnswer.trim().length >= 3
         ? 'confirmado'
