@@ -97,12 +97,6 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
             <SheetTitle>{lead.nombresCompletos || 'Sin nombre'}</SheetTitle>
             <div className="flex flex-wrap gap-2">
               {lead.etapaDeCompra != null && <Badge>Etapa {lead.etapaDeCompra}/5</Badge>}
-              <Badge variant={lead.estadoComercial === 'proceso_confirmado' ? 'default' : 'secondary'}>
-                {lead.estadoComercial === 'proceso_confirmado' ? 'Proceso confirmado'
-                  : lead.estadoComercial === 'calificado' ? 'Calificado'
-                    : lead.estadoComercial === 'descartado' ? 'Descartado'
-                      : lead.estadoComercial === 'en_proceso' ? 'En proceso' : 'Pendiente'}
-              </Badge>
             </div>
           </SheetHeader>
           <div className="mt-4 space-y-4">
