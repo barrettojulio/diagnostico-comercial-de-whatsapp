@@ -56,11 +56,11 @@ export const updateLead = signedInFn({
     if (nombreNegocio !== undefined) {
       const existingComments = current?.comentariosAdicionales ?? '';
       const withoutBusiness = existingComments
-        .split('\\n')
-        .filter((line) => !/^\\s*Nombre del negocio:/i.test(line))
-        .join('\\n')
+        .split('\n')
+        .filter((line) => !/^\s*Nombre del negocio:/i.test(line))
+        .join('\n')
         .trim();
-      record.comentariosAdicionales = [withoutBusiness, `Nombre del negocio: ${nombreNegocio.trim()}`].filter(Boolean).join('\\n');
+      record.comentariosAdicionales = [withoutBusiness, `Nombre del negocio: ${nombreNegocio.trim()}`].filter(Boolean).join('\n');
     }
     if (fields.etapaCrm && fields.etapaCrm !== 'Nuevo' && fields.etapaCrm !== 'Perdido') record.contactado = true;
     const before = fields.etapaCrm ? current : undefined;
