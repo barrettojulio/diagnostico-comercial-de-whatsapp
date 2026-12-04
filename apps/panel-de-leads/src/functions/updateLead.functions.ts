@@ -52,7 +52,7 @@ export const updateLead = signedInFn({
     const needsCurrentRecord = fields.etapaCrm !== undefined || nombreNegocio !== undefined;
     const current = needsCurrentRecord ? await zite.diagnosticosWhatsApp.findOne({ id }) : undefined;
     if (needsCurrentRecord && !current) throw new Error('No encontré el lead que intentas actualizar.');
-    const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Record<string, unknown>;
+    const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
     if (nombreNegocio !== undefined) {
       const existingComments = current?.comentariosAdicionales ?? '';
       const withoutBusiness = existingComments
