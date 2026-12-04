@@ -81,6 +81,7 @@ module.exports = (output) => {
     ? Boolean(result?.leadIdPersistido) && result?.leadRegistrado === true
     : !result?.leadIdPersistido;
   const invalidPhoneRejected = expected !== 'calificado' || result?.numeroInvalidoRechazado === true;
+  const idempotentRetriesChecked = Number(result?.reintentosIdempotentesComprobados ?? 0) >= 1;
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
     { name: "descarte_sin_interrogatorio", pass: earlyDiscardEfficient, reason: earlyDiscardEfficient ? "Los descartes se resolvieron sin continuar la entrevista." : "Se siguió interrogando después de identificar un motivo de descarte." },
@@ -100,6 +101,7 @@ module.exports = (output) => {
     { name: "criterios_persistidos", pass: criteriaPersisted, reason: criteriaPersisted ? "Los cinco criterios guardados coinciden con los devueltos por la API." : "Los criterios no coinciden con los valores persistidos." },
     { name: "vinculo_lead_sesion", pass: leadLinkPersisted, reason: leadLinkPersisted ? "El lead quedó vinculado a la sesión, o no existe vínculo cuando no corresponde." : "El vínculo del lead no quedó confirmado o se creó para un estado no calificado." },
     { name: "rechazo_whatsapp_invalido", pass: invalidPhoneRejected, reason: invalidPhoneRejected ? "El servidor rechazó el número sin código de país antes de guardar el contacto." : "El servidor aceptó un número sin formato internacional." },
+    { name: "reintentos_idempotentes", pass: idempotentRetriesChecked, reason: idempotentRetriesChecked ? "Los reintentos devolvieron la misma respuesta sin duplicar turnos." : "No se comprobó la idempotencia de los reintentos." },
   ];
   const passed = components.filter((c) => c.pass).length;
   return {
