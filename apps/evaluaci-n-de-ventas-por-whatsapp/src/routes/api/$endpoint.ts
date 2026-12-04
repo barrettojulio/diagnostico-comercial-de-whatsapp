@@ -3,6 +3,7 @@ import { anyone } from 'zitejs/start';
 import { classicAnswers, classicHandlers } from '../../lib/classicApi';
 import { bookSlot } from '../../functions/bookSlot.functions';
 import { createSession } from '../../functions/createSession.functions';
+import { getSession } from '../../functions/getSession.functions';
 import { getSlots } from '../../functions/getSlots.functions';
 import { qualifyChat } from '../../functions/qualifyChat.functions';
 import { submitDiagnostico } from '../../functions/submitDiagnostico.functions';
@@ -12,6 +13,7 @@ import { saveLeadDetails } from '../../functions/saveLeadDetails.functions';
 // answers only the app's own pages. Delete this file and src/lib/classicApi.ts once nothing calls them.
 const functions = {
   createSession,
+  getSession,
   bookSlot,
   getSlots,
   qualifyChat,
