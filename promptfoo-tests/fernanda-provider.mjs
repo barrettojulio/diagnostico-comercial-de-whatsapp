@@ -159,6 +159,15 @@ export default class FernandaConversationProvider {
         datosContactoGuardados = contactSave.success === true
           && contactSave.estadoComercial === "proceso_confirmado";
         if (!datosContactoGuardados) throw new Error("La API no confirmó el guardado de nombres, WhatsApp y negocio.");
+        transcript.push(
+          { role: "assistant", content: "Dato 1 de 3: ¿Cuáles son tus nombres completos?" },
+          { role: "user", content: contact.nombresCompletos },
+          { role: "assistant", content: "Dato 2 de 3: Selecciona el país y escribe tu número de WhatsApp." },
+          { role: "user", content: "Ecuador (+593) · " + contact.whatsApp },
+          { role: "assistant", content: "Dato 3 de 3: ¿Cómo se llama tu negocio?" },
+          { role: "user", content: contact.nombreNegocio },
+          { role: "assistant", content: "Gracias. Ya confirmé y guardé tus tres datos." },
+        );
         const lead = await this.post("/api/submitDiagnostico", {
           sessionId: session.sessionId,
           token: session.token,
