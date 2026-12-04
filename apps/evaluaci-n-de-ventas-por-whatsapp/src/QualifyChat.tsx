@@ -277,14 +277,14 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         { role: 'user', content: business },
         { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
       ];
-      const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
+      const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
       await saveLeadDetails({ data: {
         sessionId: pendingResult.sessionId,
         token: pendingResult.token,
         nombresCompletos: contactName.trim(),
         whatsApp: finalPhone,
         nombreNegocio: business,
-        conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
+        conversacionDelChat: `${initialContext}\n\n${transcript}`,
       } });
       const lead = await submitDiagnostico({ data: {
         sessionId: pendingResult.sessionId,
@@ -303,7 +303,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         whatsApp: finalPhone,
         nombreNegocio: business,
         recordId: lead.id,
-        conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
+        conversacionDelChat: `${initialContext}\n\n${transcript}`,
       });
     } catch (error) {
       console.error('Error al guardar los datos del prospecto:', error);
