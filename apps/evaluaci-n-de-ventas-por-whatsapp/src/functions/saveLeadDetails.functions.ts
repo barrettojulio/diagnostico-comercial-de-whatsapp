@@ -39,9 +39,10 @@ export const saveLeadDetails = publicFn({
           nombreProspecto: input.nombresCompletos,
           whatsappProspecto: input.whatsApp,
           nombreNegocio: input.nombreNegocio,
+          estadoComercial: 'proceso_confirmado',
         }),
       },
     });
 
-    return { success: true };
+    return { success: true, estadoComercial: 'proceso_confirmado' as const };
   });
