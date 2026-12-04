@@ -5,8 +5,8 @@ La batería contiene 15 escenarios conversacionales y llama a la aplicación pub
 ## Archivos
 
 - `promptfooconfig.yaml`: 15 escenarios que cubren calificación, descarte, información pendiente, autoridad compartida, urgencia, presupuesto y respuestas ambiguas.
-- `fernanda-provider.mjs`: crea la sesión y envía las respuestas simuladas del cliente, turno por turno.
-- `fernanda-assertions.js`: valida cierre, secuencia, una pregunta por intervención, ausencia de asesoría anticipada, criterios válidos, coherencia de calificación y estado comercial explícito.
+- `fernanda-provider.mjs`: crea la sesión y envía respuestas simuladas del cliente, turno por turno. Al finalizar, vuelve a leer la sesión mediante `getSession` para comprobar el estado, los criterios y el vínculo con el lead.
+- `fernanda-assertions.js`: valida cierre, secuencia, una pregunta por intervención, ausencia de asesoría anticipada, criterios válidos, coherencia de calificación, persistencia y vínculo con CRM.
 
 ## Preparación
 
@@ -33,9 +33,9 @@ npx promptfoo@latest view
 
 - Los casos aprobados se conservan como regresiones: no se eliminan; sirven para detectar si una corrección rompe un comportamiento que ya funcionaba.
 - Los casos fallidos se revisan por control específico. No se corrige el prompt a ciegas ni se cambia una regla solo para hacer pasar el test.
-- La batería espera una clasificación comercial explícita: `calificado`, `descartado` o `pendiente`. Actualmente el backend devuelve principalmente `califica` y los criterios; todavía no expone ese estado comercial como campo independiente. Por eso el control `estado_comercial_persistido` debe señalar esa brecha hasta que se implemente.
+- La API devuelve y persiste el estado comercial (`calificado`, `descartado`, `pendiente` o `proceso_confirmado`) por separado del estado técnico de la sesión. El provider vuelve a leer la sesión para comprobar que los criterios y el estado quedaron guardados.
 - El estado técnico de la sesión (`En proceso`, `Completada`, `Expirada`) no debe sustituir el estado comercial del prospecto.
-- Promptfoo prueba el API conversacional. No simula el formulario visual de captura de contacto. La captura de nombres completos, WhatsApp y nombre del negocio requiere una prueba de interfaz aparte; el flujo actual la solicita después de que el prospecto califica.
+- Promptfoo prueba el API conversacional y la persistencia de la base de datos. No ejecuta los componentes visuales ni el selector de país. El provider guarda los tres datos directamente por API con valores de prueba; por tanto, no demuestra que la interfaz los solicite uno por uno ni que el selector funcione. Eso requiere una prueba de navegador (por ejemplo, Playwright).
 - Cada ejecución crea sesiones reales en la base de datos. No modifica el prompt ni el flujo de Fernanda.
 - Las respuestas simuladas son guiones fijos. Los controles son deterministas y no sustituyen una revisión humana.
 - Un resultado de 100 % solo significa que pasaron los controles configurados; no demuestra que Fernanda sea perfecta.
