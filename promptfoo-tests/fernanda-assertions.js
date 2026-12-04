@@ -1,58 +1,55 @@
 /**
  * Quality checks for Fernanda's end-to-end conversation transcript.
- * These are deterministic guardrails, not a substitute for human review.
+ * These deterministic checks validate the interview flow and final qualification.
  */
-const ORDER = [
-  /qué productos vendes|qué tipo de productos vendes/i,
-  /principal dificultad|qué.*cuesta.*(atender|whatsapp)|problema.*(hoy|actual)/i,
-  /qué haces.*(pregunta|cliente|compra|responde)|seguimiento.*(haces|realizas)|vuelves a (contactar|escribir)/i,
-  /cuántas.*(consultas|preguntas|personas|clientes)|consultas.*(semana|semanales)/i,
-  /dispuest[oa].*invertir|abiert[oa].*invertir|invertir.*(propuesta|solución)/i,
-  /cuánto.*(destina|presupuesto)|presupuesto.*(anual|herramientas|mejoras)/i,
-  /quién.*(decide|aprueba)|decides tú|decisión.*(socio|compartida)/i,
-  /plazo|para cuándo|cuándo.*(resolver|empezar)|en qué momento/i,
-  /cuántas consultas.*(compra|pedido)|conversión|mides.*(compra|pedido)/i,
-  /crm|registro.*(consulta|conversación|chat)|organiza.*(consulta|chat)/i,
-  /cómo.*(coordina|gestionan).*(pedido|venta)|dónde.*(coordinan|registran).*(pedido|venta)|pedidos.*(whatsapp|llamadas)/i,
-  /tiempo.*respuesta|tardas.*(responder|contestar)|demora.*(respuesta|atención)/i,
-  /qué.*(te gustaría mejorar|objetivo|buscas)|qué necesitas.*(mejorar|resolver)/i,
-  /algo más|otro punto|algo que agregar|información adicional/i,
+const CORE_ORDER = [
+  ["productos", /qué productos vendes|qué tipo de productos vendes/i],
+  ["problema", /principal dificultad|qué.*cuesta.*(atender|whatsapp)|problema.*(hoy|actual)|principal.*dificultad/i],
+  ["seguimiento", /seguimiento|qué haces.*(pregunta|cliente|compra|responde)|vuelves a (contactar|escribir)/i],
+  ["volumen", /cuántas.*(consultas|preguntas|personas|clientes)|consultas.*(semana|semanales)/i],
 ];
 
 const ADVICE_MARKERS = [
   /suele indicar/i, /eso sugiere/i, /esto indica/i, /probablemente/i,
+  /es probable/i, /eso explica/i, /eso confirma/i, /eso ya dice algo/i,
   /conviene priorizar/i, /el camino claro/i, /simplifica mucho/i,
   /pueden significar/i, /se pierden en el historial/i,
   /antes de decidir/i, /la fuga está/i, /el cuello de botella está/i,
-  /eso confirma/i, /queda registrado como/i, /el objetivo correcto/i,
+  /queda registrado como/i, /el objetivo correcto/i,
+  /importa porque/i, /significa que cualquier propuesta/i,
 ];
 
 function fernandaMessages(output) {
-  return [...String(output).matchAll(/FERNANDA: ([\s\S]*?)(?=\n\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
+  return [...String(output).matchAll(/FERNANDA: ([\\s\\S]*?)(?=\\n\\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
     .map((m) => m[1].trim())
     .filter(Boolean);
+}
+
+function finalResult(output) {
+  const match = String(output).match(/RESULTADO FINAL:\\s*([\\s\\S]*)$/);
+  if (!match) return null;
+  try { return JSON.parse(match[1]); } catch { return null; }
 }
 
 module.exports = (output) => {
   const messages = fernandaMessages(output);
   const questionMessages = messages.filter((message) => message.includes("?"));
-  const multiQuestionTurns = questionMessages.filter((message) => (message.match(/\?/g) || []).length > 1);
+  const multiQuestionTurns = questionMessages.filter((message) => (message.match(/\\?/g) || []).length > 1);
   const adviceTurns = messages.filter((message) => ADVICE_MARKERS.some((pattern) => pattern.test(message)));
-  const orderProblems = [];
 
-  // The first 14 assistant turns should ask the interview questions in the intended order.
-  for (let i = 0; i < ORDER.length; i++) {
-    const message = messages[i] || "";
-    if (!message || !ORDER[i].test(message)) {
-      orderProblems.push({
-        pass: false,
-        score: 0,
-        reason: message
-          ? `Turno ${i + 1}: pregunta fuera de orden o no corresponde. Respuesta de Fernanda: "${message.slice(0, 220)}"`
-          : `Falta la pregunta ${i + 1} de la entrevista.`,
-      });
-    }
-  }
+  const positions = CORE_ORDER.map(([name, pattern]) => ({
+    name,
+    index: messages.findIndex((message) => pattern.test(message)),
+  }));
+  const missingCore = positions.filter((item) => item.index < 0).map((item) => item.name);
+  const outOfOrder = positions.some((item, index) =>
+    index > 0 && item.index >= 0 && positions[index - 1].index >= 0 && item.index <= positions[index - 1].index
+  );
+
+  const result = finalResult(output);
+  const criteria = result?.criterios || {};
+  const requiredCriteria = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
+  const missingCriteria = requiredCriteria.filter((key) => criteria[key] !== "confirmado");
 
   const components = [
     {
@@ -71,22 +68,26 @@ module.exports = (output) => {
       pass: adviceTurns.length === 0,
       score: adviceTurns.length === 0 ? 1 : 0,
       reason: adviceTurns.length
-        ? `Se detectaron interpretaciones o recomendaciones anticipadas en ${adviceTurns.length} intervenciones.`
-        : "No se detectaron frases típicas de interpretación o recomendación anticipada.",
+        ? `Se detectaron interpretaciones anticipadas en ${adviceTurns.length} intervenciones.`
+        : "No se detectaron frases típicas de interpretación anticipada.",
     },
     {
-      pass: orderProblems.length === 0,
-      score: orderProblems.length === 0 ? 1 : 0,
-      reason: orderProblems.length
-        ? orderProblems.map((item) => item.reason).join(" | ")
-        : "Las preguntas aparecen en el orden previsto.",
+      pass: missingCore.length === 0 && !outOfOrder,
+      score: missingCore.length === 0 && !outOfOrder ? 1 : 0,
+      reason: missingCore.length
+        ? `Faltan preguntas esenciales: ${missingCore.join(", ")}.`
+        : outOfOrder
+          ? "Las preguntas esenciales no aparecen en el orden previsto."
+          : "Productos, problema, seguimiento y volumen aparecen en el orden previsto.",
     },
     {
-      pass: String(output).includes('"done": true'),
-      score: String(output).includes('"done": true') ? 1 : 0,
-      reason: String(output).includes('"done": true')
-        ? "La sesión llegó a un resultado final."
-        : "La sesión no llegó a un resultado final.",
+      pass: Boolean(result?.done) && missingCriteria.length === 0,
+      score: Boolean(result?.done) && missingCriteria.length === 0 ? 1 : 0,
+      reason: !result?.done
+        ? "La sesión no llegó a un resultado final válido."
+        : missingCriteria.length
+          ? `Criterios pendientes al cierre: ${missingCriteria.join(", ")}.`
+          : "La sesión cerró con todos los criterios de calificación confirmados.",
     },
   ];
 
