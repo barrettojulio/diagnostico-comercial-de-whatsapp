@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 import { createSession, type CreateSessionOutputType } from './functions/createSession.functions';
-import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
 export type SystemLevel = NonNullable<QualificationProfile['nivelRecomendado']>;
@@ -263,13 +262,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
     setSavingContactDetails(true);
     setMsgs(nextMessages);
     try {
-      await saveLeadDetails({ data: {
-        sessionId,
-        token,
-        nombresCompletos: updatedDetails.nombresCompletos,
-        whatsApp: updatedDetails.whatsApp,
-        nombreNegocio: updatedDetails.nombreNegocio,
-      } });
       const captureStart = nextMessages.findIndex((message) => message.role === 'assistant' && message.content === 'Antes de generar tu diagnóstico, ayúdame con tu nombre.');
       const captureTranscript = nextMessages.slice(captureStart).map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
       const finalResult: ChatResult = {
