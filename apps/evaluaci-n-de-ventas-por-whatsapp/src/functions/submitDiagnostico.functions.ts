@@ -14,7 +14,7 @@ export const submitDiagnostico = publicFn({
     sessionId: z.string().min(1),
     token: z.string().min(1),
     nombresCompletos: z.string().trim().min(3).max(150),
-    whatsApp: z.string().trim().min(8).max(30),
+    whatsApp: z.string().trim().regex(/^\\+[1-9]\\d{7,14}$/, 'El WhatsApp debe incluir el código de país y tener formato internacional.'),
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
     nombreNegocio: z.string().trim().min(2).max(150),
