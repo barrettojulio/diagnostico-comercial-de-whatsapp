@@ -136,6 +136,7 @@ export default class FernandaConversationProvider {
       let estadoComercial = result.estadoComercial ?? null;
       let datosContactoGuardados = false;
       let leadRegistrado = false;
+      let invalidPhoneRejected = false;
       let persistedSession = result.done
         ? await this.post("/api/getSession", { sessionId: session.sessionId, token: session.token })
         : null;
@@ -149,7 +150,6 @@ export default class FernandaConversationProvider {
           whatsApp: "+593991234567",
           nombreNegocio: "Tienda de Prueba E2E",
         };
-        let invalidPhoneRejected = false;
         try {
           await this.post("/api/saveLeadDetails", {
             sessionId: session.sessionId,
