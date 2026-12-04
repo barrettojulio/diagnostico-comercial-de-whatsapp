@@ -608,7 +608,7 @@ export const qualifyChat = publicFn({
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
-    const willingnessIsAmbiguous = /\b(depende|no se|quizas|tal vez|primero|tendria que|consultar|hablar con|segun el precio|ver el precio)\b/.test(normalizedWillingnessReply);
+    const willingnessIsAmbiguous = /\b(depende|no se|quizas|tal vez|primero quisiera conocer|primero necesito conocer|primero necesito saber|tendria que|consultar|hablar con|segun el precio|ver el precio)\b/.test(normalizedWillingnessReply);
     const explicitChatWillingness = !willingnessIsAmbiguous && (
       /^(?:si|claro|por supuesto)[.! ]*$/u.test(normalizedWillingnessReply)
       || /^(?:si|claro|por supuesto)\b.{0,120}\b(?:invertir|invertiria|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\b/u.test(normalizedWillingnessReply)
