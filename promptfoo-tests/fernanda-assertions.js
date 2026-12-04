@@ -57,7 +57,9 @@ module.exports = (output) => {
   const result = finalResult(output);
   const criteria = result?.criterios || {};
   const requiredCriteria = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
-  const missingCriteria = requiredCriteria.filter((key) => criteria[key] !== "confirmado");
+  const invalidCriteria = requiredCriteria.filter((key) => !["pendiente", "confirmado", "no_cumple"].includes(criteria[key]));
+  const shouldQualify = requiredCriteria.every((key) => criteria[key] === "confirmado");
+  const qualificationConsistent = typeof result?.califica === "boolean" && result.califica === shouldQualify;
 
   const components = [
     {
@@ -89,13 +91,17 @@ module.exports = (output) => {
           : "Productos, problema, seguimiento y volumen aparecen en el orden previsto.",
     },
     {
-      pass: Boolean(result?.done) && missingCriteria.length === 0,
-      score: Boolean(result?.done) && missingCriteria.length === 0 ? 1 : 0,
+      pass: Boolean(result?.done) && invalidCriteria.length === 0 && qualificationConsistent,
+      score: Boolean(result?.done) && invalidCriteria.length === 0 && qualificationConsistent ? 1 : 0,
       reason: !result?.done
         ? "La sesión no llegó a un resultado final válido."
-        : missingCriteria.length
-          ? `Criterios pendientes al cierre: ${missingCriteria.join(", ")}.`
-          : "La sesión cerró con todos los criterios de calificación confirmados.",
+        : invalidCriteria.length
+          ? `Criterios ausentes o inválidos al cierre: ${invalidCriteria.join(", ")}.`
+          : !qualificationConsistent
+            ? "La calificación final no coincide con los criterios confirmados."
+            : shouldQualify
+              ? "La sesión calificó con todos los criterios esenciales confirmados."
+              : "La sesión descartó correctamente el avance porque uno o más criterios siguen pendientes o no cumplen.",
     },
   ];
 
