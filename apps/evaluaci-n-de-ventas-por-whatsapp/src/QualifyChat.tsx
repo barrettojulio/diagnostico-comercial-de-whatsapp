@@ -59,6 +59,9 @@ export type ChatResult = {
   recordId: string;
 };
 
+type PendingChatResult = Omit<ChatResult, 'nombresCompletos' | 'whatsApp' | 'nombreNegocio' | 'recordId'>
+  & Partial<Pick<ChatResult, 'nombresCompletos' | 'whatsApp' | 'nombreNegocio' | 'recordId'>>;
+
 type Msg = { role: 'user' | 'assistant'; content: string };
 type ResponseFeedback = 'like' | 'dislike';
 const isYesNoQuestion = (content: string) => {
@@ -76,7 +79,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
-  const [pendingResult, setPendingResult] = useState<ChatResult | null>(null);
+  const [pendingResult, setPendingResult] = useState<PendingChatResult | null>(null);
   const [contactStep, setContactStep] = useState<number | null>(null);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
@@ -128,7 +131,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             : '';
           return `${speaker}: ${message.content}${feedbackNote}`;
         }).join('\n');
-        const result: ChatResult = {
+        const result: PendingChatResult = {
           etapaDeCompra: etapa,
           califica: r.califica ?? false,
           conversacionDelChat: `${initialContext}\n\n${transcript}`,
@@ -233,7 +236,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             const restoredTranscript = restoredMessages
               .map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`)
               .join('\\n');
-            const restoredResult: ChatResult = {
+            const restoredResult: PendingChatResult = {
               etapaDeCompra: Number(responses.etapa ?? 1),
               califica: true,
               conversacionDelChat: String(responses.conversacionDelChat ?? `${initialContext}\\n\\n${restoredTranscript}`),
@@ -252,7 +255,16 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             };
 
             if (recovered.leadId) {
-              onDone(restoredResult);
+              if (!savedName || !savedPhone || !savedBusiness) {
+                throw new Error('El lead existe, pero no se pudieron recuperar sus datos de contacto.');
+              }
+              onDone({
+                ...restoredResult,
+                nombresCompletos: savedName,
+                whatsApp: savedPhone,
+                nombreNegocio: savedBusiness,
+                recordId: recovered.leadId,
+              });
               setTyping(false);
               return;
             }
