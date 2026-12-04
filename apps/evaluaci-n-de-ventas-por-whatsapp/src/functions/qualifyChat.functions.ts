@@ -594,10 +594,11 @@ export const qualifyChat = publicFn({
     const urgencyEvidence = explicitTimeframe && !urgencyNegated;
     const eligibleSector = profile.sector === 'productos_online'
       || profile.sector === 'productos_local_quiere_online';
-    const dispositionAnswer = String(profile.motivoCalificacion ?? '').toLowerCase();
-    const formDisposition = String(storedResponses.disposicionAInvertir ?? '').toLowerCase();
-    const formDispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition);
-    const modelDispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(dispositionAnswer);
+    const dispositionAnswer = normalizeEvidence(String(profile.motivoCalificacion ?? ''));
+    const formDisposition = normalizeEvidence(String(storedResponses.disposicionAInvertir ?? ''));
+    const pendingDispositionPattern = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber que incluye/;
+    const formDispositionPending = pendingDispositionPattern.test(formDisposition);
+    const modelDispositionPending = pendingDispositionPattern.test(dispositionAnswer);
     const willingnessQuestionIndex = allMessages.findIndex((message) => message.role === 'assistant'
       && /estarías abierto a invertir|estarías dispuesto a invertir/i.test(message.content));
     const willingnessReply = willingnessQuestionIndex >= 0
@@ -610,11 +611,11 @@ export const qualifyChat = publicFn({
     const willingnessIsAmbiguous = /\b(depende|no se|quizas|tal vez|primero|tendria que|consultar|hablar con|segun el precio|ver el precio)\b/.test(normalizedWillingnessReply);
     const explicitChatWillingness = !willingnessIsAmbiguous && (
       /^(?:si|claro|por supuesto)[.! ]*$/u.test(normalizedWillingnessReply)
-      || /^(?:si|claro|por supuesto)\b.{0,120}\b(?:invertir|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\b/u.test(normalizedWillingnessReply)
+      || /^(?:si|claro|por supuesto)\b.{0,120}\b(?:invertir|invertiria|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\b/u.test(normalizedWillingnessReply)
       || /^(?:estoy abierto|estoy dispuesta|estoy dispuesto|invertiria|consideraria invertir)\b/u.test(normalizedWillingnessReply)
     );
-    const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|rechaza invertir|sin intención de invertir/.test(formDisposition)
-      || /rechaza invertir|no está dispuesto a invertir|no quiere invertir|sin intención de invertir/.test(dispositionAnswer);
+    const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no voy a invertir|no tengo intencion de invertir|rechaza invertir|sin intencion de invertir/.test(formDisposition)
+      || /rechaza invertir|no esta dispuesto a invertir|no quiere invertir|no tiene previsto invertir|sin intencion de invertir/.test(dispositionAnswer);
     const dispositionConfirmed = profile.disposicionAInvertir === true
       && (!formDispositionPending || explicitChatWillingness)
       && (!modelDispositionPending || explicitChatWillingness);
