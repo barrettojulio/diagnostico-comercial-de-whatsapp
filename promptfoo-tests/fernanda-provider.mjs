@@ -3,16 +3,18 @@
  * The simulated customer answers according to the meaning of Fernanda's latest question,
  * not according to a fixed turn index.
  */
+// Las intenciones más específicas van primero para evitar que una pregunta
+// sobre urgencia que menciona "seguimiento" se clasifique como followUp.
 const INTENTS = [
   ["products", /qué productos|qué tipo de productos|qué vendes|productos comercializas/i],
-  ["problem", /dificultad|problema|qué.*cuesta|qué.*complica|qué ocurre|qué pasa.*(cliente|consulta|whatsapp)|principal.*(reto|problema)/i],
-  ["followUp", /seguimiento|qué haces.*(pregunta|interesa|compra|cliente|personas)|personas.*preguntan|vuelves a (contactar|escribir)|después.*(pregunta|consulta)|cómo.*(atiendes|gestionas).*(consulta|conversación)/i],
-  ["volume", /cuántas.*(consulta|pregunta|persona|cliente|mensaje)|volumen.*(consulta|mensaje)|por semana|semanal/i],
   ["willingness", /dispuest[oa].*invertir|abiert[oa].*invertir|invertir.*(solución|propuesta)|considerarías.*invertir/i],
   ["budget", /cuánto.*(destina|invierte|presupuesto)|presupuesto.*(herramienta|mejora|año)|dinero.*(destina|herramienta)/i],
   ["authority", /quién.*(decide|aprueba)|decides tú|decisión.*(socio|compartida)|con quién.*(decides|consultas)|tomas.*decisiones|necesitas consultar/i],
-  ["urgency", /plazo|para cuándo|cuándo.*(resolver|solucionar|empezar)|en qué momento|qué tan pronto/i],
+  ["urgency", /plazo|para cuándo|cuándo.*(resolver|solucionar|empezar)|en qué momento|qué tan pronto|próximas semanas|próximos meses|este mes|resolverlo pronto/i],
   ["conversion", /conversión|cuántas.*(compran|terminan en compra|terminan en pedido)|mides.*(compra|pedido)|consultas.*(venta|pedido)/i],
+  ["volume", /cuántas.*(consulta|pregunta|persona|cliente|mensaje)|volumen.*(consulta|mensaje)|por semana|semanal/i],
+  ["followUp", /seguimiento|qué haces.*(pregunta|interesa|compra|cliente|personas)|personas.*preguntan|vuelves a (contactar|escribir)|después.*(pregunta|consulta)|cómo.*(atiendes|gestionas).*(consulta|conversación)/i],
+  ["problem", /dificultad|problema|qué.*cuesta|qué.*complica|qué ocurre|qué pasa.*(cliente|consulta|whatsapp)|principal.*(reto|problema)/i],
   ["organization", /crm|registro|anotas|organizas|sistema.*(chat|consulta)|control.*(conversación|cliente)|lista.*seguimiento/i],
   ["orders", /pedido|entrega|coordina.*venta|proceso.*(pedido|compra)/i],
   ["responseTime", /tiempo.*respuesta|tardas.*(responder|contestar)|demora.*respuesta|rapidez.*atención/i],
