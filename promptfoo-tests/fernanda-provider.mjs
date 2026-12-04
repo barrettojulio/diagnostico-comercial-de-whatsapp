@@ -144,7 +144,7 @@ export default class FernandaConversationProvider {
       }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
 
       return {
-        output: `SESIÓN: ${session.sessionId}\nFORMULARIO: disposición a invertir = ${String(initialAnswers.disposicionAInvertir ?? "No respondida")}\n\n${rendered}\n\nRESULTADO FINAL:\n${finalData}`,
+        output: `ESCENARIO: ${String(vars.scenarioName || "Sin nombre")}\nESTADO ESPERADO: ${String(vars.expectedStatus || "sin definir")}\nSESIÓN: ${session.sessionId}\nFORMULARIO: disposición a invertir = ${String(initialAnswers.disposicionAInvertir ?? "No respondida")}\n\n${rendered}\n\nRESULTADO FINAL:\n${finalData}`,
         metadata: {
           sessionId: session.sessionId,
           done: Boolean(result.done),
