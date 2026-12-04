@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
 import { createSession } from './functions/createSession.functions';
+import { getSession } from './functions/getSession.functions';
 import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 import { submitDiagnostico } from './functions/submitDiagnostico.functions';
 import { getCountryCallingCode, isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
@@ -172,17 +173,125 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
     const startSession = async () => {
       setTyping(true);
       setRequestError(false);
+      const sessionAnswers = {
+        vendePorWhatsApp: formAnswers['vendePorWhatsApp'] ?? '',
+        tipoDeWhatsApp: formAnswers['tipoDeWhatsApp'] ?? '',
+        comoMuestraProductos: formAnswers['comoMuestraProductos'] ?? '',
+        gestionDeConversaciones: formAnswers['gestionDeConversaciones'] ?? '',
+        inversionEnPublicidad: formAnswers['inversionEnPublicidad'] ?? '',
+        disposicionAInvertir: formAnswers['disposicionAInvertir'] ?? '',
+      };
+      const formFingerprint = JSON.stringify(sessionAnswers);
+      const sessionIdKey = 'diag-wa-session-id';
+      const sessionTokenKey = 'diag-wa-session-token';
+      const sessionFormKey = 'diag-wa-session-form';
+
       try {
-        const sessionAnswers = {
-          vendePorWhatsApp: formAnswers['vendePorWhatsApp'] ?? '',
-          tipoDeWhatsApp: formAnswers['tipoDeWhatsApp'] ?? '',
-          comoMuestraProductos: formAnswers['comoMuestraProductos'] ?? '',
-          gestionDeConversaciones: formAnswers['gestionDeConversaciones'] ?? '',
-          inversionEnPublicidad: formAnswers['inversionEnPublicidad'] ?? '',
-          disposicionAInvertir: formAnswers['disposicionAInvertir'] ?? '',
-        };
+        const savedSessionId = window.sessionStorage.getItem(sessionIdKey);
+        const savedToken = window.sessionStorage.getItem(sessionTokenKey);
+        const savedFingerprint = window.sessionStorage.getItem(sessionFormKey);
+
+        if (savedSessionId && savedToken && savedFingerprint === formFingerprint) {
+          try {
+            const recovered = await getSession({ data: { sessionId: savedSessionId, token: savedToken } });
+            if (!mounted) return;
+            setSessionId(recovered.sessionId);
+            setToken(recovered.token);
+            setSessionReady(true);
+            const restoredMessages = recovered.messages as Msg[];
+            setMsgs(restoredMessages);
+
+            if (recovered.estado === 'En proceso') {
+              if (restoredMessages.length === 0) {
+                void ask('', recovered.sessionId, recovered.token, []);
+              } else {
+                setTyping(false);
+              }
+              return;
+            }
+
+            const responses = recovered.responses as Record<string, unknown>;
+            const commercialState = String(responses.estadoComercial ?? '');
+            if (commercialState === 'pendiente' || (!recovered.calificada && commercialState !== 'descartado')) {
+              setCompletionStatus('pending');
+              setFinished(true);
+              setTyping(false);
+              return;
+            }
+            if (commercialState === 'descartado' || !recovered.calificada) {
+              setFinished(true);
+              setTyping(false);
+              onDiscard();
+              return;
+            }
+
+            const savedName = String(responses.nombreProspecto ?? '');
+            const savedPhone = String(responses.whatsappProspecto ?? '');
+            const savedBusiness = String(responses.nombreNegocio ?? '');
+            const restoredProfile = responses.perfil as QualificationProfile | undefined;
+            if (!restoredProfile) throw new Error('No se pudo recuperar el perfil del diagnóstico.');
+            const restoredTranscript = restoredMessages
+              .map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`)
+              .join('\\n');
+            const restoredResult: ChatResult = {
+              etapaDeCompra: Number(responses.etapa ?? 1),
+              califica: true,
+              conversacionDelChat: String(responses.conversacionDelChat ?? `${initialContext}\\n\\n${restoredTranscript}`),
+              diagnostico: Array.isArray(responses.diagnostico) ? responses.diagnostico as string[] : [],
+              recomendaciones: Array.isArray(responses.recomendaciones)
+                ? responses.recomendaciones as ChatResult['recomendaciones']
+                : [],
+              resumenDelLead: String(responses.resumen ?? ''),
+              perfil: restoredProfile,
+              sessionId: recovered.sessionId,
+              token: recovered.token,
+              nombresCompletos: savedName,
+              whatsApp: savedPhone,
+              nombreNegocio: savedBusiness,
+              recordId: recovered.leadId ?? '',
+            };
+
+            if (recovered.leadId) {
+              onDone(restoredResult);
+              setTyping(false);
+              return;
+            }
+
+            setPendingResult(restoredResult);
+            setContactName(savedName);
+            setContactPhone(savedPhone);
+            setContactBusiness(savedBusiness);
+            const parsedSavedPhone = savedPhone ? parsePhoneNumberFromString(savedPhone) : undefined;
+            if (parsedSavedPhone?.country) setContactCountry(parsedSavedPhone.country);
+            setContactStep(savedName && savedPhone && savedBusiness ? 2 : 0);
+            setMsgs([
+              ...restoredMessages,
+              {
+                role: 'assistant',
+                content: savedName && savedPhone && savedBusiness
+                  ? 'Tus datos ya están guardados. Confirma el nombre de tu negocio para completar el registro.'
+                  : 'Antes de entregarte el diagnóstico, necesito confirmar tres datos. Te los pediré uno por uno. ¿Cuáles son tus nombres completos?',
+              },
+            ]);
+            setTyping(false);
+            return;
+          } catch (recoveryError) {
+            console.warn('No se pudo recuperar la sesión guardada; iniciaré una nueva.', recoveryError);
+            window.sessionStorage.removeItem(sessionIdKey);
+            window.sessionStorage.removeItem(sessionTokenKey);
+            window.sessionStorage.removeItem(sessionFormKey);
+          }
+        } else if (savedSessionId || savedToken) {
+          window.sessionStorage.removeItem(sessionIdKey);
+          window.sessionStorage.removeItem(sessionTokenKey);
+          window.sessionStorage.removeItem(sessionFormKey);
+        }
+
         const res = await createSession({ data: { respuestas: sessionAnswers } });
         if (mounted) {
+          window.sessionStorage.setItem(sessionIdKey, res.sessionId);
+          window.sessionStorage.setItem(sessionTokenKey, res.token);
+          window.sessionStorage.setItem(sessionFormKey, formFingerprint);
           setSessionId(res.sessionId);
           setToken(res.token);
           setSessionReady(true);
@@ -190,7 +299,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           void ask('', res.sessionId, res.token, []);
         }
       } catch (error) {
-        console.error('Error al iniciar la sesión del diagnóstico:', error);
+        console.error('Error al iniciar o recuperar la sesión del diagnóstico:', error);
         if (mounted) {
           setRequestError(true);
           setTyping(false);
@@ -306,6 +415,9 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       setContactStep(null);
       setCompletionStatus('qualified');
       setFinished(true);
+      window.sessionStorage.removeItem('diag-wa-session-id');
+      window.sessionStorage.removeItem('diag-wa-session-token');
+      window.sessionStorage.removeItem('diag-wa-session-form');
       onDone({
         ...pendingResult,
         nombresCompletos: contactName.trim(),
