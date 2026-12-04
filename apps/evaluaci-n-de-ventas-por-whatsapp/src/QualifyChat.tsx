@@ -273,12 +273,18 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       const finalPhone = contactPhone.startsWith('+')
         ? contactPhone
         : parsePhoneNumberFromString(contactPhone, contactCountry as CountryCode)?.number ?? contactPhone;
+      const finalMessages: Msg[] = [...msgs,
+        { role: 'user', content: business },
+        { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
+      ];
+      const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
       await saveLeadDetails({ data: {
         sessionId: pendingResult.sessionId,
         token: pendingResult.token,
         nombresCompletos: contactName.trim(),
         whatsApp: finalPhone,
         nombreNegocio: business,
+        conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
       } });
       const lead = await submitDiagnostico({ data: {
         sessionId: pendingResult.sessionId,
@@ -288,11 +294,6 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         nombreNegocio: business,
         origen: typeof window !== 'undefined' ? window.localStorage.getItem('diag-wa-origen') ?? undefined : undefined,
       } });
-      const finalMessages: Msg[] = [...msgs,
-        { role: 'user', content: business },
-        { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
-      ];
-      const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
       setMsgs(finalMessages);
       setContactStep(null);
       setFinished(true);
