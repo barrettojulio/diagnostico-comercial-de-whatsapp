@@ -605,8 +605,10 @@ export const qualifyChat = publicFn({
     const pendingDispositionPattern = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber que incluye/;
     const formDispositionPending = pendingDispositionPattern.test(formDisposition);
     const modelDispositionPending = pendingDispositionPattern.test(dispositionAnswer);
-    const willingnessQuestionIndex = allMessages.findIndex((message) => message.role === 'assistant'
-      && /estarías abierto a invertir|estarías dispuesto a invertir/i.test(message.content));
+    const willingnessQuestionIndex = allMessages.reduce((latest, message, index) =>
+      message.role === 'assistant' && /estarías abierto a invertir|estarías dispuesto a invertir/i.test(message.content)
+        ? index
+        : latest, -1);
     const willingnessReply = willingnessQuestionIndex >= 0
       ? allMessages.slice(willingnessQuestionIndex + 1).find((message) => message.role === 'user')?.content.toLowerCase() ?? ''
       : '';
