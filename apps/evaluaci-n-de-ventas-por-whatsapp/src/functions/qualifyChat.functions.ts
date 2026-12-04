@@ -450,7 +450,7 @@ export const qualifyChat = publicFn({
       : '';
     const normalizedWillingnessReply = willingnessReply
       .normalize('NFD')
-      .replace(/\\p{Diacritic}/gu, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .trim();
     const willingnessIsAmbiguous = /\\b(depende|no se|quizas|tal vez|primero|tendria que|consultar|hablar con|segun el precio|ver el precio)\\b/.test(normalizedWillingnessReply);
     const explicitChatWillingness = !willingnessIsAmbiguous && (
