@@ -164,7 +164,7 @@ export const qualifyChat = publicFn({
         ],
         recomendaciones: [], resumen: 'No elegible: el negocio no vende por WhatsApp.',
         perfil: {
-          sector: 'productos_online', nivelesActuales: [], problemaComercial: false,
+          sector: 'otro', nivelesActuales: [], problemaComercial: false,
           disposicionAInvertir: false, autoridad: false, urgencia: false,
           motivoCalificacion: 'No vende por WhatsApp.',
         },
@@ -190,14 +190,20 @@ export const qualifyChat = publicFn({
 
     const firstProductAnswer = allMessages.find((message) => message.role === 'user')?.content ?? '';
     const earlyDisqualification = classifyEarlyDisqualification(firstProductAnswer);
-    if (earlyDisqualification) {
-      const reply = earlyDisqualification.sector === 'servicios'
+    const explicitInvestmentNoForm = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no tengo intención de invertir/.test(String(storedResponses.disposicionAInvertir ?? '').toLowerCase());
+    const earlyDiscard = earlyDisqualification ?? (firstProductAnswer && explicitInvestmentNoForm
+      ? { sector: 'no_claro' as const, reason: 'El formulario indica que por ahora no tiene previsto invertir.' }
+      : null);
+    if (earlyDiscard) {
+      const reply = earlyDisqualification?.sector === 'servicios'
         ? 'Gracias por aclararlo. Este diagnóstico está dirigido a negocios que venden productos físicos, por lo que tu actividad actual queda fuera de su alcance.'
-        : 'Gracias por aclararlo. Como por ahora no buscas vender tus productos por internet, este diagnóstico no es el adecuado para tu negocio.';
+        : earlyDisqualification?.sector === 'productos_local_sin_interes'
+          ? 'Gracias por aclararlo. Como por ahora no buscas vender tus productos por internet, este diagnóstico no es el adecuado para tu negocio.'
+          : 'Gracias por responder. Como por ahora no tienes previsto invertir, no tiene sentido continuar con la evaluación comercial.';
       const criterios = {
-        sector: 'no_cumple',
+        sector: earlyDisqualification ? 'no_cumple' : 'pendiente',
         problemaComercial: 'pendiente',
-        disposicionAInvertir: 'pendiente',
+        disposicionAInvertir: explicitInvestmentNoForm ? 'no_cumple' : 'pendiente',
         autoridad: 'pendiente',
         urgencia: 'pendiente',
       } as const;
@@ -206,7 +212,7 @@ export const qualifyChat = publicFn({
         ...storedResponses,
         estadoComercial: 'descartado',
         criteriosCalificacion: criterios,
-        motivoEstadoComercial: earlyDisqualification.reason,
+        motivoEstadoComercial: earlyDiscard.reason,
         conversacionDelChat: updatedHistorial,
       });
       await zite.sesionesDeDiagnostico.update({
@@ -227,14 +233,14 @@ export const qualifyChat = publicFn({
         reply, done: true, sessionId: session.id, token: session.tokenDeSesion,
         etapa: 1, califica: false, estadoComercial: 'descartado',
         diagnostico: [
-          earlyDisqualification.reason,
+          earlyDiscard.reason,
           'El diagnóstico de Ecoss Lead está enfocado en procesos de venta online de productos físicos.',
         ],
-        recomendaciones: [], resumen: earlyDisqualification.reason,
+        recomendaciones: [], resumen: earlyDiscard.reason,
         perfil: {
-          sector: earlyDisqualification.sector, nivelesActuales: [],
+          sector: earlyDisqualification?.sector ?? 'no_claro', nivelesActuales: [],
           problemaComercial: false, disposicionAInvertir: false, autoridad: false, urgencia: false,
-          motivoCalificacion: earlyDisqualification.reason,
+          motivoCalificacion: earlyDiscard.reason,
         },
         criterios,
       };
@@ -471,16 +477,25 @@ export const qualifyChat = publicFn({
       || profile.sector === 'productos_local_quiere_online';
     const dispositionAnswer = String(profile.motivoCalificacion ?? '').toLowerCase();
     const formDisposition = String(storedResponses.disposicionAInvertir ?? '').toLowerCase();
-    const dispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition)
-      || /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(dispositionAnswer);
+    const formDispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition);
+    const modelDispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(dispositionAnswer);
+    const willingnessQuestionIndex = allMessages.findIndex((message) => message.role === 'assistant'
+      && /estarías abierto a invertir|estarías dispuesto a invertir/i.test(message.content));
+    const willingnessReply = willingnessQuestionIndex >= 0
+      ? allMessages.slice(willingnessQuestionIndex + 1).find((message) => message.role === 'user')?.content.toLowerCase() ?? ''
+      : '';
+    const explicitChatWillingness = /\bsi\b|\bsí\b|estoy abierto|estoy dispuesta|estoy dispuesto|invertiría|invertiria|sí invertiría|si invertiria/.test(willingnessReply);
     const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|rechaza invertir|sin intención de invertir/.test(formDisposition)
       || /rechaza invertir|no está dispuesto a invertir|no quiere invertir|sin intención de invertir/.test(dispositionAnswer);
+    const dispositionConfirmed = profile.disposicionAInvertir === true
+      && (!formDispositionPending || explicitChatWillingness)
+      && (!modelDispositionPending || explicitChatWillingness);
     const userAnswers = allMessages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase());
     const explicitUrgencyNo = userAnswers.some((answer) => /no es prioridad|sin prisa|no tenemos (?:un )?plazo|no tengo (?:un )?plazo|quizá más adelante|quizas mas adelante|más adelante/.test(answer));
     const criteria = {
       sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
       problemaComercial: profile.problemaComercial === true ? 'confirmado' : profile.problemaComercial === false ? 'no_cumple' : 'pendiente',
-      disposicionAInvertir: profile.disposicionAInvertir === true && !dispositionPending ? 'confirmado' : explicitInvestmentNo ? 'no_cumple' : 'pendiente',
+      disposicionAInvertir: explicitInvestmentNo ? 'no_cumple' : dispositionConfirmed ? 'confirmado' : 'pendiente',
       autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente',
       urgencia: profile.urgencia === true ? 'confirmado' : explicitUrgencyNo ? 'no_cumple' : 'pendiente',
     } as const;
