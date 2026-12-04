@@ -235,11 +235,11 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             if (!restoredProfile) throw new Error('No se pudo recuperar el perfil del diagnóstico.');
             const restoredTranscript = restoredMessages
               .map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`)
-              .join('\\n');
+              .join('\n');
             const restoredResult: PendingChatResult = {
               etapaDeCompra: Number(responses.etapa ?? 1),
               califica: true,
-              conversacionDelChat: String(responses.conversacionDelChat ?? `${initialContext}\\n\\n${restoredTranscript}`),
+              conversacionDelChat: String(responses.conversacionDelChat ?? `${initialContext}\n\n${restoredTranscript}`),
               diagnostico: Array.isArray(responses.diagnostico) ? responses.diagnostico as string[] : [],
               recomendaciones: Array.isArray(responses.recomendaciones)
                 ? responses.recomendaciones as ChatResult['recomendaciones']
