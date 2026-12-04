@@ -70,6 +70,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
+  const [completionStatus, setCompletionStatus] = useState<'pending' | 'qualified' | null>(null);
   const [finishingDiscard, setFinishingDiscard] = useState(false);
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
@@ -137,7 +138,14 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           sessionId: r.sessionId ?? effectiveSessionId,
           token: r.token ?? effectiveToken,
         };
-        if (!result.califica) {
+        if (r.estadoComercial === 'pendiente') {
+          // La evaluación terminó, pero faltan criterios por confirmar.
+          // No es un descarte y tampoco debe iniciar la captura de contacto.
+          setCompletionStatus('pending');
+          setFinished(true);
+          return;
+        }
+        if (r.estadoComercial === 'descartado' || !result.califica) {
           setFinished(true);
           setFinishingDiscard(true);
           await new Promise((resolve) => setTimeout(resolve, 2200));
@@ -296,6 +304,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       } });
       setMsgs(finalMessages);
       setContactStep(null);
+      setCompletionStatus('qualified');
       setFinished(true);
       onDone({
         ...pendingResult,
@@ -334,7 +343,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
               : typing
                 ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
                 : finished
-                  ? 'Diagnóstico listo'
+                  ? completionStatus === 'pending' ? 'Evaluación finalizada' : 'Diagnóstico listo'
                 : <><motion.span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} />Esperando respuesta</>}
           </span>
         </div>
