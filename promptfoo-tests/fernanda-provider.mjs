@@ -9,7 +9,7 @@ const INTENTS = [
   ["products", /qué productos|qué tipo de productos|qué vendes|productos comercializas/i],
   ["willingness", /dispuest[oa].*invertir|abiert[oa].*invertir|invertir.*(solución|propuesta)|considerarías.*invertir/i],
   ["budget", /cuánto.*(destina|invierte|presupuesto)|presupuesto.*(herramienta|mejora|año)|dinero.*(destina|herramienta)/i],
-  ["authority", /quién.*(decide|aprueba|toma la decisión)|quién toma.*decisión|decisión final|decisión.*(socio|compartida)|decides tú|la decisión.*(tomas|tomo|toma)|tomas.*decisiones|tomas tú sola la decisión|decisión de invertir depende|necesitas.*(aprobación|consultar)|aprobación de alguien|tu socio.*(aprobar|decidir)|socio.*(aprueba|decide)/i],
+  ["authority", /quién.*(decide|aprueba|toma la decisión|tiene que aprobar|debe aprobar|participa)|quién toma.*decisión|quién.*(da|da el) visto bueno|decisión final|decisión.*(socio|compartida)|decides tú|lo decides con alguien|la decisión.*(tomas|tomo|toma)|tomas.*decisiones|tomas tú sola la decisión|decisión de invertir depende|necesitas.*(aprobación|consultar|hablarlo)|aprobación de alguien|alguien más.*(decidir|aprobar)|tu socio.*(aprobar|decidir)|socio.*(aprueba|decide)|pareja.*(aprueba|decide)/i],
   ["urgency", /plazo|para cuándo|cuándo.*(resolver|solucionar|empezar)|en qué momento|qué tan pronto|próximas semanas|próximos meses|este mes|resolverlo pronto/i],
   ["conversion", /conversión|cuántas.*(compran|terminan en compra|terminan en pedido)|mides.*(compra|pedido)|consultas.*(venta|pedido)/i],
   ["volume", /cuántas.*(consulta|pregunta|persona|cliente|mensaje)|volumen.*(consulta|mensaje)|por semana|semanal/i],
