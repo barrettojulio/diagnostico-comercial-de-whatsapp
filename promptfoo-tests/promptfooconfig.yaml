@@ -8,10 +8,8 @@ providers:
       baseUrl: "https://ecosslead.zite.so"
 defaultTest:
   assert:
-    - type: contains
-      value: '"done": true'
-    - type: not-contains
-      value: "La simulación terminó antes del cierre"
+    - type: javascript
+      value: file://fernanda-assertions.js
 tests:
   - vars:
       scenarioName: "Ciclismo: muchas consultas y pocas compras"
