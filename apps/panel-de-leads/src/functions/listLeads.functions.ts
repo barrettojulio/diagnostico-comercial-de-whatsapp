@@ -23,16 +23,25 @@ export const listLeads = signedInFn({
     const { records, hasMore } = await zite.diagnosticosWhatsApp.findAll({
       sort: [{ field: 'fecha', direction: 'desc' }], limit: 500, offset: input.offset ?? 0,
     });
-    return { leads: records.map((r) => {
+    const { records: clients } = await zite.clientes.findAll({ limit: 2000 });
+    const clientsById = new Map(clients.map((client) => [client.id, client]));
+    const leads = records.map((r) => {
       const comments = r.comentariosAdicionales ?? '';
-      const businessMatch = comments.match(/(?:^|\n)Nombre del negocio:\s*(.*)/i);
+      const legacyBusinessMatch = comments.match(/(?:^|\n)Nombre del negocio:\s*(.*)/i);
+      const clientId = Array.isArray(r.clientes) ? r.clientes[0] : r.clientes;
+      const client = clientId ? clientsById.get(clientId) : undefined;
       return {
         ...r,
-        nombreNegocio: businessMatch?.[1]?.trim() || undefined,
+        nombresCompletos: client?.nombre || r.nombresCompletos,
+        nombreNegocio: client?.negocio || legacyBusinessMatch?.[1]?.trim() || undefined,
+        whatsApp: client?.whatsApp || r.whatsApp,
+        correo: client?.correo || r.correo,
+        ciudad: client?.ciudad || r.ciudad,
         contactado: !!r.contactado,
         etapaCrm: r.etapaCrm || (r.citaAgendada ? 'Auditoría agendada' : r.contactado ? 'Contactado' : 'Nuevo'),
       };
-    }) as z.infer<typeof lead>[], hasMore };
+    });
+    return { leads: leads as z.infer<typeof lead>[], hasMore };
   });
 
 export type ListLeadsOutputType = Awaited<ReturnType<typeof listLeads>>;
