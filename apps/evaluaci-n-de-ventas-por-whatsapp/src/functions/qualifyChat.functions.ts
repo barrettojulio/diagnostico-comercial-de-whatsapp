@@ -468,7 +468,7 @@ export const qualifyChat = publicFn({
     const estadoComercial = hasDisqualifier ? 'descartado' : allConfirmed ? 'calificado' : 'pendiente';
     const califica = estadoComercial === 'calificado';
     const reply = estadoComercial === 'calificado'
-      ? 'Tu diagnóstico inicial está listo. A continuación podrás revisar los hallazgos y la recomendación prioritaria.'
+      ? 'Tu negocio cumple las condiciones para recibir el diagnóstico inicial. Antes de prepararlo, necesito confirmar tres datos. Te los pediré uno por uno.'
       : estadoComercial === 'pendiente'
         ? 'Gracias por compartir la información de tu negocio. Todavía falta confirmar algunas condiciones para realizar el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.'
         : 'Gracias por compartir la información de tu negocio. Por ahora, no se cumplen las condiciones necesarias para avanzar con el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.';
