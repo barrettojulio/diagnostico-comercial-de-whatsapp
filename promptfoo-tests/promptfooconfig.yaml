@@ -25,6 +25,12 @@ tests:
         - "Unos 250 dólares al año."
         - "Solo yo tomo las decisiones."
         - "Lo antes posible."
+        - "No tengo ese dato medido con exactitud."
+        - "No utilizo otro sistema para organizar los chats."
+        - "Los pedidos se coordinan directamente por WhatsApp."
+        - "No tengo una medición de cuántas consultas terminan en compra."
+        - "Me gustaría tener un proceso más ordenado."
+        - "No hay otro dato importante que agregar."
   - vars:
       scenarioName: "Ropa: consultas por tallas y seguimiento irregular"
       initialAnswers:
@@ -43,6 +49,12 @@ tests:
         - "Normalmente destino unos 100 dólares al año en herramientas."
         - "Yo decido."
         - "Quisiera resolverlo este mes."
+        - "No tengo una cifra exacta de cuántas consultas compran."
+        - "Actualmente no utilizo un CRM."
+        - "Los pedidos se cierran por WhatsApp."
+        - "No he medido cuánto tiempo toma atender cada conversación."
+        - "Me interesa evitar que los clientes se queden sin respuesta."
+        - "Por ahora eso es lo principal."
   - vars:
       scenarioName: "Ferretería: consultas dispersas y proceso manual"
       initialAnswers:
@@ -61,3 +73,9 @@ tests:
         - "Unos 200 dólares al año."
         - "La decisión la tomo con mi socio."
         - "Queremos ordenarlo en las próximas semanas."
+        - "No medimos cuántas consultas terminan en pedidos."
+        - "No utilizamos un CRM actualmente."
+        - "Los pedidos se coordinan por WhatsApp y llamadas."
+        - "No tenemos una medición del tiempo de respuesta."
+        - "Queremos evitar perder conversaciones y oportunidades."
+        - "No tengo más información por ahora."
