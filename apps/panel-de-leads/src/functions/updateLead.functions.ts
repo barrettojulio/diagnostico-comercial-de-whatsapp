@@ -48,20 +48,11 @@ export const updateLead = signedInFn({
     nombreNegocio: z.string().trim().min(2).max(150).optional(),
   }))
   .handler(async ({ data: input }) => {
-    const { id, nombreNegocio, ...fields } = input;
-    const needsCurrentRecord = fields.etapaCrm !== undefined || nombreNegocio !== undefined;
+    const { id, nombreNegocio, nombresCompletos, ...fields } = input;
+    const needsCurrentRecord = fields.etapaCrm !== undefined || nombreNegocio !== undefined || nombresCompletos !== undefined;
     const current = needsCurrentRecord ? await zite.diagnosticosWhatsApp.findOne({ id }) : undefined;
     if (needsCurrentRecord && !current) throw new Error('No encontré el lead que intentas actualizar.');
-    const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
-    if (nombreNegocio !== undefined) {
-      const existingComments = current?.comentariosAdicionales ?? '';
-      const withoutBusiness = existingComments
-        .split('\n')
-        .filter((line) => !/^\s*Nombre del negocio:/i.test(line))
-        .join('\n')
-        .trim();
-      record.comentariosAdicionales = [withoutBusiness, `Nombre del negocio: ${nombreNegocio.trim()}`].filter(Boolean).join('\n');
-    }
+    const record = Object.fromEntries(Object.entries({ ...fields, ...(nombresCompletos !== undefined ? { nombresCompletos } : {}) }).filter(([, v]) => v !== undefined));
     if (fields.etapaCrm && fields.etapaCrm !== 'Nuevo' && fields.etapaCrm !== 'Perdido') record.contactado = true;
     const before = fields.etapaCrm ? current : undefined;
     const markingWon = fields.etapaCrm === 'Ganado';
@@ -75,6 +66,36 @@ export const updateLead = signedInFn({
     const alreadySent = markingWon ? await purchaseWasSent(id) : false;
 
     await zite.diagnosticosWhatsApp.update({ id, record });
+
+    // Mantener sincronizados los datos editados en el registro Clientes vinculado.
+    const linkedClientValue = current?.clientes;
+    let linkedClientId = Array.isArray(linkedClientValue) ? linkedClientValue[0] : linkedClientValue;
+    if (nombreNegocio !== undefined || nombresCompletos !== undefined) {
+      if (linkedClientId) {
+        await zite.clientes.update({
+          id: linkedClientId,
+          record: {
+            ...(nombreNegocio !== undefined ? { negocio: nombreNegocio.trim() } : {}),
+            ...(nombresCompletos !== undefined ? { nombre: nombresCompletos.trim() } : {}),
+          },
+        });
+      } else {
+        const legacyBusiness = (current?.comentariosAdicionales ?? '').match(/(?:^|\\n)Nombre del negocio:\\s*(.*)/i)?.[1]?.trim();
+        const client = await zite.clientes.create({
+          record: {
+            nombre: nombresCompletos?.trim() || current?.nombresCompletos || null,
+            negocio: nombreNegocio?.trim() || legacyBusiness || null,
+            whatsApp: current?.whatsApp || null,
+            correo: current?.correo || null,
+            ciudad: current?.ciudad || null,
+            estado: 'Prospecto',
+            origen: current?.origen || null,
+          },
+        });
+        linkedClientId = client.id;
+        await zite.diagnosticosWhatsApp.update({ id, record: { clientes: linkedClientId } });
+      }
+    }
     if (fields.etapaCrm && before?.etapaCrm !== fields.etapaCrm) {
       await zite.actividadLeads.create({ record: { lead: [id], tipo: 'Cambio de etapa', nota: `Movido a "${fields.etapaCrm}"` } });
     }
