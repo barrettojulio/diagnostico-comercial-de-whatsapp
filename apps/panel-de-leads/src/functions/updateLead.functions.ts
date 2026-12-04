@@ -80,7 +80,7 @@ export const updateLead = signedInFn({
           },
         });
       } else {
-        const legacyBusiness = (current?.comentariosAdicionales ?? '').match(/(?:^|\\n)Nombre del negocio:\\s*(.*)/i)?.[1]?.trim();
+        const legacyBusiness = (current?.comentariosAdicionales ?? '').match(/(?:^|\n)Nombre del negocio:\s*(.*)/i)?.[1]?.trim();
         const client = await zite.clientes.create({
           record: {
             nombre: nombresCompletos?.trim() || current?.nombresCompletos || null,
