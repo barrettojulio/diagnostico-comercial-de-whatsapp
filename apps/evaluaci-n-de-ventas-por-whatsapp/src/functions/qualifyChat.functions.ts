@@ -615,13 +615,15 @@ export const qualifyChat = publicFn({
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
     const willingnessIsAmbiguous = /\b(depende|no se|quizas|tal vez|primero quisiera conocer|primero necesito conocer|primero necesito saber|tendria que|consultar|hablar con|segun el precio|ver el precio)\b/.test(normalizedWillingnessReply);
-    const explicitChatWillingness = !willingnessIsAmbiguous && (
+    const explicitChatWillingnessNo = /no (?:podria|puedo) invertir|no estoy dispuest[oa] a invertir|no quiero invertir|no voy a invertir|no invertiria|no tengo previsto invertir|sin intencion de invertir/.test(normalizedWillingnessReply);
+    const explicitChatWillingness = !willingnessIsAmbiguous && !explicitChatWillingnessNo && (
       /^(?:si|claro|por supuesto)[.! ]*$/u.test(normalizedWillingnessReply)
       || /^(?:si|claro|por supuesto)\b.{0,120}\b(?:invertir|invertiria|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\b/u.test(normalizedWillingnessReply)
       || /^(?:estoy abierto|estoy dispuesta|estoy dispuesto|invertiria|consideraria invertir)\b/u.test(normalizedWillingnessReply)
     );
-    const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no voy a invertir|no tengo intencion de invertir|rechaza invertir|sin intencion de invertir/.test(formDisposition)
-      || /rechaza invertir|no esta dispuesto a invertir|no quiere invertir|no tiene previsto invertir|sin intencion de invertir/.test(dispositionAnswer);
+    const explicitInvestmentNo = explicitChatWillingnessNo
+      || /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|no voy a invertir|no tengo intencion de invertir|rechaza invertir|sin intencion de invertir/.test(formDisposition)
+      || /rechaza invertir|no esta dispuesto a invertir|no quiere invertir|no tiene previsto invertir|no tiene intencion de invertir|sin intencion de invertir/.test(dispositionAnswer);
     const dispositionConfirmed = profile.disposicionAInvertir === true
       && (!formDispositionPending || explicitChatWillingness)
       && (!modelDispositionPending || explicitChatWillingness);
