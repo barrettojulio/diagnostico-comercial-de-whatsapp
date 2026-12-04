@@ -38,7 +38,7 @@ export const createSession = publicFn({
         estado: 'En proceso',
         fechaDeExpiracion: expires,
         historialDeConversacion: '',
-        respuestasDelUsuario: JSON.stringify(input.respuestas),
+        respuestasDelUsuario: JSON.stringify({ ...input.respuestas, estadoComercial: 'en_proceso' }),
         calificada: false,
         criterioSectorElegible: false,
         criterioProblemaComercial: false,
