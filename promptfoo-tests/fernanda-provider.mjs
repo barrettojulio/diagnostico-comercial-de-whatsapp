@@ -245,6 +245,7 @@ export default class FernandaConversationProvider {
         numeroInvalidoRechazado: result.califica === true ? invalidPhoneRejected : null,
         criteriosPersistidos: persistedSession?.responses?.criteriosCalificacion ?? null,
         leadIdPersistido: persistedSession?.leadId ?? null,
+        reintentosIdempotentesComprobados: idempotencyChecks,
       }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
 
       return {
