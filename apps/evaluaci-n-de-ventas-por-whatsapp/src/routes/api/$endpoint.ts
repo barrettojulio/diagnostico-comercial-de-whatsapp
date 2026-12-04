@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { anyone } from 'zitejs/start';
 import { classicAnswers, classicHandlers } from '../../lib/classicApi';
 import { bookSlot } from '../../functions/bookSlot.functions';
+import { createSession } from '../../functions/createSession.functions';
 import { getSlots } from '../../functions/getSlots.functions';
 import { qualifyChat } from '../../functions/qualifyChat.functions';
 import { submitDiagnostico } from '../../functions/submitDiagnostico.functions';
@@ -9,6 +10,7 @@ import { submitDiagnostico } from '../../functions/submitDiagnostico.functions';
 // Classic's /api/<id> URLs, for callers outside the app. Outside callers reach the publicFn ones; a signedInFn
 // answers only the app's own pages. Delete this file and src/lib/classicApi.ts once nothing calls them.
 const functions = {
+  createSession,
   bookSlot,
   getSlots,
   qualifyChat,
