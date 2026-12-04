@@ -266,11 +266,11 @@ export default function App() {
       const res = await submitDiagnostico({ data: {
         sessionId: final.sessionId ?? '',
         token: final.token ?? '',
-        nombresCompletos: rest.nombresCompletos ?? undefined,
-        whatsApp: rest.whatsApp ?? undefined,
+        nombresCompletos: contactName,
+        whatsApp: contactWhatsApp,
         correo: rest.correo ?? undefined,
         ciudad: rest.ciudad ?? undefined,
-        nombreNegocio: rest.nombreNegocio ?? undefined,
+        nombreNegocio: businessName,
         comentariosAdicionales: rest.comentariosAdicionales ?? undefined,
         origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
       } });
