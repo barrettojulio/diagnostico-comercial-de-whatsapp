@@ -25,7 +25,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   <div className="space-y-1 border-t pt-4"><h3 className="text-sm font-semibold">{title}</h3>{children}</div>
 );
 
-export type LeadPatch = { etapaCrm?: string; proximoSeguimiento?: string | null; valorEstimado?: number | null };
+export type LeadPatch = { etapaCrm?: string; proximoSeguimiento?: string | null; valorEstimado?: number | null; nombresCompletos?: string; nombreNegocio?: string };
 
 export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityKey, onBookingConfirmed }: {
   lead: Lead | null;
@@ -111,6 +111,19 @@ export default function LeadSheet({ lead, onClose, onUpdate, onDelete, activityK
                   onBlur={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); if (v !== (lead.valorEstimado ?? null)) onUpdate(lead, { valorEstimado: v }); }} />
                 <p className="text-[11px] text-muted-foreground">Registraremos una estimación; al marcar Ganado confirmarás el monto real.</p></div>
             </div>
+            <Section title="Datos del cliente">
+              <div className="space-y-1.5">
+                <label htmlFor="lead-full-name" className="text-xs font-medium text-muted-foreground">Nombre del cliente</label>
+                <Input id="lead-full-name" key={`${lead.id}-name-${lead.nombresCompletos ?? ''}`} defaultValue={lead.nombresCompletos ?? ''} maxLength={150}
+                  onBlur={(e) => { const value = e.target.value.trim(); if (value.length >= 3 && value !== (lead.nombresCompletos ?? '')) onUpdate(lead, { nombresCompletos: value }); }} />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="lead-business-name" className="text-xs font-medium text-muted-foreground">Nombre del negocio</label>
+                <Input id="lead-business-name" key={`${lead.id}-business-${lead.nombreNegocio ?? ''}`} defaultValue={lead.nombreNegocio ?? ''} maxLength={150}
+                  onBlur={(e) => { const value = e.target.value.trim(); if (value.length >= 2 && value !== (lead.nombreNegocio ?? '')) onUpdate(lead, { nombreNegocio: value }); }} />
+              </div>
+              <p className="text-[11px] text-muted-foreground">Los cambios se guardan al salir de cada campo.</p>
+            </Section>
             <Section title="Pago y pre-reserva">
               {pendingLoading ? <p className="text-sm text-muted-foreground">Estoy consultando el estado del pago…</p>
                 : pendingError ? <p role="alert" className="text-sm text-destructive">{pendingError}</p>
