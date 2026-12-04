@@ -89,11 +89,14 @@ export const submitDiagnostico = publicFn({
       throw new Error('No hay disposición confirmada para invertir.');
     }
 
-    // 8. Evitar guardados duplicados: la sesión no debe tener lead asignado previamente
+    // 8. Hacer idempotente el registro: si el lead ya quedó vinculado a esta sesión,
+    // devolver el mismo registro en lugar de crear un duplicado ante un reintento.
     const existingLeadValue = session.leadAsociado;
     const existingLeadId = Array.isArray(existingLeadValue) ? existingLeadValue[0] : existingLeadValue;
     if (existingLeadId) {
-      throw new Error('Este diagnóstico ya fue registrado previamente.');
+      const existingLead = await zite.diagnosticosWhatsApp.findOne({ id: existingLeadId });
+      if (!existingLead) throw new Error('La sesión tiene un lead vinculado que no se pudo recuperar.');
+      return { success: true, id: existingLeadId, estadoComercial: 'proceso_confirmado' as const };
     }
 
     // 9. Crear el registro de diagnóstico usando datos del servidor y el formulario de contacto
