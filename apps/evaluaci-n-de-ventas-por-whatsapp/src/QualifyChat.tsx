@@ -297,7 +297,11 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             setTyping(false);
             return;
           } catch (recoveryError) {
-            console.warn('No se pudo recuperar la sesión guardada; iniciaré una nueva.', recoveryError);
+            const recoveryMessage = recoveryError instanceof Error ? recoveryError.message : String(recoveryError);
+            if (!/expirad|sesión no encontrada|sesion no encontrada|token de sesión inválido|token de sesion invalido/i.test(recoveryMessage)) {
+              throw recoveryError;
+            }
+            console.warn('La sesión guardada ya no es válida; iniciaré una nueva.', recoveryError);
             window.sessionStorage.removeItem(sessionIdKey);
             window.sessionStorage.removeItem(sessionTokenKey);
             window.sessionStorage.removeItem(sessionFormKey);
