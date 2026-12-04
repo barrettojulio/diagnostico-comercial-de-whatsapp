@@ -4,7 +4,7 @@ import { zite } from 'zitejs/db';
 
 const lead = z.object({
   id: z.string(), numero: z.number().optional(), fecha: z.string().optional(),
-  nombresCompletos: z.string().optional(), whatsApp: z.string().optional(), correo: z.string().optional(), ciudad: z.string().optional(),
+  nombresCompletos: z.string().optional(), nombreNegocio: z.string().optional(), whatsApp: z.string().optional(), correo: z.string().optional(), ciudad: z.string().optional(),
   etapaDeCompra: z.number().optional(), califica: z.boolean().optional(), contactado: z.boolean().optional(),
   origen: z.string().optional(), citaAgendada: z.string().optional(),
   resumenDelLead: z.string().optional(), diagnosticoPersonalizado: z.string().optional(), conversacionDelChat: z.string().optional(),
@@ -23,11 +23,16 @@ export const listLeads = signedInFn({
     const { records, hasMore } = await zite.diagnosticosWhatsApp.findAll({
       sort: [{ field: 'fecha', direction: 'desc' }], limit: 500, offset: input.offset ?? 0,
     });
-    return { leads: records.map((r) => ({
-      ...r,
-      contactado: !!r.contactado,
-      etapaCrm: r.etapaCrm || (r.citaAgendada ? 'Auditoría agendada' : r.contactado ? 'Contactado' : 'Nuevo'),
-    })) as z.infer<typeof lead>[], hasMore };
+    return { leads: records.map((r) => {
+      const comments = r.comentariosAdicionales ?? '';
+      const businessMatch = comments.match(/(?:^|\\n)Nombre del negocio:\\s*(.*)/i);
+      return {
+        ...r,
+        nombreNegocio: businessMatch?.[1]?.trim() || undefined,
+        contactado: !!r.contactado,
+        etapaCrm: r.etapaCrm || (r.citaAgendada ? 'Auditoría agendada' : r.contactado ? 'Contactado' : 'Nuevo'),
+      };
+    }) as z.infer<typeof lead>[], hasMore };
   });
 
 export type ListLeadsOutputType = Awaited<ReturnType<typeof listLeads>>;
