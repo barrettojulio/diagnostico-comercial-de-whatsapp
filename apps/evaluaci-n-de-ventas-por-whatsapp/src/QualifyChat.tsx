@@ -146,7 +146,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
         }
         setPendingResult(result);
         setContactStep(0);
-        setMsgs([...all, { role: 'assistant', content: 'Antes de entregarte el diagnóstico, necesito confirmar tres datos. Te los pediré uno por uno.\n\nDato 1 de 3: ¿Cuáles son tus nombres completos?' }]);
+        setMsgs([...all, { role: 'assistant', content: 'Antes de entregarte el diagnóstico, necesito confirmar tres datos. Te los pediré uno por uno. ¿Cuáles son tus nombres completos?' }]);
       }
     } catch (error) {
       // Conserva el historial y la respuesta del usuario para que pueda reintentar.
@@ -243,7 +243,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       if (value.length < 3) return setContactError('Escribe tus nombres y apellidos completos.');
       setMsgs((current) => [...current,
         { role: 'user', content: value },
-        { role: 'assistant', content: 'Gracias.\n\nDato 2 de 3: ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y luego escribe tu número.' },
+        { role: 'assistant', content: 'Gracias. ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y luego escribe tu número.' },
       ]);
       setContactStep(1);
       return;
@@ -258,7 +258,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       setContactPhone(e164);
       setMsgs((current) => [...current,
         { role: 'user', content: e164 },
-        { role: 'assistant', content: 'Perfecto.\n\nDato 3 de 3: ¿Cómo se llama tu negocio?' },
+        { role: 'assistant', content: 'Perfecto. ¿Cómo se llama tu negocio?' },
       ]);
       setContactStep(2);
       return;
@@ -402,29 +402,39 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           </div>
         )}
         {contactStep !== null && !finished && (
-          <form onSubmit={submitContactAnswer} className="space-y-3 border-t p-3">
-            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>Confirmación de datos</span><span>Dato {contactStep + 1} de 3</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((contactStep + 1) / 3) * 100}%` }} /></div>
-            <p className="text-xs text-muted-foreground">Usaremos estos datos para registrar tu diagnóstico y contactarte sobre este proceso.</p>
-            {contactStep === 0 && (
-              <input autoFocus value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={150} placeholder="Nombres y apellidos" className="h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
-            )}
-            {contactStep === 1 && (
-              <div className="flex gap-2">
-                <CountryCodePicker value={contactCountry} onChange={setContactCountry} />
-                <input autoFocus value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} maxLength={25} type="tel" inputMode="tel" placeholder="Número de WhatsApp" className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+          <form onSubmit={submitContactAnswer} className="border-t bg-muted/20 p-3">
+            <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-foreground">Confirmación de datos</span>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Dato {contactStep + 1} de 3</span>
               </div>
-            )}
-            {contactStep === 2 && (
-              <input autoFocus value={contactBusiness} onChange={(e) => setContactBusiness(e.target.value)} maxLength={150} placeholder="Nombre del negocio" className="h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
-            )}
-            {contactError && <p role="alert" className="text-sm text-destructive">{contactError}</p>}
-            <button type="submit" disabled={contactSaving || (contactStep === 0 ? !contactName.trim() : contactStep === 1 ? !contactPhone.trim() : !contactBusiness.trim())} className="flex h-11 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">
-              {contactSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando datos…</> : contactStep === 2 ? 'Confirmar y ver mi diagnóstico' : 'Continuar'}
-              {!contactSaving && <Send className="ml-2 h-4 w-4" />}
-            </button>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${((contactStep + 1) / 3) * 100}%` }} />
+              </div>
+              <p className="text-xs text-muted-foreground">Usaremos estos datos para registrar tu diagnóstico y contactarte sobre este proceso.</p>
+              <div className="space-y-2">
+                {contactStep === 0 && <>
+                  <label htmlFor="contact-full-name" className="text-sm font-medium">Nombres completos</label>
+                  <input id="contact-full-name" autoFocus value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={150} placeholder="Ej. María Fernanda López" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+                </>}
+                {contactStep === 1 && <>
+                  <label htmlFor="contact-whatsapp" className="text-sm font-medium">Número de WhatsApp</label>
+                  <div className="flex gap-2">
+                    <CountryCodePicker value={contactCountry} onChange={setContactCountry} />
+                    <input id="contact-whatsapp" autoFocus value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} maxLength={25} type="tel" inputMode="tel" placeholder="Ej. 99 123 4567" className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+                  </div>
+                </>}
+                {contactStep === 2 && <>
+                  <label htmlFor="contact-business-name" className="text-sm font-medium">Nombre del negocio</label>
+                  <input id="contact-business-name" autoFocus value={contactBusiness} onChange={(e) => setContactBusiness(e.target.value)} maxLength={150} placeholder="Ej. Tienda deportiva" className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+                </>}
+              </div>
+              {contactError && <p role="alert" className="text-sm text-destructive">{contactError}</p>}
+              <button type="submit" disabled={contactSaving || (contactStep === 0 ? !contactName.trim() : contactStep === 1 ? !contactPhone.trim() : !contactBusiness.trim())} className="flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-50">
+                {contactSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando datos…</> : contactStep === 2 ? 'Confirmar y ver mi diagnóstico' : 'Continuar'}
+                {!contactSaving && <Send className="ml-2 h-4 w-4" />}
+              </button>
+            </div>
           </form>
         )}
         {showQuickReplies && (
