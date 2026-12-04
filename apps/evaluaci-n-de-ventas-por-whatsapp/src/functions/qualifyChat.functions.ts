@@ -491,13 +491,13 @@ export const qualifyChat = publicFn({
       && (!formDispositionPending || explicitChatWillingness)
       && (!modelDispositionPending || explicitChatWillingness);
     const userAnswers = allMessages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase());
-    const explicitUrgencyNo = userAnswers.some((answer) => /no es prioridad|sin prisa|no tenemos (?:un )?plazo|no tengo (?:un )?plazo|quizá más adelante|quizas mas adelante|más adelante/.test(answer));
+    const explicitNoProblem = userAnswers.some((answer) => /no tengo problemas|no hay problemas|no necesito mejorar|no tengo dificultades/.test(answer));
     const criteria = {
       sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
-      problemaComercial: profile.problemaComercial === true ? 'confirmado' : profile.problemaComercial === false ? 'no_cumple' : 'pendiente',
+      problemaComercial: profile.problemaComercial === true ? 'confirmado' : explicitNoProblem ? 'no_cumple' : 'pendiente',
       disposicionAInvertir: explicitInvestmentNo ? 'no_cumple' : dispositionConfirmed ? 'confirmado' : 'pendiente',
       autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente',
-      urgencia: profile.urgencia === true ? 'confirmado' : explicitUrgencyNo ? 'no_cumple' : 'pendiente',
+      urgencia: profile.urgencia === true ? 'confirmado' : 'pendiente',
     } as const;
     const hasDisqualifier = Object.values(criteria).some((value) => value === 'no_cumple');
     const allConfirmed = Object.values(criteria).every((value) => value === 'confirmado');
