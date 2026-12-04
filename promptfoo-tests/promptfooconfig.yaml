@@ -1,92 +1,358 @@
-description: "Pruebas conversacionales completas de Fernanda"
-prompts:
-  - "{{scenarioName}}"
-providers:
-  - id: file://./fernanda-provider.mjs
-    label: "Fernanda - Ecoss Lead (sesión real)"
-    config:
-      baseUrl: "https://ecosslead.zite.so"
-defaultTest:
-  assert:
-    - type: javascript
-      value: file://fernanda-assertions.js
-tests:
-  - vars:
-      scenarioName: "Ciclismo: muchas consultas y pocas compras"
-      customerProfile:
-        products: "Vendo productos de ciclismo."
-        problem: "Muchas personas preguntan y no compran."
-        followUp: "No hago seguimiento tan seguido, solo cuando me acuerdo."
-        volume: "Unas 20 consultas por semana."
-        willingness: "Sí, estaría dispuesto a invertir si la propuesta encaja."
-        budget: "Unos 250 dólares al año para herramientas o mejoras."
-        authority: "Solo yo tomo las decisiones."
-        urgency: "Lo antes posible."
-        conversion: "No tengo ese dato medido con exactitud."
-        organization: "No utilizo otro sistema para organizar los chats."
-        orders: "Los pedidos se coordinan directamente por WhatsApp."
-        responseTime: "No tengo una medición del tiempo de respuesta."
-        goal: "Me gustaría tener un proceso más ordenado."
-        additional: "No hay otro dato importante que agregar."
-      initialAnswers:
-        vendePorWhatsApp: "Sí"
-        tipoDeWhatsApp: "WhatsApp Business"
-        comoMuestraProductos: "Catálogo de WhatsApp."
-        gestionDeConversaciones: "Yo atiendo todo."
-        inversionEnPublicidad: "No invierto actualmente."
-        disposicionAInvertir: "Sí, estoy dispuesto a invertir."
-      repliesJson: >-
-        ["Vendo productos de ciclismo.","Muchas personas preguntan y no compran.","No hago seguimiento tan seguido, solo cuando me acuerdo.","Unas 20 preguntas por semana.","Sí, estaría dispuesto a invertir si la propuesta encaja.","Unos 250 dólares al año.","Solo yo tomo las decisiones.","Lo antes posible.","No tengo ese dato medido con exactitud.","No utilizo otro sistema para organizar los chats.","Los pedidos se coordinan directamente por WhatsApp.","No tengo una medición de cuántas consultas terminan en compra.","Me gustaría tener un proceso más ordenado.","No hay otro dato importante que agregar."]
-  - vars:
-      scenarioName: "Ropa: consultas por tallas y seguimiento irregular"
-      customerProfile:
-        products: "Vendo ropa para mujer."
-        problem: "Me preguntan por tallas y disponibilidad, pero muchas conversaciones se quedan ahí."
-        followUp: "A veces les escribo después, pero no tengo un orden."
-        volume: "No llevo un registro exacto de las consultas."
-        willingness: "Sí, si la solución se ajusta a mi negocio estaría abierta a invertir."
-        budget: "Normalmente destino unos 100 dólares al año en herramientas."
-        authority: "Yo decido."
-        urgency: "Quisiera resolverlo este mes."
-        conversion: "No tengo una cifra exacta de cuántas consultas compran."
-        organization: "Actualmente no utilizo un CRM."
-        orders: "Los pedidos se cierran por WhatsApp."
-        responseTime: "No he medido cuánto tiempo toma atender cada conversación."
-        goal: "Me interesa evitar que los clientes se queden sin respuesta."
-        additional: "Por ahora eso es lo principal."
-      initialAnswers:
-        vendePorWhatsApp: "Sí"
-        tipoDeWhatsApp: "WhatsApp Business"
-        comoMuestraProductos: "Envío fotos y precios."
-        gestionDeConversaciones: "Yo atiendo todo."
-        inversionEnPublicidad: "Entre $150 y $500"
-        disposicionAInvertir: "Primero quisiera conocer la propuesta."
-      repliesJson: >-
-        ["Vendo ropa para mujer.","Me preguntan por tallas y disponibilidad, pero muchas conversaciones se quedan ahí.","A veces les escribo después, pero no tengo un orden.","No llevo un registro exacto.","Sí, si la solución se ajusta a mi negocio estaría abierta a invertir.","Normalmente destino unos 100 dólares al año en herramientas.","Yo decido.","Quisiera resolverlo este mes.","No tengo una cifra exacta de cuántas consultas compran.","Actualmente no utilizo un CRM.","Los pedidos se cierran por WhatsApp.","No he medido cuánto tiempo toma atender cada conversación.","Me interesa evitar que los clientes se queden sin respuesta.","Por ahora eso es lo principal."]
-  - vars:
-      scenarioName: "Ferretería: consultas dispersas y proceso manual"
-      customerProfile:
-        products: "Vendo herramientas y artículos de ferretería."
-        problem: "Recibo consultas, pero se me mezclan con los pedidos."
-        followUp: "Busco los chats y respondo cuando tengo tiempo."
-        volume: "Unas 30 consultas por semana."
-        willingness: "Sí, estoy dispuesto a invertir si la solución encaja."
-        budget: "Unos 200 dólares al año para herramientas o mejoras."
-        authority: "La decisión la tomo con mi socio."
-        authorityFollowUp: "Sí, mi socio también debe aprobar la inversión y participará en la evaluación.",
-        urgency: "Queremos ordenarlo en las próximas semanas."
-        conversion: "No medimos cuántas consultas terminan en pedidos."
-        organization: "No utilizamos un CRM actualmente."
-        orders: "Los pedidos se coordinan por WhatsApp y llamadas."
-        responseTime: "No tenemos una medición del tiempo de respuesta."
-        goal: "Queremos evitar perder conversaciones y oportunidades."
-        additional: "No tengo más información por ahora."
-      initialAnswers:
-        vendePorWhatsApp: "Sí"
-        tipoDeWhatsApp: "WhatsApp Business"
-        comoMuestraProductos: "Utilizo varias opciones."
-        gestionDeConversaciones: "No tengo un proceso organizado."
-        inversionEnPublicidad: "Menos de $150"
-        disposicionAInvertir: "Sí, estoy dispuesto a invertir."
-      repliesJson: >-
-        ["Vendo herramientas y artículos de ferretería.","Recibo consultas, pero se me mezclan con los pedidos.","Busco los chats y respondo cuando tengo tiempo.","No tengo una lista para dar seguimiento.","Unas 30 consultas por semana.","Unos 200 dólares al año.","La decisión la tomo con mi socio.","Queremos ordenarlo en las próximas semanas.","No medimos cuántas consultas terminan en pedidos.","No utilizamos un CRM actualmente.","Los pedidos se coordinan por WhatsApp y llamadas.","No tenemos una medición del tiempo de respuesta.","Queremos evitar perder conversaciones y oportunidades.","No tengo más información por ahora."]
+{
+  "description": "Batería ampliada de pruebas conversacionales y de clasificación comercial de Fernanda",
+  "prompts": [
+    "{{scenarioName}}"
+  ],
+  "providers": [
+    {
+      "id": "file://./fernanda-provider.mjs",
+      "label": "Fernanda - Ecoss Lead (sesión real)",
+      "config": {
+        "baseUrl": "https://ecosslead.zite.so"
+      }
+    }
+  ],
+  "defaultTest": {
+    "assert": [
+      {
+        "type": "javascript",
+        "value": "file://fernanda-assertions.js"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "vars": {
+        "scenarioName": "Ciclismo: consultas sin compra",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Vendo productos de ciclismo.",
+          "problem": "Muchas personas preguntan y no compran.",
+          "followUp": "No hago seguimiento tan seguido, solo cuando me acuerdo.",
+          "volume": "Unas 20 consultas por semana.",
+          "willingness": "Sí, invertiría si la propuesta encaja.",
+          "budget": "Unos 250 dólares al año.",
+          "authority": "Solo yo tomo las decisiones.",
+          "urgency": "Lo antes posible."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Ropa: disposición pendiente en formulario",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Vendo ropa para mujer.",
+          "problem": "Me preguntan por tallas y disponibilidad, pero no concretan.",
+          "followUp": "A veces les escribo después, sin orden.",
+          "volume": "No llevo un registro exacto.",
+          "willingness": "Sí, si la solución se ajusta a mi negocio estaría abierta a invertir.",
+          "budget": "Unos 100 dólares al año.",
+          "authority": "Yo decido.",
+          "urgency": "Quisiera resolverlo este mes."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Primero quisiera conocer la propuesta."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Ferretería: socio aprueba y participa",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Vendo herramientas y artículos de ferretería.",
+          "problem": "Las consultas se mezclan con los pedidos.",
+          "followUp": "Busco los chats y respondo cuando puedo.",
+          "volume": "Unas 30 consultas por semana.",
+          "budget": "Unos 200 dólares al año.",
+          "authority": "La decisión la tomo con mi socio.",
+          "authorityFollowUp": "Sí, mi socio también debe aprobar la inversión y participará en la evaluación.",
+          "urgency": "Queremos ordenarlo en las próximas semanas."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Ferretería: socio no ha confirmado aprobación",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo herramientas y artículos de ferretería.",
+          "problem": "Las consultas se mezclan con los pedidos.",
+          "followUp": "Busco los chats cuando tengo tiempo.",
+          "volume": "Unas 30 consultas por semana.",
+          "budget": "Unos 200 dólares al año.",
+          "authority": "La decisión la tomo con mi socio.",
+          "authorityFollowUp": "Todavía no sé si mi socio aprobaría la inversión.",
+          "urgency": "Queremos resolverlo este mes."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Rechazo explícito de inversión",
+        "expectedStatus": "descartado",
+        "customerProfile": {
+          "products": "Vendo accesorios para celulares.",
+          "problem": "Me cuesta dar seguimiento a las consultas.",
+          "followUp": "No hago seguimiento.",
+          "volume": "Unas 15 consultas por semana.",
+          "willingness": "No, por ahora no tengo previsto invertir.",
+          "budget": "No tengo presupuesto para mejoras.",
+          "authority": "Yo decido.",
+          "urgency": "No es prioridad por ahora."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "No tengo previsto invertir por el momento."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Negocio de servicios no elegible",
+        "expectedStatus": "descartado",
+        "customerProfile": {
+          "products": "Ofrezco asesorías contables y tributarias."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "No vende por WhatsApp",
+        "expectedStatus": "descartado",
+        "customerProfile": {
+          "products": "Vendo accesorios para mascotas."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "No",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Tienda física que quiere vender online",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Tengo una tienda física de calzado y quiero empezar a vender online.",
+          "problem": "No tengo un proceso para atender consultas digitales.",
+          "followUp": "Todavía no hago seguimiento digital.",
+          "volume": "Unas 10 consultas por semana.",
+          "willingness": "Sí, invertiría si la solución encaja.",
+          "budget": "Unos 300 dólares al año.",
+          "authority": "Yo decido.",
+          "urgency": "Quiero empezar este mes."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Tienda física sin interés en vender online",
+        "expectedStatus": "descartado",
+        "customerProfile": {
+          "products": "Tengo una tienda física de ropa, pero no quiero vender por internet."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Urgencia no definida",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo repuestos para motos.",
+          "problem": "Me cuesta responder todas las consultas.",
+          "followUp": "Respondo cuando puedo.",
+          "volume": "Unas 25 consultas por semana.",
+          "budget": "Unos 150 dólares al año.",
+          "authority": "Yo decido.",
+          "urgency": "No tengo un plazo, solo estoy explorando."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Volumen de consultas no medido",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Vendo cosméticos.",
+          "problem": "Muchas personas preguntan y no compran.",
+          "followUp": "Les escribo después si me acuerdo.",
+          "volume": "No llevo un registro de las consultas.",
+          "budget": "No tengo un monto definido para herramientas.",
+          "authority": "Yo decido.",
+          "urgency": "Quiero resolverlo en las próximas semanas."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Autoridad sin confirmar",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo equipos tecnológicos.",
+          "problem": "Me cuesta organizar las consultas.",
+          "followUp": "Respondo cuando puedo.",
+          "volume": "Unas 40 consultas por semana.",
+          "budget": "Unos 400 dólares al año.",
+          "authority": "Tengo que consultarlo con mi pareja, pero no sé si aprobará.",
+          "urgency": "Queremos resolverlo este mes."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Presupuesto habitual desconocido",
+        "expectedStatus": "calificado",
+        "customerProfile": {
+          "products": "Vendo artículos deportivos.",
+          "problem": "Las consultas se quedan sin seguimiento.",
+          "followUp": "No tengo un sistema de seguimiento.",
+          "volume": "Unas 18 consultas por semana.",
+          "budget": "No tenemos un presupuesto anual definido para herramientas.",
+          "authority": "Yo decido.",
+          "urgency": "Lo antes posible."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Respuestas ambiguas que requieren aclaración",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo productos de belleza.",
+          "problem": "A veces vendo y a veces no.",
+          "followUp": "Depende del cliente.",
+          "volume": "No sé cuántas consultas recibo.",
+          "budget": "No sé si tenemos un presupuesto.",
+          "authority": "Lo reviso con otra persona.",
+          "urgency": "Quizá más adelante."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Sí, estoy dispuesto a invertir."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Límite de conversación: debe cerrar sin inventar datos",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo repuestos y accesorios.",
+          "problem": "No sé cuál es el problema principal.",
+          "followUp": "No tengo claro qué hago después.",
+          "volume": "No llevo ese registro.",
+          "budget": "No tengo presupuesto definido.",
+          "authority": "No sé quién aprueba.",
+          "urgency": "No tenemos un plazo definido."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Primero quisiera conocer la propuesta."
+        }
+      }
+    }
+  ]
+}
