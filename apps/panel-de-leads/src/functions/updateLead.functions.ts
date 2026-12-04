@@ -44,12 +44,26 @@ export const updateLead = signedInFn({
     proximoSeguimiento: z.string().nullable().optional(),
     valorEstimado: z.number().nullable().optional(),
     contactado: z.boolean().optional(),
+    nombresCompletos: z.string().trim().min(3).max(150).optional(),
+    nombreNegocio: z.string().trim().min(2).max(150).optional(),
   }))
   .handler(async ({ data: input }) => {
-    const { id, ...fields } = input;
-    const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
+    const { id, nombreNegocio, ...fields } = input;
+    const needsCurrentRecord = fields.etapaCrm !== undefined || nombreNegocio !== undefined;
+    const current = needsCurrentRecord ? await zite.diagnosticosWhatsApp.findOne({ id }) : undefined;
+    if (needsCurrentRecord && !current) throw new Error('No encontré el lead que intentas actualizar.');
+    const record = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Record<string, unknown>;
+    if (nombreNegocio !== undefined) {
+      const existingComments = current?.comentariosAdicionales ?? '';
+      const withoutBusiness = existingComments
+        .split('\\n')
+        .filter((line) => !/^\\s*Nombre del negocio:/i.test(line))
+        .join('\\n')
+        .trim();
+      record.comentariosAdicionales = [withoutBusiness, `Nombre del negocio: ${nombreNegocio.trim()}`].filter(Boolean).join('\\n');
+    }
     if (fields.etapaCrm && fields.etapaCrm !== 'Nuevo' && fields.etapaCrm !== 'Perdido') record.contactado = true;
-    const before = fields.etapaCrm ? await zite.diagnosticosWhatsApp.findOne({ id }) : undefined;
+    const before = fields.etapaCrm ? current : undefined;
     const markingWon = fields.etapaCrm === 'Ganado';
     const purchaseValue = fields.valorEstimado === undefined ? before?.valorEstimado : fields.valorEstimado;
     if (markingWon && before?.califica !== true) {
