@@ -654,7 +654,7 @@ export const qualifyChat = publicFn({
     const allConfirmed = Object.values(criteria).every((value) => value === 'confirmado');
     const estadoComercial = hasDisqualifier ? 'descartado' : allConfirmed ? 'calificado' : 'pendiente';
     const califica = estadoComercial === 'calificado';
-    const immediateUrgency = /lo antes posible|cuanto antes|esta semana|este mes|en una semana|en \\d+ dias/.test(urgencyText);
+    const immediateUrgency = /lo antes posible|cuanto antes|esta semana|este mes|en una semana|en una o dos semanas|en \d+ dias/.test(urgencyText);
     const etapaDeCompra = hasDisqualifier
       ? 1
       : califica
