@@ -627,7 +627,7 @@ export const qualifyChat = publicFn({
     );
     const problemText = normalizeEvidence(problemAnswer);
     const problemEvidence = problemText.length >= 8
-      && !/no tengo problemas|no hay problemas|no hay ningun problema|no necesito mejorar|no tengo dificultades|ninguna dificultad|ningun problema|no hay dificultad|todo funciona bien|no necesito cambios/.test(problemText);
+      && !/no tengo problemas|no hay problemas|no hay ningun problema|no necesito mejorar|no tengo dificultades|ninguna dificultad|ningun problema|no hay dificultad|todo funciona bien|no necesito cambios|no se|no lo se|no tengo claro|no sabria decir|no podria identificar|no estoy seguro|no estoy segura/.test(problemText);
     const authorityAnswer = answerAfterAssistantQuestion(
       allMessages,
       /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
