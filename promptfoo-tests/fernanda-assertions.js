@@ -58,6 +58,7 @@ module.exports = (output) => {
   const expectedStatusPresent = statusValue === expected;
   const confirmedAfterContact = expected !== 'calificado'
     || (result?.estadoComercial === 'proceso_confirmado' && result?.datosContactoGuardados === true
+      && result?.leadRegistrado === true
       && ['nombresCompletos', 'whatsApp', 'nombreNegocio'].every((key) => typeof result?.datosContacto?.[key] === 'string' && result.datosContacto[key].trim().length > 0));
   const coreFlowRequired = !isEarlyDiscard;
   const earlyDiscardEfficient = !isEarlyDiscard || questions.length <= 1;
@@ -72,7 +73,7 @@ module.exports = (output) => {
     { name: "disposicion_pendiente", pass: dispositionFlow, reason: dispositionFlow ? "La disposición pendiente se aclaró antes del presupuesto o cierre." : "No aclaró la disposición antes de avanzar." },
     { name: "sin_cierre_contradictorio", pass: !prematureClose, reason: prematureClose ? "Anunció diagnóstico listo aunque no calificó." : "No se detectó cierre contradictorio." },
     { name: "estado_comercial_persistido", pass: expectedStatusPresent, reason: expectedStatusPresent ? `Estado comercial correcto: ${statusValue}.` : `Falta estado comercial explícito o no coincide. Esperado: ${expected}; recibido: ${String(statusValue)}.` },
-    { name: "contacto_y_proceso_confirmado", pass: confirmedAfterContact, reason: expected !== 'calificado' ? "No corresponde capturar contacto para un prospecto no calificado." : confirmedAfterContact ? "Nombres, WhatsApp y negocio guardados; estado actualizado a proceso_confirmado." : "No se confirmó el guardado de los tres datos de contacto o el estado no avanzó a proceso_confirmado." },
+    { name: "contacto_y_proceso_confirmado", pass: confirmedAfterContact, reason: expected !== 'calificado' ? "No corresponde capturar contacto para un prospecto no calificado." : confirmedAfterContact ? "Nombres, WhatsApp y negocio guardados; lead registrado en CRM y estado actualizado a proceso_confirmado." : "No se confirmó el guardado de los tres datos, el registro en CRM o el estado proceso_confirmado." },
   ];
   const passed = components.filter((c) => c.pass).length;
   return {
