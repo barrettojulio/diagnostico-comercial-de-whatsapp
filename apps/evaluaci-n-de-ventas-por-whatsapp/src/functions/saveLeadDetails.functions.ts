@@ -10,7 +10,7 @@ export const saveLeadDetails = publicFn({
     sessionId: z.string().min(1),
     token: z.string().min(1),
     nombresCompletos: z.string().trim().min(3).max(150),
-    whatsApp: z.string().trim().regex(/^\\+[1-9]\\d{7,14}$/, 'El WhatsApp debe incluir el código de país y tener formato internacional.'),
+    whatsApp: z.string().trim().regex(/^\+[1-9]\d{7,14}$/, 'El WhatsApp debe incluir el código de país y tener formato internacional.'),
     nombreNegocio: z.string().trim().min(2).max(150),
     conversacionDelChat: z.string().max(30000).optional(),
   }))
