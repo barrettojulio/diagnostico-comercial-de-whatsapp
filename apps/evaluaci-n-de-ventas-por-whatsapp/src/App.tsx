@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Lightbulb, Loader2, MessageCircle, Package, RefreshCw } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
-import { toast } from 'sonner';
 import { submitDiagnostico } from './functions/submitDiagnostico.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
 import { QUESTIONS, type FieldKey } from './questions';
@@ -202,7 +201,6 @@ export default function App() {
   const resumable = saved && saved.step >= 0 && saved.step < QUESTIONS.length;
   const [step, setStep] = useState<number>(resumable ? saved.step : -1); // -1 intro, QUESTIONS.length = done
   const [answers, setAnswers] = useState<Answers>(resumable ? saved.answers ?? {} : {});
-  const [sending, setSending] = useState(false);
   const [chat, setChat] = useState<ChatResult | null>(null);
   const [recordId, setRecordId] = useState('');
   useEffect(() => {
@@ -213,42 +211,6 @@ export default function App() {
   useEffect(() => {
     if (step === DISCARD_STEP) pushGtmEvent('lead_disqualified');
   }, [step]);
-
-  const submit = async (final: Answers & Partial<ChatResult> & { nombresCompletos?: string; whatsApp?: string; nombreNegocio?: string; comentariosAdicionales?: string }) => {
-    if (final.califica !== true) {
-      setStep(DISCARD_STEP);
-      return;
-    }
-    setSending(true);
-    try {
-      const { diagnostico, perfil, ...rest } = final;
-      const contactName = String(rest.nombresCompletos ?? '').trim();
-      const contactWhatsApp = String(rest.whatsApp ?? '').trim();
-      const businessName = String(rest.nombreNegocio ?? '').trim();
-      if (!contactName || !contactWhatsApp || !businessName) {
-        throw new Error('Confirma tus nombres completos, WhatsApp y nombre del negocio.');
-      }
-      const res = await submitDiagnostico({ data: {
-        sessionId: final.sessionId ?? '',
-        token: final.token ?? '',
-        nombresCompletos: contactName,
-        whatsApp: contactWhatsApp,
-        correo: rest.correo ?? undefined,
-        ciudad: rest.ciudad ?? undefined,
-        nombreNegocio: businessName,
-        comentariosAdicionales: rest.comentariosAdicionales ?? undefined,
-        origen: localStorage.getItem(ORIGIN_KEY) ?? undefined,
-      } });
-      storeGtmUserData(final);
-      pushGtmEvent('qualified_lead');
-      setRecordId(res.id);
-      setStep(BOOKING_STEP);
-    } catch {
-      toast.error('No pude enviar tus respuestas. Inténtalo de nuevo.');
-    } finally {
-      setSending(false);
-    }
-  };
 
   const advanceQuestion = (questionIndex: number, value: string) => {
     const question = QUESTIONS[questionIndex];
@@ -295,7 +257,7 @@ export default function App() {
               <QualifyChat
                 initialContext={chatContext}
                 formAnswers={answers}
-                onDone={(result) => { setChat(result); setStep(RESULT_STEP); }}
+                onDone={(result) => { setChat(result); setRecordId(result.recordId); storeGtmUserData(result); pushGtmEvent('qualified_lead'); setStep(RESULT_STEP); }}
                 onDiscard={() => setStep(DISCARD_STEP)}
               />
             )}
@@ -304,7 +266,7 @@ export default function App() {
                 items={chat.diagnostico}
                 profile={chat.perfil}
                 recomendaciones={chat.recomendaciones}
-                onNext={() => { if (chat) void submit({ ...answers, ...chat, califica: true }); }}
+                onNext={() => setStep(BOOKING_STEP)}
               />
             )}
             {step === BOOKING_STEP && chat && <Booking recordId={recordId} sessionId={chat.sessionId} token={chat.token} />}
