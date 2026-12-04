@@ -138,7 +138,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           sessionId: r.sessionId ?? effectiveSessionId,
           token: r.token ?? effectiveToken,
         };
-        if (r.estadoComercial === 'pendiente') {
+        if ('estadoComercial' in r && r.estadoComercial === 'pendiente') {
           // La evaluación terminó, pero faltan criterios por confirmar.
           // No es un descarte y tampoco debe iniciar la captura de contacto.
           setCompletionStatus('pending');
