@@ -128,7 +128,6 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           onDiscard();
           return;
         }
-        setFinished(true);
         onDone(result);
       }
     } catch (error) {
