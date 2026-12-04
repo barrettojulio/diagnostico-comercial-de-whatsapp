@@ -233,13 +233,22 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             const savedBusiness = String(responses.nombreNegocio ?? '');
             const restoredProfile = responses.perfil as QualificationProfile | undefined;
             if (!restoredProfile) throw new Error('No se pudo recuperar el perfil del diagnóstico.');
-            const restoredTranscript = restoredMessages
+            const savedConversation = String(responses.conversacionDelChat ?? '');
+            const savedConversationMessages = savedConversation
+              .split(/\r?\n/)
+              .filter((line) => /^(?:Fernanda|Cliente): /.test(line))
+              .map((line) => ({
+                role: line.startsWith('Fernanda: ') ? 'assistant' as const : 'user' as const,
+                content: line.replace(/^(?:Fernanda|Cliente): /, ''),
+              }));
+            const messagesForRecovery = savedConversationMessages.length ? savedConversationMessages : restoredMessages;
+            const restoredTranscript = messagesForRecovery
               .map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`)
               .join('\n');
             const restoredResult: PendingChatResult = {
               etapaDeCompra: Number(responses.etapa ?? 1),
               califica: true,
-              conversacionDelChat: String(responses.conversacionDelChat ?? `${initialContext}\n\n${restoredTranscript}`),
+              conversacionDelChat: savedConversation || `${initialContext}\n\n${restoredTranscript}`,
               diagnostico: Array.isArray(responses.diagnostico) ? responses.diagnostico as string[] : [],
               recomendaciones: Array.isArray(responses.recomendaciones)
                 ? responses.recomendaciones as ChatResult['recomendaciones']
@@ -277,7 +286,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             if (parsedSavedPhone?.country) setContactCountry(parsedSavedPhone.country);
             setContactStep(savedName && savedPhone && savedBusiness ? 2 : 0);
             setMsgs([
-              ...restoredMessages,
+              ...messagesForRecovery,
               {
                 role: 'assistant',
                 content: savedName && savedPhone && savedBusiness
@@ -402,8 +411,12 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       const finalPhone = contactPhone.startsWith('+')
         ? contactPhone
         : parsePhoneNumberFromString(contactPhone, contactCountry as CountryCode)?.number ?? contactPhone;
-      const finalMessages: Msg[] = [...msgs,
-        { role: 'user', content: business },
+      const businessAlreadyInTranscript = msgs.some((message) =>
+        message.role === 'user' && message.content.trim() === business,
+      );
+      const finalMessages: Msg[] = [
+        ...msgs,
+        ...(!businessAlreadyInTranscript ? [{ role: 'user' as const, content: business }] : []),
         { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
       ];
       const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\n');
