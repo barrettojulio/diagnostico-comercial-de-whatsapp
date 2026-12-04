@@ -343,9 +343,76 @@ export const qualifyChat = publicFn({
         reply: z.string().trim().min(1),
         memoria: z.string().optional(),
       }).passthrough().safeParse(parsed);
-      if (!progress.success || forceClose) {
+      if (!progress.success) {
         console.error('Respuesta intermedia inválida de Fernanda:', JSON.stringify({ forceClose, parsed }).slice(0, 800));
         throw new Error('No se pudo completar el diagnóstico. Intenta nuevamente.');
+      }
+
+      if (forceClose) {
+        // Cierre seguro: si el modelo no entrega el JSON final al llegar al límite,
+        // finalizamos como pendiente. Nunca calificamos sin criterios confirmados.
+        const fallbackReply = 'La evaluación quedó pendiente porque no fue posible confirmar todas las condiciones necesarias. No voy a marcar tu negocio como calificado sin esa información.';
+        const fallbackProfile = {
+          sector: 'no_claro',
+          nivelesActuales: [] as string[],
+          problemaComercial: false,
+          disposicionAInvertir: false,
+          autoridad: false,
+          urgencia: false,
+          motivoCalificacion: 'Faltan criterios por confirmar en las respuestas del prospecto.',
+        };
+        const fallbackCriteria = {
+          sector: 'pendiente',
+          problemaComercial: 'pendiente',
+          disposicionAInvertir: 'pendiente',
+          autoridad: 'pendiente',
+          urgencia: 'pendiente',
+        } as const;
+        const fallbackDiagnosis = [
+          'No se pudo confirmar con suficiente evidencia si el negocio cumple las condiciones para avanzar.',
+          'Se requiere completar la información pendiente antes de emitir una calificación comercial.',
+        ];
+        const fallbackHistory = JSON.stringify([...allMessages, { role: 'assistant', content: fallbackReply }]);
+        const fallbackResponses = JSON.stringify({
+          ...storedResponses,
+          memoriaDiagnostico: memory,
+          criteriosCalificacion: fallbackCriteria,
+          estadoComercial: 'pendiente',
+          tokenUsage,
+          etapa: 2,
+          diagnostico: fallbackDiagnosis,
+          recomendaciones: [],
+          resumen: 'Evaluación pendiente por falta de evidencia suficiente.',
+          conversacionDelChat: fallbackHistory,
+        });
+        await zite.sesionesDeDiagnostico.update({
+          id: session.id,
+          record: {
+            historialDeConversacion: fallbackHistory,
+            respuestasDelUsuario: fallbackResponses,
+            estado: 'Completada',
+            calificada: false,
+            criterioSectorElegible: false,
+            criterioProblemaComercial: false,
+            criterioPresupuestoUsd200: false,
+            criterioAutoridadDeDecision: false,
+            criterioUrgencia: false,
+          },
+        });
+        return {
+          reply: fallbackReply,
+          done: true,
+          sessionId: session.id,
+          token: session.tokenDeSesion,
+          etapa: 2,
+          califica: false,
+          diagnostico: fallbackDiagnosis,
+          recomendaciones: [],
+          resumen: 'Evaluación pendiente por falta de evidencia suficiente.',
+          perfil: fallbackProfile,
+          criterios: fallbackCriteria,
+          estadoComercial: 'pendiente',
+        };
       }
 
       let assistantReply = keepFirstQuestion(progress.data.reply);
