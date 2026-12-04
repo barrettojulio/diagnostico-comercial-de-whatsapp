@@ -318,7 +318,19 @@ export const qualifyChat = publicFn({
       response.usage.input_tokens += firstUsage.input_tokens;
       response.usage.output_tokens += firstUsage.output_tokens;
       parsed = tryParse(response);
-      if (parsed === null) throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
+      if (parsed === null) {
+        if (forceClose) {
+          // Permite que el cierre determinista pendiente se ejecute aunque el modelo
+          // devuelva JSON inválido en la última llamada.
+          parsed = {
+            reply: 'No fue posible confirmar toda la información necesaria.',
+            done: false,
+            memoria: String(storedResponses.memoriaDiagnostico ?? ''),
+          };
+        } else {
+          throw new Error('Fernanda no pudo estructurar la respuesta. Puedes intentar nuevamente.');
+        }
+      }
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       throw new Error('Fernanda no devolvió una respuesta válida.');
