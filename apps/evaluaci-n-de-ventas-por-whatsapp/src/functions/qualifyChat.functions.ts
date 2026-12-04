@@ -150,9 +150,26 @@ export const qualifyChat = publicFn({
           ? storedResponses.recomendaciones as Array<{ servicio: string; prioridad: number; problema: string; evidencia: string; objetivo: string }>
           : [],
         resumen: String(storedResponses.resumen ?? 'Evaluación recuperada de la sesión.'),
-        perfil: storedResponses.perfil && typeof storedResponses.perfil === 'object'
+        perfil: (storedResponses.perfil && typeof storedResponses.perfil === 'object'
           ? storedResponses.perfil
-          : fallbackProfile,
+          : fallbackProfile) as {
+            sector: string;
+            nivelesActuales: string[];
+            nivelRecomendado?: string;
+            plataforma?: string;
+            crm?: string;
+            presupuestoMejoras?: string;
+            inversionPublicidad?: string;
+            conoceCostoPorCompra?: string;
+            costoPorCompra?: string;
+            metaMuestraCompras?: string;
+            problemaComercial?: boolean;
+            disposicionAInvertir?: boolean;
+            autoridad?: boolean;
+            urgencia?: boolean;
+            serviciosComplementarios?: string[];
+            motivoCalificacion?: string;
+          },
         criterios: storedResponses.criteriosCalificacion ?? {},
         estadoComercial: state,
       };
