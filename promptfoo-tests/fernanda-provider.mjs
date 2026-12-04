@@ -150,7 +150,7 @@ export default class FernandaConversationProvider {
             "Fernanda: Antes de entregarte el diagnóstico, necesito confirmar tres datos.",
             "Fernanda: Dato 1 de 3: ¿Cuáles son tus nombres completos?",
             "Cliente: María Fernanda Prueba",
-            "Fernanda: Dato 2 de 3: Selecciona el país y escribe tu número de WhatsApp.",
+            "Fernanda: Dato 2 de 3: ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y escribe tu número.",
             "Cliente: Ecuador (+593) · +593991234567",
             "Fernanda: Dato 3 de 3: ¿Cómo se llama tu negocio?",
             "Cliente: Tienda de Prueba E2E",
@@ -162,7 +162,7 @@ export default class FernandaConversationProvider {
         transcript.push(
           { role: "assistant", content: "Dato 1 de 3: ¿Cuáles son tus nombres completos?" },
           { role: "user", content: contact.nombresCompletos },
-          { role: "assistant", content: "Dato 2 de 3: Selecciona el país y escribe tu número de WhatsApp." },
+          { role: "assistant", content: "Dato 2 de 3: ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y escribe tu número." },
           { role: "user", content: "Ecuador (+593) · " + contact.whatsApp },
           { role: "assistant", content: "Dato 3 de 3: ¿Cómo se llama tu negocio?" },
           { role: "user", content: contact.nombreNegocio },
