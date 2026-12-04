@@ -377,14 +377,6 @@ export const qualifyChat = publicFn({
     if (urgencyEvidence) profile.urgencia = true;
     const eligibleSector = profile.sector === 'productos_online'
       || profile.sector === 'productos_local_quiere_online';
-    const califica = Boolean(
-      eligibleSector
-      && profile.problemaComercial
-      && profile.disposicionAInvertir
-      && profile.autoridad
-      && profile.urgencia
-    );
-
     const dispositionAnswer = String(profile.motivoCalificacion ?? '').toLowerCase();
     const formDisposition = String(storedResponses.disposicionAInvertir ?? '').toLowerCase();
     const dispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition)
@@ -403,7 +395,7 @@ export const qualifyChat = publicFn({
     const hasDisqualifier = Object.values(criteria).some((value) => value === 'no_cumple');
     const allConfirmed = Object.values(criteria).every((value) => value === 'confirmado');
     const estadoComercial = hasDisqualifier ? 'descartado' : allConfirmed ? 'calificado' : 'pendiente';
-    const qualificationPending = estadoComercial === 'pendiente';
+    const califica = estadoComercial === 'calificado';
     const reply = estadoComercial === 'calificado'
       ? 'Tu diagnóstico inicial está listo. A continuación podrás revisar los hallazgos y la recomendación prioritaria.'
       : estadoComercial === 'pendiente'
