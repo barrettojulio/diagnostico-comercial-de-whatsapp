@@ -9,7 +9,7 @@ const INTENTS = [
   ["products", /qué productos|qué tipo de productos|qué vendes|productos comercializas/i],
   ["willingness", /dispuest[oa].*invertir|abiert[oa].*invertir|invertir.*(solución|propuesta)|considerarías.*invertir/i],
   ["budget", /cuánto.*(destina|invierte|presupuesto)|presupuesto.*(herramienta|mejora|año)|dinero.*(destina|herramienta)/i],
-  ["authority", /quién.*(decide|aprueba|toma la decisión)|quién toma.*decisión|decisión final|decisión.*(socio|compartida)|decides tú|la decisión.*(tomas|tomo|toma)|tomas.*decisiones|necesitas.*(aprobación|consultar)|aprobación de alguien|tu socio.*(aprobar|decidir)|socio.*(aprueba|decide)/i],
+  ["authority", /quién.*(decide|aprueba|toma la decisión)|quién toma.*decisión|decisión final|decisión.*(socio|compartida)|decides tú|la decisión.*(tomas|tomo|toma)|tomas.*decisiones|tomas tú sola la decisión|decisión de invertir depende|necesitas.*(aprobación|consultar)|aprobación de alguien|tu socio.*(aprobar|decidir)|socio.*(aprueba|decide)/i],
   ["urgency", /plazo|para cuándo|cuándo.*(resolver|solucionar|empezar)|en qué momento|qué tan pronto|próximas semanas|próximos meses|este mes|resolverlo pronto/i],
   ["conversion", /conversión|cuántas.*(compran|terminan en compra|terminan en pedido)|mides.*(compra|pedido)|consultas.*(venta|pedido)/i],
   ["volume", /cuántas.*(consulta|pregunta|persona|cliente|mensaje)|volumen.*(consulta|mensaje)|por semana|semanal/i],
@@ -96,6 +96,9 @@ export default class FernandaConversationProvider {
       }
       // If Fernanda repeats a question, repeat the same factual answer instead of
       // advancing the customer to an unrelated answer.
+      if (intent && answered.has(intent) && intent === "authority" && typeof profile.authorityFollowUp === "string") {
+        return profile.authorityFollowUp;
+      }
       if (intent && answered.has(intent) && Object.prototype.hasOwnProperty.call(profile, intent)) {
         return String(profile[intent]);
       }
@@ -141,7 +144,7 @@ export default class FernandaConversationProvider {
       }, null, 2) : "La simulación terminó antes del cierre o alcanzó el límite de turnos.";
 
       return {
-        output: `SESIÓN: ${session.sessionId}\n\n${rendered}\n\nRESULTADO FINAL:\n${finalData}`,
+        output: `SESIÓN: ${session.sessionId}\nFORMULARIO: disposición a invertir = ${String(initialAnswers.disposicionAInvertir ?? "No respondida")}\n\n${rendered}\n\nRESULTADO FINAL:\n${finalData}`,
         metadata: {
           sessionId: session.sessionId,
           done: Boolean(result.done),
