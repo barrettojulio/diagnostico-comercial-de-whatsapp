@@ -15,7 +15,7 @@ const ADVICE_MARKERS = [
   /el cuello de botella está/i, /importa porque/i,
 ];
 function fernandaMessages(output) {
-  return [...String(output).matchAll(/FERNANDA: ([\\s\\S]*?)(?=\\n\\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
+  return [...String(output).matchAll(/FERNANDA: ([\s\S]*?)(?=\n\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
     .map((m) => m[1].trim()).filter(Boolean);
 }
 function questionText(message) {
@@ -24,7 +24,7 @@ function questionText(message) {
   return opening >= 0 ? message.slice(opening + 1, closing > opening ? closing : undefined) : message;
 }
 function finalResult(output) {
-  const match = String(output).match(/RESULTADO FINAL:\\s*([\\s\\S]*)$/);
+  const match = String(output).match(/RESULTADO FINAL:\s*([\s\S]*)$/);
   if (!match) return null;
   try { return JSON.parse(match[1]); } catch { return null; }
 }
@@ -34,7 +34,7 @@ module.exports = (output) => {
   const result = finalResult(text);
   const expected = (text.match(/ESTADO ESPERADO: (calificado|descartado|pendiente)/i) || [])[1]?.toLowerCase() || null;
   const questions = messages.filter((m) => m.includes("?"));
-  const multiQuestion = questions.filter((m) => (m.match(/\\?/g) || []).length > 1);
+  const multiQuestion = questions.filter((m) => (m.match(/\?/g) || []).length > 1);
   const advice = messages.filter((m) => ADVICE_MARKERS.some((p) => p.test(m)));
   const criteria = result?.criterios || {};
   const required = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
