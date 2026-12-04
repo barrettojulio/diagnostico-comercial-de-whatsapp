@@ -5,7 +5,7 @@ La batería contiene 15 escenarios conversacionales y llama a la aplicación pub
 ## Archivos
 
 - `promptfooconfig.yaml`: 15 escenarios que cubren calificación, descarte, información pendiente, autoridad compartida, urgencia, presupuesto y respuestas ambiguas.
-- `fernanda-provider.mjs`: crea la sesión y envía respuestas simuladas del cliente, turno por turno. Al finalizar, vuelve a leer la sesión mediante `getSession` para comprobar el estado, los criterios y el vínculo con el lead.
+- `fernanda-provider.mjs`: crea la sesión, envía respuestas simuladas y repite cada solicitud para comprobar que los reintentos no duplican turnos. Al finalizar, vuelve a leer la sesión mediante `getSession` para comprobar el estado, los criterios y el vínculo con el lead.
 - `fernanda-assertions.js`: valida cierre, secuencia, una pregunta por intervención, ausencia de asesoría anticipada, criterios válidos, coherencia de calificación, persistencia y vínculo con CRM.
 
 ## Preparación
