@@ -353,6 +353,54 @@
           "disposicionAInvertir": "Primero quisiera conocer la propuesta."
         }
       }
+    },
+    {
+      "vars": {
+        "scenarioName": "Rechazo explícito durante aclaración de inversión",
+        "expectedStatus": "descartado",
+        "customerProfile": {
+          "products": "Vendo accesorios para celulares.",
+          "problem": "Me cuesta dar seguimiento a las consultas.",
+          "followUp": "No hago seguimiento.",
+          "volume": "Unas 15 consultas por semana.",
+          "willingness": "No, por ahora no tengo previsto invertir.",
+          "budget": "No tengo presupuesto para mejoras.",
+          "authority": "Yo decido.",
+          "urgency": "No es prioridad por ahora."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Primero quisiera conocer la propuesta."
+        }
+      }
+    },
+    {
+      "vars": {
+        "scenarioName": "Disposición ambigua: depende del precio",
+        "expectedStatus": "pendiente",
+        "customerProfile": {
+          "products": "Vendo productos de belleza.",
+          "problem": "Me cuesta cerrar algunas consultas.",
+          "followUp": "Les escribo después si me acuerdo.",
+          "volume": "Unas 20 consultas por semana.",
+          "willingness": "Depende del precio.",
+          "budget": "No sé si tenemos un presupuesto definido.",
+          "authority": "Yo decido.",
+          "urgency": "Quiero resolverlo este mes."
+        },
+        "initialAnswers": {
+          "vendePorWhatsApp": "Sí",
+          "tipoDeWhatsApp": "WhatsApp Business",
+          "comoMuestraProductos": "Catálogo de WhatsApp",
+          "gestionDeConversaciones": "Yo atiendo todo",
+          "inversionEnPublicidad": "No invierto actualmente",
+          "disposicionAInvertir": "Primero quisiera conocer la propuesta."
+        }
+      }
     }
   ]
 }
