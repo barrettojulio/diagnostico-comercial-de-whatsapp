@@ -20,13 +20,13 @@ const ADVICE_MARKERS = [
 ];
 
 function fernandaMessages(output) {
-  return [...String(output).matchAll(/FERNANDA: ([\\s\\S]*?)(?=\\n\\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
+  return [...String(output).matchAll(/FERNANDA: ([\s\S]*?)(?=\n\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
     .map((m) => m[1].trim())
     .filter(Boolean);
 }
 
 function finalResult(output) {
-  const match = String(output).match(/RESULTADO FINAL:\\s*([\\s\\S]*)$/);
+  const match = String(output).match(/RESULTADO FINAL:\s*([\s\S]*)$/);
   if (!match) return null;
   try { return JSON.parse(match[1]); } catch { return null; }
 }
@@ -34,7 +34,7 @@ function finalResult(output) {
 module.exports = (output) => {
   const messages = fernandaMessages(output);
   const questionMessages = messages.filter((message) => message.includes("?"));
-  const multiQuestionTurns = questionMessages.filter((message) => (message.match(/\\?/g) || []).length > 1);
+  const multiQuestionTurns = questionMessages.filter((message) => (message.match(/\?/g) || []).length > 1);
   const adviceTurns = messages.filter((message) => ADVICE_MARKERS.some((pattern) => pattern.test(message)));
 
   const positions = CORE_ORDER.map(([name, pattern]) => ({
