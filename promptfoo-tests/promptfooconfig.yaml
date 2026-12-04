@@ -73,6 +73,7 @@ tests:
         willingness: "Sí, estoy dispuesto a invertir si la solución encaja."
         budget: "Unos 200 dólares al año para herramientas o mejoras."
         authority: "La decisión la tomo con mi socio."
+        authorityFollowUp: "Sí, mi socio también debe aprobar la inversión y participará en la evaluación.",
         urgency: "Queremos ordenarlo en las próximas semanas."
         conversion: "No medimos cuántas consultas terminan en pedidos."
         organization: "No utilizamos un CRM actualmente."
