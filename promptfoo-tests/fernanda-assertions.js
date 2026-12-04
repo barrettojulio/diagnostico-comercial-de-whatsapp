@@ -25,6 +25,14 @@ function fernandaMessages(output) {
     .filter(Boolean);
 }
 
+function questionText(message) {
+  const opening = message.lastIndexOf("¿");
+  const closing = message.lastIndexOf("?");
+  return opening >= 0
+    ? message.slice(opening + 1, closing > opening ? closing : undefined)
+    : message;
+}
+
 function finalResult(output) {
   const match = String(output).match(/RESULTADO FINAL:\s*([\s\S]*)$/);
   if (!match) return null;
@@ -39,7 +47,7 @@ module.exports = (output) => {
 
   const positions = CORE_ORDER.map(([name, pattern]) => ({
     name,
-    index: messages.findIndex((message) => pattern.test(message)),
+    index: messages.findIndex((message) => pattern.test(questionText(message))),
   }));
   const missingCore = positions.filter((item) => item.index < 0).map((item) => item.name);
   const outOfOrder = positions.some((item, index) =>
