@@ -66,7 +66,7 @@ module.exports = (output) => {
   const contactCaptureFlow = expected !== 'calificado'
     || JSON.stringify(contactSteps) === JSON.stringify(['1', '2', '3']);
   const internationalPhone = expected !== 'calificado'
-    || /^\\+\\d{8,15}$/.test(result?.datosContacto?.whatsApp ?? '');
+    || /^\+\d{8,15}$/.test(result?.datosContacto?.whatsApp ?? '');
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
     { name: "descarte_sin_interrogatorio", pass: earlyDiscardEfficient, reason: earlyDiscardEfficient ? "Los descartes se resolvieron sin continuar la entrevista." : "Se siguió interrogando después de identificar un motivo de descarte." },
