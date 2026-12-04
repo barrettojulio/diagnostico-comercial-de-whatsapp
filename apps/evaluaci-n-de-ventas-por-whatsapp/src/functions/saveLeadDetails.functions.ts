@@ -12,6 +12,7 @@ export const saveLeadDetails = publicFn({
     nombresCompletos: z.string().trim().min(3).max(150),
     whatsApp: z.string().trim().min(8).max(30),
     nombreNegocio: z.string().trim().min(2).max(150),
+    conversacionDelChat: z.string().max(30000).optional(),
   }))
   .handler(async ({ data: input }) => {
     const session = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
@@ -40,6 +41,7 @@ export const saveLeadDetails = publicFn({
           whatsappProspecto: input.whatsApp,
           nombreNegocio: input.nombreNegocio,
           estadoComercial: 'proceso_confirmado',
+          ...(input.conversacionDelChat ? { conversacionDelChat: input.conversacionDelChat } : {}),
         }),
       },
     });
