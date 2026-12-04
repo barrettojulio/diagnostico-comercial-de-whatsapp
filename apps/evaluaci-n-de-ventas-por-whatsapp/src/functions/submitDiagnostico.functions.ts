@@ -99,7 +99,12 @@ export const submitDiagnostico = publicFn({
       return { success: true, id: existingLeadId, estadoComercial: 'proceso_confirmado' as const };
     }
 
-    // 9. Crear el registro de diagnóstico usando datos del servidor y el formulario de contacto
+    // 9. Crear el registro del cliente con su nombre comercial en el campo dedicado.
+    const client = await zite.clientes.create({
+      record: { nombre: savedName, negocio: savedBusiness, whatsApp: savedWhatsApp, correo: input.correo ?? null, ciudad: input.ciudad ?? null, estado: 'Prospecto', origen: input.origen ?? null },
+    });
+
+    // 10. Crear el diagnóstico y vincularlo al registro del cliente.
     let rec;
     try {
       rec = await zite.diagnosticosWhatsApp.create({
@@ -114,7 +119,8 @@ export const submitDiagnostico = publicFn({
           whatsApp: savedWhatsApp,
           correo: input.correo ?? null,
           ciudad: input.ciudad ?? null,
-          comentariosAdicionales: [input.comentariosAdicionales, savedBusiness ? `Nombre del negocio: ${savedBusiness}` : null].filter(Boolean).join('\n'),
+          comentariosAdicionales: input.comentariosAdicionales ?? null,
+          clientes: client.id,
           etapaDeCompra,
           califica: true,
           conversacionDelChat,
@@ -124,10 +130,11 @@ export const submitDiagnostico = publicFn({
         },
       });
     } catch (err) {
+      await zite.clientes.delete({ id: client.id }).catch(() => {});
       throw new Error(`No se pudo crear el diagnóstico: ${err instanceof Error ? err.message : String(err)}`);
     }
 
-    // 10. Vincular el diagnóstico a la sesión solo si aún no tiene lead.
+    // 11. Vincular el diagnóstico a la sesión solo si aún no tiene lead.
     //     Zite no expone UPDATE condicional, así que escribimos el lead y luego verificamos
     //     que el valor quede nuestro. Si otro request ya ganó, eliminamos este diagnóstico
     //     huérfano y rechazamos para no dejar registros duplicados ni sesiones bloqueadas.
@@ -139,6 +146,7 @@ export const submitDiagnostico = publicFn({
     } catch (err) {
       // Si falla el vínculo, limpiamos el diagnóstico recién creado
       await zite.diagnosticosWhatsApp.delete({ id: rec.id }).catch(() => {});
+      await zite.clientes.delete({ id: client.id }).catch(() => {});
       throw new Error(`No se pudo vincular el diagnóstico a la sesión: ${err instanceof Error ? err.message : String(err)}`);
     }
 
@@ -149,10 +157,11 @@ export const submitDiagnostico = publicFn({
     if (!linkedLeadIds.includes(rec.id)) {
       // Otro request ganó la carrera: limpiar nuestro diagnóstico huérfano
       await zite.diagnosticosWhatsApp.delete({ id: rec.id }).catch(() => {});
+      await zite.clientes.delete({ id: client.id }).catch(() => {});
       throw new Error('Este diagnóstico ya fue registrado previamente.');
     }
 
-    // 11. Enviar notificación por correo (no bloqueante)
+    // 12. Enviar notificación por correo (no bloqueante)
     if (etapaDeCompra >= 4 && input.correo) {
       await Email.send({
         to: NOTIFY_TO,
