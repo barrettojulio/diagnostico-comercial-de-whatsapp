@@ -9,7 +9,7 @@ import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
-import { Booking, TIPS } from './Steps';
+import { Booking, DiagnosisResult, TIPS } from './Steps';
 
 type Answers = Partial<Record<FieldKey, string>>;
 
@@ -191,6 +191,7 @@ const CONTACT_STEP = QUESTIONS.length + 2;
 const CONSENT_STEP = QUESTIONS.length + 3;
 const TOTAL = QUESTIONS.length;
 const CHAT_STEP = QUESTIONS.length + 5;
+const RESULT_STEP = QUESTIONS.length + 6;
 const BOOKING_STEP = QUESTIONS.length + 7;
 const SAVE_KEY = 'diag-wa-progress';
 const ORIGIN_KEY = 'diag-wa-origen';
@@ -329,9 +330,16 @@ export default function App() {
               <QualifyChat
                 initialContext={chatContext}
                 formAnswers={answers}
-                onDone={(result) => setChat(result)}
-                onContinue={() => setStep(CONTACT_STEP)}
+                onDone={(result) => { setChat(result); setStep(RESULT_STEP); }}
                 onDiscard={() => setStep(DISCARD_STEP)}
+              />
+            )}
+            {step === RESULT_STEP && chat && (
+              <DiagnosisResult
+                items={chat.diagnostico}
+                profile={chat.perfil}
+                recomendaciones={chat.recomendaciones}
+                onNext={() => setStep(CONTACT_STEP)}
               />
             )}
             {step === BOOKING_STEP && chat && <Booking recordId={recordId} sessionId={chat.sessionId} token={chat.token} />}
@@ -352,7 +360,7 @@ export default function App() {
               <ContactForm
                 initial={contact}
                 sending={sending}
-                onBack={() => setStep(CHAT_STEP)}
+                onBack={() => setStep(RESULT_STEP)}
                 onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }}
               />
             )}
