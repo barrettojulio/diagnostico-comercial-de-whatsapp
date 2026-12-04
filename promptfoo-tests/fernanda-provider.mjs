@@ -227,6 +227,7 @@ export default class FernandaConversationProvider {
       const finalData = result.done ? JSON.stringify({
         done: result.done,
         califica: result.califica,
+        etapa: result.etapa,
         estadoCalificacion: result.estadoComercial ?? null,
         estadoComercial,
         datosContactoGuardados,
