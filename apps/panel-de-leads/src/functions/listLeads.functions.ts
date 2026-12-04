@@ -25,7 +25,7 @@ export const listLeads = signedInFn({
     });
     return { leads: records.map((r) => {
       const hasConfirmedContact = !!r.nombresCompletos && !!r.whatsApp
-        && /Nombre del negocio:\\s*\\S/i.test(String(r.comentariosAdicionales ?? ''));
+        && /Nombre del negocio:\s*\S/i.test(String(r.comentariosAdicionales ?? ''));
       const estadoComercial = r.califica === true
         ? hasConfirmedContact ? 'proceso_confirmado' : 'calificado'
         : r.califica === false ? 'descartado' : 'pendiente';
