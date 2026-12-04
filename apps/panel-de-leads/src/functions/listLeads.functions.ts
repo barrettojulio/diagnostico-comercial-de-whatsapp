@@ -25,7 +25,7 @@ export const listLeads = signedInFn({
     });
     return { leads: records.map((r) => {
       const comments = r.comentariosAdicionales ?? '';
-      const businessMatch = comments.match(/(?:^|\\n)Nombre del negocio:\\s*(.*)/i);
+      const businessMatch = comments.match(/(?:^|\n)Nombre del negocio:\s*(.*)/i);
       return {
         ...r,
         nombreNegocio: businessMatch?.[1]?.trim() || undefined,
