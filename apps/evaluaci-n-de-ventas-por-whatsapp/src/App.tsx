@@ -5,6 +5,7 @@ import { Button } from '@project/components/ui/button';
 import { Progress } from '@project/components/ui/progress';
 import { toast } from 'sonner';
 import { submitDiagnostico } from './functions/submitDiagnostico.functions';
+import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 import QualifyChat, { formatQualificationProfile, type ChatResult } from './QualifyChat';
 import ContactForm, { type Contact } from './ContactForm';
 import { QUESTIONS, type FieldKey } from './questions';
@@ -249,6 +250,19 @@ export default function App() {
     setSending(true);
     try {
       const { diagnostico, perfil, ...rest } = final;
+      const contactName = String(rest.nombresCompletos ?? '').trim();
+      const contactWhatsApp = String(rest.whatsApp ?? '').trim();
+      const businessName = String(rest.nombreNegocio ?? '').trim();
+      if (!contactName || !contactWhatsApp || !businessName) {
+        throw new Error('Confirma tus nombres completos, WhatsApp y nombre del negocio.');
+      }
+      await saveLeadDetails({ data: {
+        sessionId: final.sessionId ?? '',
+        token: final.token ?? '',
+        nombresCompletos: contactName,
+        whatsApp: contactWhatsApp,
+        nombreNegocio: businessName,
+      } });
       const res = await submitDiagnostico({ data: {
         sessionId: final.sessionId ?? '',
         token: final.token ?? '',
