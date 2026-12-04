@@ -12,7 +12,7 @@ const schema = z.object({
   whatsApp: z.string().trim().min(1, 'Necesitamos tu número de WhatsApp').max(25),
   correo: z.string().trim().email('Necesitamos un correo válido').max(150),
   ciudad: z.string().trim().max(100).optional(),
-  nombreNegocio: z.string().trim().max(150).optional(),
+  nombreNegocio: z.string().trim().min(2, 'Necesitamos el nombre del negocio').max(150),
 });
 export type Contact = z.infer<typeof schema>;
 
@@ -21,7 +21,7 @@ const FIELDS: { key: keyof Contact; label: string; placeholder: string; type: st
   { key: 'whatsApp', required: true, label: 'Número de WhatsApp', placeholder: 'Ej. 99 123 4567', type: 'tel' },
   { key: 'correo', required: true, label: 'Correo electrónico', placeholder: 'tu@correo.com', type: 'email' },
   { key: 'ciudad', label: 'Ciudad', placeholder: 'Ej. Guayaquil', type: 'text' },
-  { key: 'nombreNegocio', label: 'Nombre del negocio', placeholder: 'Ej. Mi tienda', type: 'text' },
+  { key: 'nombreNegocio', required: true, label: 'Nombre del negocio', placeholder: 'Ej. Mi tienda', type: 'text' },
 ];
 
 const formatPhone = (raw: string, iso: string) => {
