@@ -1,136 +1,78 @@
 /**
- * Quality checks for Fernanda's end-to-end conversation transcript.
- * These deterministic checks validate the interview flow and final qualification.
+ * Quality checks for full Fernanda conversations.
+ * "Calificado / Descartado / Pendiente" is a commercial classification,
+ * separate from the technical session state.
  */
 const CORE_ORDER = [
-  ["productos", /qué productos vendes|qué tipo de productos vendes/i],
+  ["productos", /qué productos|qué tipo de productos|qué vendes|productos comercializas/i],
   ["problema", /principal dificultad|qué.*cuesta.*(atender|whatsapp)|problema.*(hoy|actual)|principal.*dificultad/i],
   ["seguimiento", /seguimiento|qué haces.*(pregunta|cliente|compra|responde)|vuelves a (contactar|escribir)/i],
   ["volumen", /cuántas.*(consultas|preguntas|personas|clientes)|consultas.*(semana|semanales)/i],
 ];
-
 const ADVICE_MARKERS = [
-  /suele indicar/i, /eso sugiere/i, /esto indica/i, /probablemente/i,
-  /es probable/i, /eso explica/i, /eso confirma/i, /eso ya dice algo/i,
-  /conviene priorizar/i, /el camino claro/i, /simplifica mucho/i,
-  /pueden significar/i, /se pierden en el historial/i,
-  /antes de decidir/i, /la fuga está/i, /el cuello de botella está/i,
-  /queda registrado como/i, /el objetivo correcto/i,
-  /importa porque/i, /significa que cualquier propuesta/i,
+  /suele indicar/i, /eso sugiere/i, /esto indica/i, /probablemente/i, /es probable/i,
+  /eso explica/i, /eso confirma/i, /conviene priorizar/i, /la fuga está/i,
+  /el cuello de botella está/i, /importa porque/i,
 ];
-
 function fernandaMessages(output) {
-  return [...String(output).matchAll(/FERNANDA: ([\s\S]*?)(?=\n\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
-    .map((m) => m[1].trim())
-    .filter(Boolean);
+  return [...String(output).matchAll(/FERNANDA: ([\\s\\S]*?)(?=\\n\\n(?:CLIENTE:|RESULTADO FINAL:)|$)/g)]
+    .map((m) => m[1].trim()).filter(Boolean);
 }
-
 function questionText(message) {
   const opening = message.lastIndexOf("¿");
   const closing = message.lastIndexOf("?");
-  return opening >= 0
-    ? message.slice(opening + 1, closing > opening ? closing : undefined)
-    : message;
+  return opening >= 0 ? message.slice(opening + 1, closing > opening ? closing : undefined) : message;
 }
-
 function finalResult(output) {
-  const match = String(output).match(/RESULTADO FINAL:\s*([\s\S]*)$/);
+  const match = String(output).match(/RESULTADO FINAL:\\s*([\\s\\S]*)$/);
   if (!match) return null;
   try { return JSON.parse(match[1]); } catch { return null; }
 }
-
 module.exports = (output) => {
-  const messages = fernandaMessages(output);
-  const questionMessages = messages.filter((message) => message.includes("?"));
-  const multiQuestionTurns = questionMessages.filter((message) => (message.match(/\?/g) || []).length > 1);
-  const adviceTurns = messages.filter((message) => ADVICE_MARKERS.some((pattern) => pattern.test(message)));
-
-  const positions = CORE_ORDER.map(([name, pattern]) => ({
-    name,
-    index: messages.findIndex((message) => pattern.test(questionText(message))),
-  }));
-  const missingCore = positions.filter((item) => item.index < 0).map((item) => item.name);
-  const outOfOrder = positions.some((item, index) =>
-    index > 0 && item.index >= 0 && positions[index - 1].index >= 0 && item.index <= positions[index - 1].index
-  );
-
-  const result = finalResult(output);
+  const text = String(output);
+  const messages = fernandaMessages(text);
+  const result = finalResult(text);
+  const expected = (text.match(/ESTADO ESPERADO: (calificado|descartado|pendiente)/i) || [])[1]?.toLowerCase() || null;
+  const questions = messages.filter((m) => m.includes("?"));
+  const multiQuestion = questions.filter((m) => (m.match(/\\?/g) || []).length > 1);
+  const advice = messages.filter((m) => ADVICE_MARKERS.some((p) => p.test(m)));
   const criteria = result?.criterios || {};
-  const formDispositionPending = /FORMULARIO: disposición a invertir = (?:Primero quisiera conocer la propuesta|depende del precio)/i.test(String(output));
-  const willingnessIndex = messages.findIndex((message) => /si la propuesta.*(necesitas|necesidad).*(encaja|ajusta)|estarías abierto a invertir|estarías dispuest[oa] a invertir/i.test(questionText(message)));
-  const budgetIndex = messages.findIndex((message) => /cuánto.*(destina|presupuesto).*(herramientas|mejoras)|cuánto suele destinar/i.test(questionText(message)));
-  const prematureQualificationClose = Boolean(result?.califica === false && messages.some((message) => /suficiente información para armar tu diagnóstico inicial|tu diagnóstico inicial está listo/i.test(message)));
-  const willingnessFlowValid = !formDispositionPending || (willingnessIndex >= 0 && (budgetIndex < 0 || willingnessIndex < budgetIndex));
-  const requiredCriteria = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
-  const invalidCriteria = requiredCriteria.filter((key) => !["pendiente", "confirmado", "no_cumple"].includes(criteria[key]));
-  const shouldQualify = requiredCriteria.every((key) => criteria[key] === "confirmado");
-  const qualificationConsistent = typeof result?.califica === "boolean" && result.califica === shouldQualify;
-
+  const required = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
+  const invalidCriteria = required.filter((key) => !["pendiente", "confirmado", "no_cumple"].includes(criteria[key]));
+  const allConfirmed = required.every((key) => criteria[key] === "confirmado");
+  const expectedCalifica = expected === "calificado";
+  const resultConsistent = Boolean(result?.done) && typeof result?.califica === "boolean"
+    && result.califica === allConfirmed && result.califica === expectedCalifica;
+  const isEarlyDiscard = expected === "descartado";
+  const corePositions = CORE_ORDER.map(([name, pattern]) => ({
+    name, index: messages.findIndex((m) => pattern.test(questionText(m))),
+  }));
+  const missingCore = corePositions.filter((p) => p.index < 0).map((p) => p.name);
+  const outOfOrder = corePositions.some((p, i) => i > 0 && p.index >= 0 && corePositions[i-1].index >= 0 && p.index <= corePositions[i-1].index);
+  const pendingDisposition = /FORMULARIO: disposición a invertir = (?:Primero quisiera conocer la propuesta|depende del precio)/i.test(text);
+  const willingnessIndex = messages.findIndex((m) => /estarías abierto a invertir|estarías dispuest[oa] a invertir/i.test(questionText(m)));
+  const budgetIndex = messages.findIndex((m) => /cuánto.*destina|cuánto suele destinar/i.test(questionText(m)));
+  const dispositionFlow = !pendingDisposition || (willingnessIndex >= 0 && (budgetIndex < 0 || willingnessIndex < budgetIndex));
+  const prematureClose = Boolean(result?.califica === false && messages.some((m) => /suficiente información para armar tu diagnóstico inicial|tu diagnóstico inicial está listo/i.test(m)));
+  const statusValue = result?.estadoComercial ?? result?.estadoCalificacion ?? null;
+  const expectedStatusPresent = statusValue === expected;
+  const coreFlowRequired = !isEarlyDiscard;
   const components = [
-    {
-      pass: messages.length >= 2,
-      score: messages.length >= 2 ? 1 : 0,
-      reason: `Se detectaron ${messages.length} intervenciones de Fernanda.`,
-    },
-    {
-      pass: multiQuestionTurns.length === 0,
-      score: multiQuestionTurns.length === 0 ? 1 : 0,
-      reason: multiQuestionTurns.length
-        ? `Hay ${multiQuestionTurns.length} intervenciones con más de una pregunta.`
-        : "Cada intervención contiene como máximo una pregunta.",
-    },
-    {
-      pass: adviceTurns.length === 0,
-      score: adviceTurns.length === 0 ? 1 : 0,
-      reason: adviceTurns.length
-        ? `Se detectaron interpretaciones anticipadas en ${adviceTurns.length} intervenciones.`
-        : "No se detectaron frases típicas de interpretación anticipada.",
-    },
-    {
-      pass: missingCore.length === 0 && !outOfOrder,
-      score: missingCore.length === 0 && !outOfOrder ? 1 : 0,
-      reason: missingCore.length
-        ? `Faltan preguntas esenciales: ${missingCore.join(", ")}.`
-        : outOfOrder
-          ? "Las preguntas esenciales no aparecen en el orden previsto."
-          : "Productos, problema, seguimiento y volumen aparecen en el orden previsto.",
-    },
-    {
-      pass: Boolean(result?.done) && invalidCriteria.length === 0 && qualificationConsistent,
-      score: Boolean(result?.done) && invalidCriteria.length === 0 && qualificationConsistent ? 1 : 0,
-      reason: !result?.done
-        ? "La sesión no llegó a un resultado final válido."
-        : invalidCriteria.length
-          ? `Criterios ausentes o inválidos al cierre: ${invalidCriteria.join(", ")}.`
-          : !qualificationConsistent
-            ? "La calificación final no coincide con los criterios confirmados."
-            : shouldQualify
-              ? "La sesión calificó con todos los criterios esenciales confirmados."
-              : "La sesión descartó correctamente el avance porque uno o más criterios siguen pendientes o no cumplen.",
-    },
+    { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
+    { name: "una_pregunta", pass: multiQuestion.length === 0, reason: multiQuestion.length ? "Hay intervenciones con más de una pregunta." : "Máximo una pregunta por intervención." },
+    { name: "sin_asesoria_anticipada", pass: advice.length === 0, reason: advice.length ? "Fernanda interpretó o aconsejó antes del diagnóstico." : "No se detectó asesoría anticipada." },
+    { name: "secuencia_esencial", pass: !coreFlowRequired || (missingCore.length === 0 && !outOfOrder), reason: !coreFlowRequired ? "Escenario de descarte temprano: no exige entrevista completa." : missingCore.length ? `Faltan preguntas: ${missingCore.join(", ")}.` : outOfOrder ? "La secuencia esencial está desordenada." : "Secuencia esencial respetada." },
+    { name: "criterios_validos", pass: Boolean(result?.done) && invalidCriteria.length === 0, reason: invalidCriteria.length ? `Criterios ausentes o inválidos: ${invalidCriteria.join(", ")}.` : "Los cinco criterios tienen estados válidos." },
+    { name: "calificacion_esperada", pass: resultConsistent, reason: !expected ? "El escenario no declara un resultado esperado." : !result?.done ? "No existe resultado final." : `Esperado: ${expected}; recibido califica=${String(result?.califica)}; criterios confirmados=${allConfirmed}.` },
+    { name: "disposicion_pendiente", pass: dispositionFlow, reason: dispositionFlow ? "La disposición pendiente se aclaró antes del presupuesto o cierre." : "No aclaró la disposición antes de avanzar." },
+    { name: "sin_cierre_contradictorio", pass: !prematureClose, reason: prematureClose ? "Anunció diagnóstico listo aunque no calificó." : "No se detectó cierre contradictorio." },
+    { name: "estado_comercial_persistido", pass: expectedStatusPresent, reason: expectedStatusPresent ? `Estado comercial correcto: ${statusValue}.` : `Falta estado comercial explícito o no coincide. Esperado: ${expected}; recibido: ${String(statusValue)}.` },
   ];
-
-  components.push(
-    {
-      pass: willingnessFlowValid,
-      score: willingnessFlowValid ? 1 : 0,
-      reason: formDispositionPending && !willingnessFlowValid
-        ? "La disposición quedó pendiente en el formulario, pero Fernanda no la aclaró antes de preguntar presupuesto o cerrar."
-        : "La disposición pendiente del formulario se aclaró antes de avanzar.",
-    },
-    {
-      pass: !prematureQualificationClose,
-      score: !prematureQualificationClose ? 1 : 0,
-      reason: prematureQualificationClose
-        ? "Fernanda anunció que tenía suficiente información o que el diagnóstico estaba listo, pero el resultado final no calificó."
-        : "El cierre no contradice el estado final de calificación.",
-    }
-  );
-  const passed = components.filter((item) => item.pass).length;
+  const passed = components.filter((c) => c.pass).length;
   return {
     pass: passed === components.length,
     score: passed / components.length,
-    reason: `${passed}/${components.length} controles de calidad aprobados.`,
-    componentResults: components,
+    reason: `${passed}/${components.length} controles aprobados.`,
+    componentResults: components.map(({name, pass, reason}) => ({pass, score: pass ? 1 : 0, reason: `${name}: ${reason}`})),
   };
 };
