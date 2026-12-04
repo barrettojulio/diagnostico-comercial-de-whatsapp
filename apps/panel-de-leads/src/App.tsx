@@ -42,7 +42,7 @@ export default function App() {
   }, []);
 
   const search = useMemo(() => (leads ?? []).filter((l) =>
-    `${l.nombresCompletos ?? ''} ${l.correo ?? ''} ${l.whatsApp ?? ''} ${l.ciudad ?? ''} ${l.origen ?? ''}`.toLowerCase().includes(q.toLowerCase())), [leads, q]);
+    `${l.nombresCompletos ?? ''} ${l.nombreNegocio ?? ''} ${l.correo ?? ''} ${l.whatsApp ?? ''} ${l.ciudad ?? ''} ${l.origen ?? ''}`.toLowerCase().includes(q.toLowerCase())), [leads, q]);
   const pipeline = search.filter(inPipeline);
   const due = (leads ?? []).filter((l) => inPipeline(l) && isDue(l.proximoSeguimiento) && l.etapaCrm !== 'Ganado' && l.etapaCrm !== 'Perdido');
   const sel = leads?.find((l) => l.id === selId) ?? null;
@@ -141,7 +141,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <div className="relative max-w-md"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Buscar nombre, correo, ciudad, origen…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="relative max-w-md"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-9" placeholder="Buscar cliente, negocio, correo, ciudad u origen…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <Tabs defaultValue="embudo">
           <TabsList><TabsTrigger value="embudo">Embudo</TabsTrigger><TabsTrigger value="lista">Todos los leads</TabsTrigger></TabsList>
           <TabsContent value="embudo" className="mt-4">
