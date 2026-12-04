@@ -21,7 +21,11 @@ const INTENTS = [
 ];
 
 function detectIntent(message) {
-  const text = String(message || "").toLowerCase();
+  const fullText = String(message || "").toLowerCase();
+  // Classify only the final question, not explanatory text before it.
+  const opening = fullText.lastIndexOf("¿");
+  const closing = fullText.lastIndexOf("?");
+  const text = opening >= 0 ? fullText.slice(opening + 1, closing > opening ? closing : undefined) : fullText.slice(Math.max(fullText.lastIndexOf("."), fullText.lastIndexOf("\n")) + 1);
   // Use the most specific match first; do not classify a question only because it
   // contains a broad word such as "cliente" or "proceso".
   for (const [intent, pattern] of INTENTS) {
@@ -94,6 +98,7 @@ export default class FernandaConversationProvider {
         return String(profile[intent]);
       }
       // Compatibility fallback for older test cases without a customerProfile.
+      if (Object.keys(profile).length) return "No tengo ese dato medido con exactitud.";
       if (!Object.keys(profile).length && fallbackIndex < fallbackReplies.length) {
         return String(fallbackReplies[fallbackIndex++]);
       }
