@@ -60,8 +60,10 @@ module.exports = (output) => {
     || (result?.estadoComercial === 'proceso_confirmado' && result?.datosContactoGuardados === true
       && ['nombresCompletos', 'whatsApp', 'nombreNegocio'].every((key) => typeof result?.datosContacto?.[key] === 'string' && result.datosContacto[key].trim().length > 0));
   const coreFlowRequired = !isEarlyDiscard;
+  const earlyDiscardEfficient = !isEarlyDiscard || questions.length <= 1;
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
+    { name: "descarte_sin_interrogatorio", pass: earlyDiscardEfficient, reason: earlyDiscardEfficient ? "Los descartes se resolvieron sin continuar la entrevista." : "Se siguió interrogando después de identificar un motivo de descarte." },
     { name: "una_pregunta", pass: multiQuestion.length === 0, reason: multiQuestion.length ? "Hay intervenciones con más de una pregunta." : "Máximo una pregunta por intervención." },
     { name: "sin_asesoria_anticipada", pass: advice.length === 0, reason: advice.length ? "Fernanda interpretó o aconsejó antes del diagnóstico." : "No se detectó asesoría anticipada." },
     { name: "secuencia_esencial", pass: !coreFlowRequired || (missingCore.length === 0 && !outOfOrder), reason: !coreFlowRequired ? "Escenario de descarte temprano: no exige entrevista completa." : missingCore.length ? `Faltan preguntas: ${missingCore.join(", ")}.` : outOfOrder ? "La secuencia esencial está desordenada." : "Secuencia esencial respetada." },
