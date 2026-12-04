@@ -620,14 +620,14 @@ export const qualifyChat = publicFn({
       && (!formDispositionPending || explicitChatWillingness)
       && (!modelDispositionPending || explicitChatWillingness);
     const userAnswers = allMessages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase());
-    const explicitNoProblem = userAnswers.some((answer) => /no tengo problemas|no hay problemas|no necesito mejorar|no tengo dificultades/.test(answer));
+    const explicitNoProblem = userAnswers.some((answer) => /no tengo problemas|no hay problemas|no hay ningun problema|no necesito mejorar|no tengo dificultades|ninguna dificultad|ningun problema|no hay dificultad|todo funciona bien|no necesito cambios/.test(normalizeEvidence(answer)));
     const problemAnswer = answerAfterAssistantQuestion(
       allMessages,
       /principal dificultad|dificultad.*(?:atender|ventas|vender)|problema.*(?:ventas|atender|cerrar)/i,
     );
     const problemText = normalizeEvidence(problemAnswer);
     const problemEvidence = problemText.length >= 8
-      && !/no tengo problemas|no hay problemas|no necesito mejorar|no tengo dificultades|ningun problema/.test(problemText);
+      && !/no tengo problemas|no hay problemas|no hay ningun problema|no necesito mejorar|no tengo dificultades|ninguna dificultad|ningun problema|no hay dificultad|todo funciona bien|no necesito cambios/.test(problemText);
     const authorityAnswer = answerAfterAssistantQuestion(
       allMessages,
       /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
