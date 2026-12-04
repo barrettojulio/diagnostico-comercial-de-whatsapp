@@ -65,13 +65,21 @@ export const updateLead = signedInFn({
     }
     const alreadySent = markingWon ? await purchaseWasSent(id) : false;
 
-    await zite.diagnosticosWhatsApp.update({ id, record });
-
-    // Mantener sincronizados los datos editados en el registro Clientes vinculado.
+    // Mantener sincronizados el diagnóstico y el registro Clientes.
+    // Si falla una de las escrituras, revertimos la otra para evitar datos divergentes.
     const linkedClientValue = current?.clientes;
     let linkedClientId = Array.isArray(linkedClientValue) ? linkedClientValue[0] : linkedClientValue;
-    if (nombreNegocio !== undefined || nombresCompletos !== undefined) {
-      if (linkedClientId) {
+    const syncingClient = nombreNegocio !== undefined || nombresCompletos !== undefined;
+    const clientBefore = syncingClient && linkedClientId
+      ? await zite.clientes.findOne({ id: linkedClientId })
+      : undefined;
+    if (syncingClient && linkedClientId && !clientBefore) {
+      throw new Error('No encontré el registro de cliente vinculado para sincronizar los cambios.');
+    }
+
+    let createdClientId: string | null = null;
+    try {
+      if (syncingClient && linkedClientId) {
         await zite.clientes.update({
           id: linkedClientId,
           record: {
@@ -79,7 +87,7 @@ export const updateLead = signedInFn({
             ...(nombresCompletos !== undefined ? { nombre: nombresCompletos.trim() } : {}),
           },
         });
-      } else {
+      } else if (syncingClient) {
         const legacyBusiness = (current?.comentariosAdicionales ?? '').match(/(?:^|\n)Nombre del negocio:\s*(.*)/i)?.[1]?.trim();
         const client = await zite.clientes.create({
           record: {
@@ -93,8 +101,25 @@ export const updateLead = signedInFn({
           },
         });
         linkedClientId = client.id;
-        await zite.diagnosticosWhatsApp.update({ id, record: { clientes: linkedClientId } });
+        createdClientId = client.id;
+        record.clientes = client.id;
       }
+
+      await zite.diagnosticosWhatsApp.update({ id, record });
+    } catch (error) {
+      if (clientBefore && linkedClientId) {
+        await zite.clientes.update({
+          id: linkedClientId,
+          record: {
+            ...(nombreNegocio !== undefined ? { negocio: clientBefore.negocio ?? null } : {}),
+            ...(nombresCompletos !== undefined ? { nombre: clientBefore.nombre ?? null } : {}),
+          },
+        }).catch((rollbackError) => console.error('No pude revertir los datos del cliente después de un fallo en el lead.', rollbackError));
+      }
+      if (createdClientId) {
+        await zite.clientes.delete({ id: createdClientId }).catch((rollbackError) => console.error('No pude eliminar el cliente creado durante una actualización fallida.', rollbackError));
+      }
+      throw error;
     }
     if (fields.etapaCrm && before?.etapaCrm !== fields.etapaCrm) {
       await zite.actividadLeads.create({ record: { lead: [id], tipo: 'Cambio de etapa', nota: `Movido a "${fields.etapaCrm}"` } });
