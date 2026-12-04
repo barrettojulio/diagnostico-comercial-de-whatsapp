@@ -407,6 +407,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
               <span>Confirmación de datos</span><span>Dato {contactStep + 1} de 3</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((contactStep + 1) / 3) * 100}%` }} /></div>
+            <p className="text-xs text-muted-foreground">Usaremos estos datos para registrar tu diagnóstico y contactarte sobre este proceso.</p>
             {contactStep === 0 && (
               <input autoFocus value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={150} placeholder="Nombres y apellidos" className="h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
             )}
