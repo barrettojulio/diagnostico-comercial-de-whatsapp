@@ -556,7 +556,7 @@ export const qualifyChat = publicFn({
       /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
     );
     const authorityText = normalizeEvidence(authorityAnswer);
-    const authorityEvidence = /yo (?:tomo la decision|decido|apruebo|autorizo)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador)|la decision (?:final )?(?:la tomo yo|la tomamos)|lo decido (?:yo|con mi socio|con mi pareja)|decidimos (?:entre|con)|mi socio (?:decide|aprueba|participa)|mi pareja (?:decide|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
+    const authorityEvidence = /yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|decidimos (?:juntos|entre|con)|mi socio (?:decide|aprueba|participa)|mi pareja (?:decide|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
     const criteria = {
       sector: eligibleSector && firstProductAnswer.trim().length >= 3
         ? 'confirmado'
