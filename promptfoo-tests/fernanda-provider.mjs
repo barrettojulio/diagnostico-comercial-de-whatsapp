@@ -1,7 +1,6 @@
 /**
- * Promptfoo provider for end-to-end Fernanda conversation tests.
- * Creates a fresh session and runs a deterministic simulated customer.
- * No changes are made to Fernanda's prompt or question flow.
+ * Promptfoo provider for complete end-to-end Fernanda conversation tests.
+ * Each Promptfoo test represents one full conversation.
  */
 export default class FernandaConversationProvider {
   constructor(options = {}) {
@@ -42,7 +41,18 @@ export default class FernandaConversationProvider {
       inversionEnPublicidad: "No invierto actualmente.",
       disposicionAInvertir: "Sí, estoy dispuesto a invertir.",
     };
-    const replies = Array.isArray(vars.replies) ? vars.replies : [];
+
+    let replies = [];
+    try {
+      replies = Array.isArray(vars.replies)
+        ? vars.replies
+        : JSON.parse(String(vars.repliesJson || "[]"));
+    } catch {
+      return { error: "repliesJson no contiene una lista JSON válida." };
+    }
+    if (!Array.isArray(replies) || replies.some((reply) => typeof reply !== "string")) {
+      return { error: "Las respuestas del cliente deben ser una lista de textos." };
+    }
     if (replies.length > 14) return { error: "Cada simulación admite como máximo 14 respuestas del cliente." };
 
     try {
