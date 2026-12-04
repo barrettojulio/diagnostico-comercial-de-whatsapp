@@ -13,11 +13,11 @@ export const submitDiagnostico = publicFn({
   .validator(z.object({
     sessionId: z.string().min(1),
     token: z.string().min(1),
-    nombresCompletos: z.string().max(150).optional(),
-    whatsApp: z.string().max(30).optional(),
+    nombresCompletos: z.string().trim().min(3).max(150),
+    whatsApp: z.string().trim().min(8).max(30),
     correo: z.string().max(150).optional(),
     ciudad: z.string().max(100).optional(),
-    nombreNegocio: z.string().max(150).optional(),
+    nombreNegocio: z.string().trim().min(2).max(150),
     comentariosAdicionales: z.string().max(2000).optional(),
     origen: z.string().max(200).optional(),
   }))
@@ -59,6 +59,15 @@ export const submitDiagnostico = publicFn({
 
     // 6. Recuperar los resultados autoritativos del servidor (no del navegador)
     const storedResponses = session.respuestasDelUsuario ? JSON.parse(session.respuestasDelUsuario) : {};
+    const savedName = String(storedResponses.nombreProspecto ?? '').trim();
+    const savedWhatsApp = String(storedResponses.whatsappProspecto ?? '').trim();
+    const savedBusiness = String(storedResponses.nombreNegocio ?? '').trim();
+    if (storedResponses.estadoComercial !== 'proceso_confirmado' || !savedName || !savedWhatsApp || !savedBusiness) {
+      throw new Error('El proceso solo puede confirmarse después de guardar nombres completos, WhatsApp y nombre del negocio.');
+    }
+    if (savedName !== input.nombresCompletos.trim() || savedWhatsApp !== input.whatsApp.trim() || savedBusiness !== input.nombreNegocio.trim()) {
+      throw new Error('Los datos de contacto no coinciden con los datos confirmados en la sesión.');
+    }
     const etapaDeCompra = Number(storedResponses.etapa ?? 0);
     const resumenDelLead = storedResponses.resumen ?? null;
     const diagnosticoPersonalizado = Array.isArray(storedResponses.diagnostico) && storedResponses.diagnostico.length
@@ -98,11 +107,11 @@ export const submitDiagnostico = publicFn({
           gestionDeConversaciones: storedResponses.gestionDeConversaciones ?? null,
           inversionEnPublicidad: storedResponses.inversionEnPublicidad ?? null,
           disposicionAInvertir: storedResponses.disposicionAInvertir ?? null,
-          nombresCompletos: input.nombresCompletos ?? null,
-          whatsApp: input.whatsApp ?? null,
+          nombresCompletos: savedName,
+          whatsApp: savedWhatsApp,
           correo: input.correo ?? null,
           ciudad: input.ciudad ?? null,
-          comentariosAdicionales: [input.comentariosAdicionales, input.nombreNegocio ? `Nombre del negocio: ${input.nombreNegocio}` : null].filter(Boolean).join('\n'),
+          comentariosAdicionales: [input.comentariosAdicionales, savedBusiness ? `Nombre del negocio: ${savedBusiness}` : null].filter(Boolean).join('\n'),
           etapaDeCompra,
           califica: true,
           conversacionDelChat,
@@ -153,5 +162,5 @@ ${input.whatsApp ? `<p><a href="https://wa.me/${input.whatsApp.replace(/\D/g, ''
       }).catch((e) => console.error('Aviso por correo falló', e));
     }
 
-    return { success: true, id: rec.id };
+    return { success: true, id: rec.id, estadoComercial: 'proceso_confirmado' as const };
   });
