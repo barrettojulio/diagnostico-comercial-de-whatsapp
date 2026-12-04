@@ -5,7 +5,7 @@ Estas pruebas llaman a la aplicación publicada y crean una sesión nueva en la 
 ## Archivos
 - `promptfooconfig.yaml`: tres escenarios de conversación.
 - `fernanda-provider.mjs`: crea la sesión y envía las respuestas simuladas del cliente, turno por turno.
-- `fernanda-assertions.js`: evalúa orden de preguntas, una pregunta por intervención, ausencia de interpretaciones anticipadas y cierre de sesión.
+- `fernanda-assertions.js`: evalúa el orden de las cuatro preguntas iniciales, una pregunta por intervención, ausencia de interpretaciones anticipadas y confirmación de los criterios al cierre.
 
 ## Preparación
 1. En PowerShell, entra a la carpeta donde ejecutaste `npx promptfoo@latest init`.
