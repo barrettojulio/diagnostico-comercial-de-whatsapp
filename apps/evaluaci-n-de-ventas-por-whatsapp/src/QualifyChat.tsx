@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bot, Loader2, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Bot, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat.functions';
-import { createSession, type CreateSessionOutputType } from './functions/createSession.functions';
+import { createSession } from './functions/createSession.functions';
+import { saveLeadDetails } from './functions/saveLeadDetails.functions';
+import { isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
+import CountryCodePicker from './CountryCodePicker';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
 export type SystemLevel = NonNullable<QualificationProfile['nivelRecomendado']>;
@@ -48,6 +51,9 @@ export type ChatResult = {
   perfil: QualificationProfile;
   sessionId: string;
   token: string;
+  nombresCompletos: string;
+  whatsApp: string;
+  nombreNegocio: string;
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -66,6 +72,14 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
   const [responseFeedback, setResponseFeedback] = useState<Record<number, ResponseFeedback>>({});
+  const [pendingResult, setPendingResult] = useState<ChatResult | null>(null);
+  const [contactStep, setContactStep] = useState<number | null>(null);
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactCountry, setContactCountry] = useState('EC');
+  const [contactBusiness, setContactBusiness] = useState('');
+  const [contactSaving, setContactSaving] = useState(false);
+  const [contactError, setContactError] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
   const responseFeedbackRef = useRef<Record<number, ResponseFeedback>>({});
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -101,7 +115,6 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       const all: Msg[] = [...historyBeforeReply, { role: 'assistant', content: r.reply }];
       setMsgs(all);
       if (r.done && perfil) {
-        setFinished(true);
         const etapa = r.etapa ?? 1;
         const transcript = all.map((message, index) => {
           const speaker = message.role === 'assistant' ? 'Fernanda' : 'Cliente';
@@ -123,12 +136,15 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
           token: r.token ?? effectiveToken,
         };
         if (!result.califica) {
+          setFinished(true);
           setFinishingDiscard(true);
           await new Promise((resolve) => setTimeout(resolve, 2200));
           onDiscard();
           return;
         }
-        onDone(result);
+        setPendingResult(result);
+        setContactStep(0);
+        setMsgs([...all, { role: 'assistant', content: 'Antes de entregarte el diagnóstico, necesito confirmar tres datos. Te los pediré uno por uno.\n\nDato 1 de 3: ¿Cuáles son tus nombres completos?' }]);
       }
     } catch (error) {
       // Conserva el historial y la respuesta del usuario para que pueda reintentar.
@@ -208,11 +224,81 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   };
 
   const lastAssistantMessage = [...msgs].reverse().find((message) => message.role === 'assistant');
-  const showQuickReplies = !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
+  const showQuickReplies = contactStep === null && !finished && !typing && lastAssistantMessage && isYesNoQuestion(lastAssistantMessage.content);
   const rateResponse = (index: number, feedback: ResponseFeedback) => {
     const updatedFeedback = { ...responseFeedbackRef.current, [index]: feedback };
     responseFeedbackRef.current = updatedFeedback;
     setResponseFeedback(updatedFeedback);
+  };
+
+  const submitContactAnswer = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (contactStep === null || contactSaving) return;
+    setContactError('');
+
+    if (contactStep === 0) {
+      const value = contactName.trim();
+      if (value.length < 3) return setContactError('Escribe tus nombres y apellidos completos.');
+      setMsgs((current) => [...current,
+        { role: 'user', content: value },
+        { role: 'assistant', content: 'Gracias.\n\nDato 2 de 3: ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y luego escribe tu número.' },
+      ]);
+      setContactStep(1);
+      return;
+    }
+
+    if (contactStep === 1) {
+      const parsedPhone = parsePhoneNumberFromString(contactPhone, contactCountry as CountryCode);
+      if (!isValidPhoneNumber(contactPhone, contactCountry as CountryCode) || !parsedPhone) {
+        return setContactError('Revisa el país y escribe un número de WhatsApp válido.');
+      }
+      const e164 = parsedPhone.number;
+      setContactPhone(e164);
+      setMsgs((current) => [...current,
+        { role: 'user', content: e164 },
+        { role: 'assistant', content: 'Perfecto.\n\nDato 3 de 3: ¿Cómo se llama tu negocio?' },
+      ]);
+      setContactStep(2);
+      return;
+    }
+
+    const business = contactBusiness.trim();
+    if (business.length < 2) return setContactError('Escribe el nombre de tu negocio.');
+    if (!pendingResult) return setContactError('No encuentro la sesión del diagnóstico. Recarga la página e inténtalo nuevamente.');
+
+    setContactSaving(true);
+    try {
+      const finalPhone = contactPhone.startsWith('+')
+        ? contactPhone
+        : parsePhoneNumberFromString(contactPhone, contactCountry as CountryCode)?.number ?? contactPhone;
+      await saveLeadDetails({ data: {
+        sessionId: pendingResult.sessionId,
+        token: pendingResult.token,
+        nombresCompletos: contactName.trim(),
+        whatsApp: finalPhone,
+        nombreNegocio: business,
+      } });
+      const finalMessages: Msg[] = [...msgs,
+        { role: 'user', content: business },
+        { role: 'assistant', content: 'Gracias. Ya confirmé y guardé tus tres datos. Ahora sí, te presento tu diagnóstico inicial.' },
+      ];
+      const transcript = finalMessages.map((message) => `${message.role === 'assistant' ? 'Fernanda' : 'Cliente'}: ${message.content}`).join('\\n');
+      setMsgs(finalMessages);
+      setContactStep(null);
+      setFinished(true);
+      onDone({
+        ...pendingResult,
+        nombresCompletos: contactName.trim(),
+        whatsApp: finalPhone,
+        nombreNegocio: business,
+        conversacionDelChat: `${initialContext}\\n\\n${transcript}`,
+      });
+    } catch (error) {
+      console.error('Error al guardar los datos del prospecto:', error);
+      setContactError(error instanceof Error ? error.message : 'No pude guardar tus datos. Inténtalo nuevamente.');
+    } finally {
+      setContactSaving(false);
+    }
   };
 
   return (
@@ -303,6 +389,31 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             </button>
           </div>
         )}
+        {contactStep !== null && !finished && (
+          <form onSubmit={submitContactAnswer} className="space-y-3 border-t p-3">
+            <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>Confirmación de datos</span><span>Dato {contactStep + 1} de 3</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((contactStep + 1) / 3) * 100}%` }} /></div>
+            {contactStep === 0 && (
+              <input autoFocus value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={150} placeholder="Nombres y apellidos" className="h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+            )}
+            {contactStep === 1 && (
+              <div className="flex gap-2">
+                <CountryCodePicker value={contactCountry} onChange={setContactCountry} />
+                <input autoFocus value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} maxLength={25} type="tel" inputMode="tel" placeholder="Número de WhatsApp" className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+              </div>
+            )}
+            {contactStep === 2 && (
+              <input autoFocus value={contactBusiness} onChange={(e) => setContactBusiness(e.target.value)} maxLength={150} placeholder="Nombre del negocio" className="h-11 w-full rounded-xl border border-border bg-background px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" disabled={contactSaving} />
+            )}
+            {contactError && <p role="alert" className="text-sm text-destructive">{contactError}</p>}
+            <button type="submit" disabled={contactSaving || (contactStep === 0 ? !contactName.trim() : contactStep === 1 ? !contactPhone.trim() : !contactBusiness.trim())} className="flex h-11 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">
+              {contactSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Guardando datos…</> : contactStep === 2 ? 'Confirmar y ver mi diagnóstico' : 'Continuar'}
+              {!contactSaving && <Send className="ml-2 h-4 w-4" />}
+            </button>
+          </form>
+        )}
         {showQuickReplies && (
           <div className="flex flex-wrap gap-2 border-t px-3 py-3" role="group" aria-label="Respuestas rápidas">
             {['Sí', 'No', 'No lo sé'].map((reply) => (
@@ -312,7 +423,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             ))}
           </div>
         )}
-        {!finished && (
+        {!finished && contactStep === null && (
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t p-3">
             <div className="flex items-end gap-2">
               <label className="sr-only" htmlFor="diagnostic-chat-input">Tu respuesta</label>
