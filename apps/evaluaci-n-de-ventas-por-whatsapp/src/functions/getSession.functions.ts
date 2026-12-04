@@ -14,6 +14,7 @@ export const getSession = publicFn({
     const session = await zite.sesionesDeDiagnostico.findOne({ id: input.sessionId });
     if (!session) throw new Error('Sesión no encontrada.');
     if (session.tokenDeSesion !== input.token) throw new Error('Token de sesión inválido.');
+    if (session.estado === 'Expirada') throw new Error('La sesión ha expirado. Inicia un nuevo diagnóstico.');
 
     const expiresAt = session.fechaDeExpiracion ? new Date(session.fechaDeExpiracion).getTime() : 0;
     if (!expiresAt || Date.now() > expiresAt) {
