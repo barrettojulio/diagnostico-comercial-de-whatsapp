@@ -9,7 +9,7 @@ import { getSlots } from './functions/getSlots.functions';
 import { bookSlot } from './functions/bookSlot.functions';
 import { SYSTEM_LEVEL_LABELS, SUPPLEMENTAL_SERVICE_LABELS, type QualificationProfile } from './QualifyChat';
 
-export function DiagnosisResult({ items, profile, onNext }: { items: string[]; profile: QualificationProfile; onNext: () => void }) {
+export function DiagnosisResult({ items, profile, recomendaciones, onNext }: { items: string[]; profile: QualificationProfile; recomendaciones: { servicio: string; prioridad: number; problema: string; evidencia: string; objetivo: string }[]; onNext: () => void }) {
   return (
     <div className="space-y-5">
       <span className="eyebrow"><Sparkles className="h-3.5 w-3.5 text-primary" /> Tu diagnóstico inicial</span>
@@ -21,6 +21,28 @@ export function DiagnosisResult({ items, profile, onNext }: { items: string[]; p
           </li>
         ))}
       </ul>
+      <section className="space-y-3">
+        <h3 className="font-semibold">Soluciones que conviene evaluar</h3>
+        {recomendaciones.length > 0 ? [...recomendaciones].sort((a, b) => a.prioridad - b.prioridad).map((rec, index) => {
+          const labels: Record<string, string> = {
+            whatsapp_business: 'Optimización de WhatsApp Business',
+            crm_whatsapp: 'Implementación de CRM',
+            tienda_online: 'Tienda online',
+            publicidad_medicion: 'Publicidad y medición',
+            asesoria_conversion: 'Optimización de conversión',
+            automatizacion: 'Automatización de seguimiento',
+            capacitacion: 'Capacitación comercial',
+          };
+          return (
+            <article key={rec.servicio + index} className="rounded-xl border bg-card p-4 text-sm">
+              <p className="font-semibold">{index + 1}. {labels[rec.servicio] ?? rec.servicio}</p>
+              <p className="mt-1">{rec.problema}</p>
+              <p className="mt-1 text-muted-foreground"><strong>Evidencia:</strong> {rec.evidencia}</p>
+              <p className="mt-1 text-muted-foreground"><strong>Objetivo:</strong> {rec.objetivo}</p>
+            </article>
+          );
+        }) : <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">Con la información disponible todavía no hay evidencia suficiente para recomendar un servicio específico.</p>}
+      </section>
       <div className="space-y-2 rounded-xl border bg-card p-4 text-sm">
         <p><span className="font-semibold">Lo que identifico:</span> {profile.nivelesActuales.map((level) => SYSTEM_LEVEL_LABELS[level]).join(', ') || 'Aún no identificado'}</p>
         <p><span className="font-semibold">Lo que te recomiendo:</span> {profile.nivelRecomendado ? SYSTEM_LEVEL_LABELS[profile.nivelRecomendado] : 'No aplica para tu caso'}</p>
