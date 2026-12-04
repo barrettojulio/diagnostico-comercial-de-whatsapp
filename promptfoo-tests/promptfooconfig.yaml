@@ -13,6 +13,21 @@ defaultTest:
 tests:
   - vars:
       scenarioName: "Ciclismo: muchas consultas y pocas compras"
+      customerProfile:
+        products: "Vendo productos de ciclismo."
+        problem: "Muchas personas preguntan y no compran."
+        followUp: "No hago seguimiento tan seguido, solo cuando me acuerdo."
+        volume: "Unas 20 consultas por semana."
+        willingness: "Sí, estaría dispuesto a invertir si la propuesta encaja."
+        budget: "Unos 250 dólares al año para herramientas o mejoras."
+        authority: "Solo yo tomo las decisiones."
+        urgency: "Lo antes posible."
+        conversion: "No tengo ese dato medido con exactitud."
+        organization: "No utilizo otro sistema para organizar los chats."
+        orders: "Los pedidos se coordinan directamente por WhatsApp."
+        responseTime: "No tengo una medición del tiempo de respuesta."
+        goal: "Me gustaría tener un proceso más ordenado."
+        additional: "No hay otro dato importante que agregar."
       initialAnswers:
         vendePorWhatsApp: "Sí"
         tipoDeWhatsApp: "WhatsApp Business"
@@ -24,6 +39,21 @@ tests:
         ["Vendo productos de ciclismo.","Muchas personas preguntan y no compran.","No hago seguimiento tan seguido, solo cuando me acuerdo.","Unas 20 preguntas por semana.","Sí, estaría dispuesto a invertir si la propuesta encaja.","Unos 250 dólares al año.","Solo yo tomo las decisiones.","Lo antes posible.","No tengo ese dato medido con exactitud.","No utilizo otro sistema para organizar los chats.","Los pedidos se coordinan directamente por WhatsApp.","No tengo una medición de cuántas consultas terminan en compra.","Me gustaría tener un proceso más ordenado.","No hay otro dato importante que agregar."]
   - vars:
       scenarioName: "Ropa: consultas por tallas y seguimiento irregular"
+      customerProfile:
+        products: "Vendo ropa para mujer."
+        problem: "Me preguntan por tallas y disponibilidad, pero muchas conversaciones se quedan ahí."
+        followUp: "A veces les escribo después, pero no tengo un orden."
+        volume: "No llevo un registro exacto de las consultas."
+        willingness: "Sí, si la solución se ajusta a mi negocio estaría abierta a invertir."
+        budget: "Normalmente destino unos 100 dólares al año en herramientas."
+        authority: "Yo decido."
+        urgency: "Quisiera resolverlo este mes."
+        conversion: "No tengo una cifra exacta de cuántas consultas compran."
+        organization: "Actualmente no utilizo un CRM."
+        orders: "Los pedidos se cierran por WhatsApp."
+        responseTime: "No he medido cuánto tiempo toma atender cada conversación."
+        goal: "Me interesa evitar que los clientes se queden sin respuesta."
+        additional: "Por ahora eso es lo principal."
       initialAnswers:
         vendePorWhatsApp: "Sí"
         tipoDeWhatsApp: "WhatsApp Business"
@@ -35,6 +65,21 @@ tests:
         ["Vendo ropa para mujer.","Me preguntan por tallas y disponibilidad, pero muchas conversaciones se quedan ahí.","A veces les escribo después, pero no tengo un orden.","No llevo un registro exacto.","Sí, si la solución se ajusta a mi negocio estaría abierta a invertir.","Normalmente destino unos 100 dólares al año en herramientas.","Yo decido.","Quisiera resolverlo este mes.","No tengo una cifra exacta de cuántas consultas compran.","Actualmente no utilizo un CRM.","Los pedidos se cierran por WhatsApp.","No he medido cuánto tiempo toma atender cada conversación.","Me interesa evitar que los clientes se queden sin respuesta.","Por ahora eso es lo principal."]
   - vars:
       scenarioName: "Ferretería: consultas dispersas y proceso manual"
+      customerProfile:
+        products: "Vendo herramientas y artículos de ferretería."
+        problem: "Recibo consultas, pero se me mezclan con los pedidos."
+        followUp: "Busco los chats y respondo cuando tengo tiempo."
+        volume: "Unas 30 consultas por semana."
+        willingness: "Sí, estoy dispuesto a invertir si la solución encaja."
+        budget: "Unos 200 dólares al año para herramientas o mejoras."
+        authority: "La decisión la tomo con mi socio."
+        urgency: "Queremos ordenarlo en las próximas semanas."
+        conversion: "No medimos cuántas consultas terminan en pedidos."
+        organization: "No utilizamos un CRM actualmente."
+        orders: "Los pedidos se coordinan por WhatsApp y llamadas."
+        responseTime: "No tenemos una medición del tiempo de respuesta."
+        goal: "Queremos evitar perder conversaciones y oportunidades."
+        additional: "No tengo más información por ahora."
       initialAnswers:
         vendePorWhatsApp: "Sí"
         tipoDeWhatsApp: "WhatsApp Business"
