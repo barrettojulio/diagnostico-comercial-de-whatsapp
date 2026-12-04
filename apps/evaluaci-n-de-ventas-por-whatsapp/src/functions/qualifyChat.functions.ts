@@ -598,6 +598,8 @@ export const qualifyChat = publicFn({
     const urgencyEvidence = explicitTimeframe && !urgencyNegated;
     const eligibleSector = profile.sector === 'productos_online'
       || profile.sector === 'productos_local_quiere_online';
+    const firstProductText = normalizeEvidence(firstProductAnswer);
+    const physicalProductEvidence = /productos fisicos|mercaderia|articulos|ropa|prendas|calzado|zapatos|botines|mochilas|cinturones|bicicletas|ciclismo|repuestos|herramientas|ferreteria|tecnologia|celulares|telefonos|computadoras|laptops|electrodomesticos|cosmeticos|maquillaje|belleza|perfumes|juguetes|mascotas|accesorios|muebles|hogar|alimentos|bebidas|suplementos|equipos|materiales|insumos|stock|inventario/.test(firstProductText);
     const dispositionAnswer = normalizeEvidence(String(profile.motivoCalificacion ?? ''));
     const formDisposition = normalizeEvidence(String(storedResponses.disposicionAInvertir ?? ''));
     const pendingDispositionPattern = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber que incluye/;
@@ -639,9 +641,9 @@ export const qualifyChat = publicFn({
     const authorityText = normalizeEvidence(authorityAnswer);
     const authorityEvidence = /(?:solo )?yo tomo las decisiones|yo (?:tomo la decision|decido|apruebo|autorizo|soy quien decide|soy quien toma la decision)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador|quien toma la decision)|la decision (?:final )?(?:la tomo yo|la tomamos entre)|lo decido (?:yo|con mi socio|con mi pareja)|(?:mi socio|mi pareja) y yo decidimos|yo y mi (?:socio|pareja) decidimos|decidimos (?:juntos|entre|con)|mi socio (?:tambien )?(?:decide|debe aprobar|tiene que aprobar|aprueba|participa(?:ra)?)|mi pareja (?:tambien )?(?:decide|debe aprobar|tiene que aprobar|aprueba|participa(?:ra)?)|puedo aprobar|tengo autoridad/.test(authorityText);
     const criteria = {
-      sector: eligibleSector && firstProductAnswer.trim().length >= 3
+      sector: eligibleSector && physicalProductEvidence
         ? 'confirmado'
-        : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
+        : (profile.sector === 'no_claro' || (eligibleSector && !physicalProductEvidence) ? 'pendiente' : 'no_cumple'),
       problemaComercial: profile.problemaComercial === true && problemEvidence
         ? 'confirmado'
         : explicitNoProblem ? 'no_cumple' : 'pendiente',
