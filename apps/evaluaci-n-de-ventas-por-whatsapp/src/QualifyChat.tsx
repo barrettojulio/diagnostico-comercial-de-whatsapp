@@ -257,7 +257,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       const e164 = parsedPhone.number;
       setContactPhone(e164);
       setMsgs((current) => [...current,
-        { role: 'user', content: `WhatsApp (+${getCountryCallingCode(contactCountry as CountryCode)}): ${e164}` },
+        { role: 'user', content: `WhatsApp (+${getCountryCallingCode(contactCountry as CountryCode)}): ${parsedPhone.nationalNumber}` },
         { role: 'assistant', content: 'Perfecto. ¿Cómo se llama tu negocio?' },
       ]);
       setContactStep(2);
