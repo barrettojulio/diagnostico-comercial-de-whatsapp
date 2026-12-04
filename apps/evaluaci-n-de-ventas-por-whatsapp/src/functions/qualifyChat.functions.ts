@@ -448,7 +448,16 @@ export const qualifyChat = publicFn({
     const willingnessReply = willingnessQuestionIndex >= 0
       ? allMessages.slice(willingnessQuestionIndex + 1).find((message) => message.role === 'user')?.content.toLowerCase() ?? ''
       : '';
-    const explicitChatWillingness = /\bsi\b|\bsí\b|estoy abierto|estoy dispuesta|estoy dispuesto|invertiría|invertiria|sí invertiría|si invertiria/.test(willingnessReply);
+    const normalizedWillingnessReply = willingnessReply
+      .normalize('NFD')
+      .replace(/\\p{Diacritic}/gu, '')
+      .trim();
+    const willingnessIsAmbiguous = /\\b(depende|no se|quizas|tal vez|primero|tendria que|consultar|hablar con|segun el precio|ver el precio)\\b/.test(normalizedWillingnessReply);
+    const explicitChatWillingness = !willingnessIsAmbiguous && (
+      /^(?:si|claro|por supuesto)[.! ]*$/u.test(normalizedWillingnessReply)
+      || /^(?:si|claro|por supuesto)\\b.{0,120}\\b(?:invertir|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\\b/u.test(normalizedWillingnessReply)
+      || /^(?:estoy abierto|estoy dispuesta|estoy dispuesto|invertiria|consideraria invertir)\\b/u.test(normalizedWillingnessReply)
+    );
     const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|rechaza invertir|sin intención de invertir/.test(formDisposition)
       || /rechaza invertir|no está dispuesto a invertir|no quiere invertir|sin intención de invertir/.test(dispositionAnswer);
     const dispositionConfirmed = profile.disposicionAInvertir === true
