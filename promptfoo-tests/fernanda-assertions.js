@@ -73,6 +73,13 @@ module.exports = (output) => {
       && result?.datosContactoGuardados === false
       && result?.leadRegistrado === false
       && contactSteps.length === 0);
+  const sessionPersisted = result?.estadoSesionPersistido === 'Completada'
+    && result?.estadoComercialPersistido === result?.estadoComercial;
+  const criteriaPersisted = Boolean(result?.criteriosPersistidos)
+    && required.every((key) => result.criteriosPersistidos[key] === criteria[key]);
+  const leadLinkPersisted = expected === 'calificado'
+    ? Boolean(result?.leadIdPersistido) && result?.leadRegistrado === true
+    : !result?.leadIdPersistido;
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
     { name: "descarte_sin_interrogatorio", pass: earlyDiscardEfficient, reason: earlyDiscardEfficient ? "Los descartes se resolvieron sin continuar la entrevista." : "Se siguió interrogando después de identificar un motivo de descarte." },
@@ -88,6 +95,9 @@ module.exports = (output) => {
     { name: "captura_contacto_uno_por_uno", pass: contactCaptureFlow, reason: expected !== 'calificado' ? "No se solicitan datos a prospectos no calificados." : contactCaptureFlow ? "Los tres datos se solicitan en orden, uno por uno." : `Secuencia recibida: ${contactSteps.join(", ") || "ninguna"}.` },
     { name: "whatsapp_internacional", pass: internationalPhone, reason: internationalPhone ? "El WhatsApp quedó normalizado con código de país." : "El WhatsApp no tiene formato internacional E.164." },
     { name: "pendiente_no_es_descarte", pass: pendingOutcomeSeparated, reason: pendingOutcomeSeparated ? "El estado pendiente se conserva y no genera captura de contacto ni lead en CRM." : "El estado pendiente se confundió con otro estado o generó un registro no permitido." },
+    { name: "sesion_y_estado_persistidos", pass: sessionPersisted, reason: sessionPersisted ? "La sesión y su estado comercial coinciden después de releer la base de datos." : "El estado final no se confirmó al volver a leer la sesión." },
+    { name: "criterios_persistidos", pass: criteriaPersisted, reason: criteriaPersisted ? "Los cinco criterios guardados coinciden con los devueltos por la API." : "Los criterios no coinciden con los valores persistidos." },
+    { name: "vinculo_lead_sesion", pass: leadLinkPersisted, reason: leadLinkPersisted ? "El lead quedó vinculado a la sesión, o no existe vínculo cuando no corresponde." : "El vínculo del lead no quedó confirmado o se creó para un estado no calificado." },
   ];
   const passed = components.filter((c) => c.pass).length;
   return {
