@@ -56,6 +56,11 @@ module.exports = (output) => {
 
   const result = finalResult(output);
   const criteria = result?.criterios || {};
+  const formDispositionPending = /FORMULARIO: disposición a invertir = (?:Primero quisiera conocer la propuesta|depende del precio)/i.test(String(output));
+  const willingnessIndex = messages.findIndex((message) => /si la propuesta.*(necesitas|necesidad).*(encaja|ajusta)|estarías abierto a invertir|estarías dispuest[oa] a invertir/i.test(questionText(message)));
+  const budgetIndex = messages.findIndex((message) => /cuánto.*(destina|presupuesto).*(herramientas|mejoras)|cuánto suele destinar/i.test(questionText(message)));
+  const prematureQualificationClose = Boolean(result?.califica === false && messages.some((message) => /suficiente información para armar tu diagnóstico inicial|tu diagnóstico inicial está listo/i.test(message)));
+  const willingnessFlowValid = !formDispositionPending || (willingnessIndex >= 0 && (budgetIndex < 0 || willingnessIndex < budgetIndex));
   const requiredCriteria = ["sector", "problemaComercial", "disposicionAInvertir", "autoridad", "urgencia"];
   const invalidCriteria = requiredCriteria.filter((key) => !["pendiente", "confirmado", "no_cumple"].includes(criteria[key]));
   const shouldQualify = requiredCriteria.every((key) => criteria[key] === "confirmado");
@@ -105,6 +110,22 @@ module.exports = (output) => {
     },
   ];
 
+  components.push(
+    {
+      pass: willingnessFlowValid,
+      score: willingnessFlowValid ? 1 : 0,
+      reason: formDispositionPending && !willingnessFlowValid
+        ? "La disposición quedó pendiente en el formulario, pero Fernanda no la aclaró antes de preguntar presupuesto o cerrar."
+        : "La disposición pendiente del formulario se aclaró antes de avanzar.",
+    },
+    {
+      pass: !prematureQualificationClose,
+      score: !prematureQualificationClose ? 1 : 0,
+      reason: prematureQualificationClose
+        ? "Fernanda anunció que tenía suficiente información o que el diagnóstico estaba listo, pero el resultado final no calificó."
+        : "El cierre no contradice el estado final de calificación.",
+    }
+  );
   const passed = components.filter((item) => item.pass).length;
   return {
     pass: passed === components.length,
