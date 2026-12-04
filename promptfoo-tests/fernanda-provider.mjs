@@ -115,11 +115,21 @@ export default class FernandaConversationProvider {
       if (!session.sessionId || !session.token) throw new Error("createSession no devolvió sessionId y token.");
 
       const transcript = [];
+      let idempotencyChecks = 0;
       let result = await this.post("/api/qualifyChat", {
         sessionId: session.sessionId,
         token: session.token,
         userResponse: "",
       });
+      const initialRetry = await this.post("/api/qualifyChat", {
+        sessionId: session.sessionId,
+        token: session.token,
+        userResponse: "",
+      });
+      if (initialRetry.reply !== result.reply || initialRetry.done !== result.done) {
+        throw new Error("El reintento de la primera respuesta no devolvió el mismo resultado.");
+      }
+      idempotencyChecks += 1;
       transcript.push({ role: "assistant", content: result.reply || "" });
 
       for (let turn = 0; turn < maxTurns && !result.done; turn++) {
@@ -129,6 +139,15 @@ export default class FernandaConversationProvider {
           token: session.token,
           userResponse: customerReply,
         });
+        const repeatedTurn = await this.post("/api/qualifyChat", {
+          sessionId: session.sessionId,
+          token: session.token,
+          userResponse: customerReply,
+        });
+        if (repeatedTurn.reply !== result.reply || repeatedTurn.done !== result.done) {
+          throw new Error(`El reintento del turno ${turn + 1} generó una respuesta distinta o duplicada.`);
+        }
+        idempotencyChecks += 1;
         transcript.push({ role: "user", content: customerReply });
         transcript.push({ role: "assistant", content: result.reply || "" });
       }
@@ -240,6 +259,7 @@ export default class FernandaConversationProvider {
           datosContactoGuardados,
           leadRegistrado,
           answeredIntents: [...answered],
+          idempotencyChecks,
         },
       };
     } catch (error) {
