@@ -135,20 +135,40 @@ export default class FernandaConversationProvider {
 
       let estadoComercial = result.estadoComercial ?? null;
       let datosContactoGuardados = false;
+      let leadRegistrado = false;
       if (result.done && result.califica === true) {
+        const contact = {
+          nombresCompletos: "María Fernanda Prueba",
+          whatsApp: "+593991234567",
+          nombreNegocio: "Tienda de Prueba E2E",
+        };
         const contactSave = await this.post("/api/saveLeadDetails", {
           sessionId: session.sessionId,
           token: session.token,
-          nombresCompletos: "María Fernanda Prueba",
-          whatsApp: "+593 991234567",
-          nombreNegocio: "Tienda de Prueba E2E",
+          ...contact,
+          conversacionDelChat: [
+            "Fernanda: Antes de entregarte el diagnóstico, necesito confirmar tres datos.",
+            "Fernanda: Dato 1 de 3: ¿Cuáles son tus nombres completos?",
+            "Cliente: María Fernanda Prueba",
+            "Fernanda: Dato 2 de 3: Selecciona el país y escribe tu número de WhatsApp.",
+            "Cliente: Ecuador (+593) · +593991234567",
+            "Fernanda: Dato 3 de 3: ¿Cómo se llama tu negocio?",
+            "Cliente: Tienda de Prueba E2E",
+          ].join("\n"),
         });
         datosContactoGuardados = contactSave.success === true
           && contactSave.estadoComercial === "proceso_confirmado";
         if (!datosContactoGuardados) throw new Error("La API no confirmó el guardado de nombres, WhatsApp y negocio.");
-        estadoComercial = contactSave.estadoComercial;
+        const lead = await this.post("/api/submitDiagnostico", {
+          sessionId: session.sessionId,
+          token: session.token,
+          ...contact,
+        });
+        leadRegistrado = lead.success === true && Boolean(lead.id)
+          && lead.estadoComercial === "proceso_confirmado";
+        if (!leadRegistrado) throw new Error("La API no confirmó el registro del prospecto en el CRM.");
+        estadoComercial = lead.estadoComercial;
       }
-
       const rendered = transcript.map((m) => `${m.role === "assistant" ? "FERNANDA" : "CLIENTE"}: ${m.content}`).join("\n\n");
       const finalData = result.done ? JSON.stringify({
         done: result.done,
@@ -156,9 +176,10 @@ export default class FernandaConversationProvider {
         estadoCalificacion: result.estadoComercial ?? null,
         estadoComercial,
         datosContactoGuardados,
+        leadRegistrado,
         datosContacto: result.califica ? {
           nombresCompletos: "María Fernanda Prueba",
-          whatsApp: "+593 991234567",
+          whatsApp: "+593991234567",
           nombreNegocio: "Tienda de Prueba E2E",
         } : null,
         diagnostico: result.diagnostico,
@@ -177,6 +198,7 @@ export default class FernandaConversationProvider {
           estadoCalificacion: result.estadoComercial ?? null,
           estadoComercial,
           datosContactoGuardados,
+          leadRegistrado,
           answeredIntents: [...answered],
         },
       };
