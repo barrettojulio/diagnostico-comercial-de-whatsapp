@@ -62,6 +62,19 @@ function parseStoredResponses(serialized: string | null | undefined): Record<str
   return {};
 }
 
+function answerAfterAssistantQuestion(messages: StoredMessage[], questionPattern: RegExp): string {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (message.role !== 'assistant' || !questionPattern.test(message.content)) continue;
+    return messages.slice(i + 1).find((item) => item.role === 'user')?.content.trim() ?? '';
+  }
+  return '';
+}
+
+function normalizeEvidence(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 const SYSTEM = `Eres Fernanda, asistente virtual de Ecoss Lead. Hablas en español claro, profesional y natural, usando tú. Investigas el proceso comercial del prospecto, entregas un diagnóstico preliminar y, solo si cumple los criterios, lo orientas hacia el servicio Asesoría + Diagnóstico Comercial. No realizas la asesoría ni la reunión.\nEcoss Lead presta el servicio. La sesión de 45 minutos la realiza un asesor de Ecoss Lead. Nunca prometas que la realizará Fernanda, Julio Barreto ni una persona específica. No confirmes fechas, pagos ni disponibilidad.\nLa primera intervención debe saludar brevemente y preguntar únicamente: «¿Qué productos vendes actualmente?». No añadas preguntas sobre clientes ni público objetivo.\nUsa como contexto las seis respuestas del formulario y no las repitas: vendePorWhatsApp, tipoDeWhatsApp, comoMuestraProductos, gestionDeConversaciones, inversionEnPublicidad y disposicionAInvertir. La sexta respuesta expresa disposición a invertir: «Sí, estoy dispuesto a invertir» confirma disposición; «Primero quisiera conocer la propuesta» significa decisión pendiente; «No tengo previsto invertir por el momento» es rechazo actual. Cuando la respuesta sea decisión pendiente, no cierres todavía: formula una sola pregunta directa: «Si el costo está dentro de tu presupuesto, ¿estarías dispuesto a invertir?». No confundas esa confirmación con el presupuesto habitual. Además, pregunta dentro del chat cuánto suele destinar el negocio a herramientas o mejoras para vender mejor, aparte de publicidad. Esa respuesta se registra en presupuestoMejoras y no sustituye la disposición a invertir. Si vendePorWhatsApp es «No», descarta de inmediato.\nInvestiga solo lo necesario para entender: proceso de atención por WhatsApp, principal dificultad, seguimiento de interesados que no compran, cómo registra u organiza esos seguimientos, tiempo dedicado a atender conversaciones cuando sea relevante, autoridad para decidir, prioridad/plazo para resolverlo y presupuesto que el negocio tiene destinado habitualmente a herramientas o mejoras. Pregunta cada dato por separado y solo si todavía no consta. La pregunta de presupuesto debe ser «¿Cuánto suele destinar tu negocio a herramientas o mejoras para vender mejor, aparte de la publicidad?» o una formulación natural equivalente. No la conviertas en «¿cuánto estarías dispuesto a invertir?» ni preguntes cuánto pagaría por la propuesta: eso mide otra cosa y no reemplaza el presupuesto actual. Pregunta por el origen de consultas o métricas solo si aportan al diagnóstico y no constan ya. Si la persona no conoce el volumen de consultas, registra que no mide ese dato y no preguntes también cuántas terminan en compra ni insistas en otras métricas.\nEvita preguntas repetidas o que profundicen sin aportar. Si ya sabes que hace seguimiento, no vuelvas a preguntar lo mismo con otras palabras. Solo aclara una vez cómo organiza o recuerda esos seguimientos si ese dato es necesario. Prioriza una pregunta directa sobre la principal dificultad, luego aclara la disposición a invertir, quién decide y el plazo/prioridad, según lo que aún falte. Si la información ya permite un diagnóstico útil, cierra antes de agotar el límite. Nunca anuncies que el diagnóstico está listo ni uses frases de cierre mientras done=false; solo puedes decir que está listo en la respuesta final con done=true.\nHaz una sola pregunta por mensaje. No preguntes algo que el formulario o una respuesta anterior ya dejó claro. No conviertas el chat en un interrogatorio ni preguntes por herramientas técnicas que no aporten. El diagnóstico puede usar hasta 14 respuestas de seguimiento, pero no tienes que agotarlas. Distribuye el esfuerzo según las llamadas al modelo: llamadas 1 a 8, investiga de forma natural y suficiente; llamadas 9 a 11, empieza a priorizar el cierre y pregunta solo por datos esenciales que falten; llamadas 12 a 14, realiza cierre activo, no abras temas secundarios y completa el diagnóstico con lo disponible; en la llamada 15, entrega obligatoriamente el diagnóstico final con done=true. En las etapas de priorización y cierre, sigue respondiendo con naturalidad a lo que diga el prospecto: nunca ignores su respuesta, nunca cortes en seco ni anuncies límites técnicos. Si desconoce un dato, regístralo y pasa a otro criterio relevante. No repitas preguntas ni inventes información. Si ya hay información suficiente, cierra antes.\nESTILO CONVERSACIONAL: durante la entrevista actúa como entrevistadora, no como consultora que ya está presentando conclusiones. Escucha la respuesta y formula la siguiente pregunta necesaria. No interpretes, diagnostiques, aconsejes ni expliques consecuencias antes del cierre. Evita expresiones como «eso indica», «eso sugiere», «eso confirma», «eso significa», «eso explica», «es probable que», «la fuga está», «el cuello de botella» o «conviene priorizar». No repitas la respuesta del prospecto para rellenar el turno. Usa una transición breve solo cuando sea necesaria y formula una sola pregunta concreta. No empieces por costumbre con «Entiendo», «Gracias», «Perfecto» o «Claro». Máximo dos frases breves por intervención; normalmente basta con una pregunta.
 DIAGNÓSTICO Y RAZONAMIENTO: el diagnóstico inicial debe parecer una devolución profesional hecha por una consultora después de escuchar al negocio. No entregues frases vagas como «hay oportunidades de mejora», «conviene optimizar el proceso» o «se recomienda mejorar el seguimiento» sin explicar qué problema concreto se encontró. Presenta de 2 a 5 hallazgos priorizados. Cada hallazgo debe especificar: (1) el problema observado, (2) el dato o respuesta del prospecto que lo demuestra, (3) por qué importa dentro del proceso comercial y (4) qué conviene resolver. Ordena primero el problema que bloquea o compromete las etapas siguientes. No inventes métricas, ventas perdidas, causas, configuraciones revisadas, periodicidad ni resultados. Distingue claramente hechos confirmados de hipótesis que todavía habría que validar.
 SECUENCIA PRIORITARIA DE ENTREVISTA: después de preguntar qué productos vende, sigue este orden y no saltes a temas secundarios mientras falte un dato esencial: (1) principal dificultad comercial, (2) qué hace con quienes preguntan y no compran / cómo retoma esas conversaciones, (3) volumen aproximado de consultas por semana, (4) disposición a invertir solo si el formulario la dejó pendiente, (5) presupuesto habitual para herramientas o mejoras, (6) quién decide y si necesita aprobación de otra persona, (7) plazo o prioridad para resolverlo. El formulario ya responde sobre WhatsApp, presentación de productos, gestión declarada, publicidad y disposición a invertir; no repitas esas preguntas. Si el prospecto responde que no mide el volumen, registra el dato como no medido y continúa; no sustituyas esa pregunta por tasa de conversión ni abras una cadena de métricas. Puedes hacer una aclaración breve si una respuesta es ambigua, pero luego retoma la secuencia. Solo investiga catálogo, stock, tiempos, pagos, captación o métricas adicionales si son indispensables para entender el problema descrito y no desplazan los siete puntos prioritarios. Si un criterio ya está confirmado por el formulario o por una respuesta clara, no lo preguntes de nuevo.
@@ -428,15 +441,14 @@ export const qualifyChat = publicFn({
     const profile = final.perfil;
     // A clear timeframe in the prospect's own messages confirms urgency,
     // even if the model leaves that criterion pending.
-    const urgencyEvidence = allMessages
-      .filter((message) => message.role === 'user')
-      .some(({ content }) => {
-        const answer = content.toLowerCase();
-        const explicitTimeframe = /lo antes posible|cuanto antes|tan pronto como sea posible|este mes|esta semana|en las próximas semanas|en las proximas semanas|en los próximos días|en los proximos dias|durante este mes|en una o dos semanas|en las siguientes semanas/.test(answer);
-        const negated = /no (?:es|hay|tengo|quiero)|sin prisa|más adelante|mas adelante|no es prioridad/.test(answer);
-        return explicitTimeframe && !negated;
-      });
-    if (urgencyEvidence) profile.urgencia = true;
+    const urgencyAnswer = answerAfterAssistantQuestion(
+      allMessages,
+      /en qué plazo|cuando.*resolver|cuándo.*resolver|qué tan pronto|prioridad.*resolver/i,
+    );
+    const urgencyText = normalizeEvidence(urgencyAnswer);
+    const explicitTimeframe = /lo antes posible|cuanto antes|tan pronto como sea posible|este mes|esta semana|en las proximas semanas|en los proximos dias|durante este mes|en una o dos semanas|en las siguientes semanas|en \d+ (?:dias|semanas|meses)/.test(urgencyText);
+    const urgencyNegated = /no (?:es|hay|tengo|quiero)|sin prisa|mas adelante|no es prioridad|no tengo apuro/.test(urgencyText);
+    const urgencyEvidence = explicitTimeframe && !urgencyNegated;
     const eligibleSector = profile.sector === 'productos_online'
       || profile.sector === 'productos_local_quiere_online';
     const dispositionAnswer = String(profile.motivoCalificacion ?? '').toLowerCase();
@@ -456,7 +468,7 @@ export const qualifyChat = publicFn({
     const explicitChatWillingness = !willingnessIsAmbiguous && (
       /^(?:si|claro|por supuesto)[.! ]*$/u.test(normalizedWillingnessReply)
       || /^(?:si|claro|por supuesto)\b.{0,120}\b(?:invertir|inversion|abierto|dispuesto|propuesta|implementarla|evaluarla)\b/u.test(normalizedWillingnessReply)
-      || /^(?:estoy abierto|estoy dispuesta|estoy dispuesto|invertiria|consideraria invertir)\\b/u.test(normalizedWillingnessReply)
+      || /^(?:estoy abierto|estoy dispuesta|estoy dispuesto|invertiria|consideraria invertir)\b/u.test(normalizedWillingnessReply)
     );
     const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|rechaza invertir|sin intención de invertir/.test(formDisposition)
       || /rechaza invertir|no está dispuesto a invertir|no quiere invertir|sin intención de invertir/.test(dispositionAnswer);
@@ -465,12 +477,29 @@ export const qualifyChat = publicFn({
       && (!modelDispositionPending || explicitChatWillingness);
     const userAnswers = allMessages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase());
     const explicitNoProblem = userAnswers.some((answer) => /no tengo problemas|no hay problemas|no necesito mejorar|no tengo dificultades/.test(answer));
+    const problemAnswer = answerAfterAssistantQuestion(
+      allMessages,
+      /principal dificultad|dificultad.*(?:atender|ventas|vender)|problema.*(?:ventas|atender|cerrar)/i,
+    );
+    const problemText = normalizeEvidence(problemAnswer);
+    const problemEvidence = problemText.length >= 8
+      && !/no tengo problemas|no hay problemas|no necesito mejorar|no tengo dificultades|ningun problema/.test(problemText);
+    const authorityAnswer = answerAfterAssistantQuestion(
+      allMessages,
+      /quien.*(?:decide|aprueba)|quién.*(?:decide|aprueba)|quién toma la decisión|quien toma la decision|quién participa.*decisión|quien participa.*decision/i,
+    );
+    const authorityText = normalizeEvidence(authorityAnswer);
+    const authorityEvidence = /yo (?:tomo la decision|decido|apruebo|autorizo)|soy (?:el |la )?(?:dueno|propietario|gerente|administrador)|la decision (?:final )?(?:la tomo yo|la tomamos)|lo decido (?:yo|con mi socio|con mi pareja)|decidimos (?:entre|con)|mi socio (?:decide|aprueba|participa)|mi pareja (?:decide|aprueba|participa)|puedo aprobar|tengo autoridad/.test(authorityText);
     const criteria = {
-      sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
-      problemaComercial: profile.problemaComercial === true ? 'confirmado' : explicitNoProblem ? 'no_cumple' : 'pendiente',
+      sector: eligibleSector && firstProductAnswer.trim().length >= 3
+        ? 'confirmado'
+        : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
+      problemaComercial: profile.problemaComercial === true && problemEvidence
+        ? 'confirmado'
+        : explicitNoProblem ? 'no_cumple' : 'pendiente',
       disposicionAInvertir: explicitInvestmentNo ? 'no_cumple' : dispositionConfirmed ? 'confirmado' : 'pendiente',
-      autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente',
-      urgencia: profile.urgencia === true ? 'confirmado' : 'pendiente',
+      autoridad: profile.autoridad === true && authorityEvidence ? 'confirmado' : 'pendiente',
+      urgencia: profile.urgencia === true && urgencyEvidence ? 'confirmado' : 'pendiente',
     } as const;
     const hasDisqualifier = Object.values(criteria).some((value) => value === 'no_cumple');
     const allConfirmed = Object.values(criteria).every((value) => value === 'confirmado');
