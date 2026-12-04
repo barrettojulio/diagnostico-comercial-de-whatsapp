@@ -108,10 +108,56 @@ export const qualifyChat = publicFn({
       await zite.sesionesDeDiagnostico.update({ id: session.id, record: { estado: 'Expirada' } });
       throw new Error('La sesión ha expirado. Inicia un nuevo diagnóstico.');
     }
-    if (session.estado !== 'En proceso') throw new Error('La sesión no está activa.');
-
     const storedMessages = parseStoredMessages(session.historialDeConversacion);
     const storedResponses = parseStoredResponses(session.respuestasDelUsuario);
+    const newUserResponse = input.userResponse.trim();
+    const lastStoredMessage = storedMessages[storedMessages.length - 1];
+    const previousStoredMessage = storedMessages[storedMessages.length - 2];
+    const requestWasProcessed = Boolean(
+      newUserResponse
+      && previousStoredMessage?.role === 'user'
+      && previousStoredMessage.content.trim() === newUserResponse
+      && lastStoredMessage?.role === 'assistant',
+    );
+
+    // Si el navegador reintenta porque perdió la respuesta, devolvemos el turno
+    // ya guardado en lugar de volver a llamar al modelo o duplicar mensajes.
+    if (requestWasProcessed && session.estado === 'En proceso') {
+      return { reply: lastStoredMessage!.content, done: false, sessionId: session.id };
+    }
+    if (requestWasProcessed && session.estado === 'Completada') {
+      const state = String(storedResponses.estadoComercial ?? 'pendiente');
+      const fallbackProfile = {
+        sector: 'no_claro',
+        nivelesActuales: [] as string[],
+        problemaComercial: false,
+        disposicionAInvertir: false,
+        autoridad: false,
+        urgencia: false,
+        motivoCalificacion: String(storedResponses.motivoEstadoComercial ?? 'No hay información suficiente para reconstruir el perfil.'),
+      };
+      return {
+        reply: lastStoredMessage!.content,
+        done: true,
+        sessionId: session.id,
+        token: session.tokenDeSesion,
+        etapa: Number(storedResponses.etapa ?? 1),
+        califica: session.calificada === true,
+        diagnostico: Array.isArray(storedResponses.diagnostico)
+          ? storedResponses.diagnostico as string[]
+          : ['La evaluación ya fue registrada en esta sesión.'],
+        recomendaciones: Array.isArray(storedResponses.recomendaciones)
+          ? storedResponses.recomendaciones as Array<{ servicio: string; prioridad: number; problema: string; evidencia: string; objetivo: string }>
+          : [],
+        resumen: String(storedResponses.resumen ?? 'Evaluación recuperada de la sesión.'),
+        perfil: storedResponses.perfil && typeof storedResponses.perfil === 'object'
+          ? storedResponses.perfil
+          : fallbackProfile,
+        criterios: storedResponses.criteriosCalificacion ?? {},
+        estadoComercial: state,
+      };
+    }
+    if (session.estado !== 'En proceso') throw new Error('La sesión no está activa.');
     if (storedResponses.vendePorWhatsApp === 'No') {
       const reply = 'Gracias por responder. Este diagnóstico está dirigido a negocios que venden o quieren vender productos por WhatsApp; por ahora, tu negocio no cumple ese requisito.';
       const criterios = {
@@ -170,9 +216,10 @@ export const qualifyChat = publicFn({
       throw new Error('Este diagnóstico alcanzó el límite de consultas. Inicia uno nuevo si necesitas continuar.');
     }
 
-    const newUserResponse = input.userResponse.trim();
     const allMessages: StoredMessage[] = [...storedMessages];
-    if (newUserResponse) allMessages.push({ role: 'user', content: newUserResponse });
+    const userMessageAlreadyStored = lastStoredMessage?.role === 'user'
+      && lastStoredMessage.content.trim() === newUserResponse;
+    if (newUserResponse && !userMessageAlreadyStored) allMessages.push({ role: 'user', content: newUserResponse });
 
     const firstProductAnswer = allMessages.find((message) => message.role === 'user')?.content ?? '';
     const earlyDisqualification = classifyEarlyDisqualification(firstProductAnswer);
@@ -602,6 +649,7 @@ export const qualifyChat = publicFn({
       diagnostico: final.diagnostico,
       recomendaciones: final.recomendaciones,
       resumen: final.resumen ?? '',
+      perfil: profile,
       conversacionDelChat: updatedHistorial,
     });
 
