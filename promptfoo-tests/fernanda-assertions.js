@@ -53,9 +53,12 @@ module.exports = (output) => {
   const willingnessIndex = messages.findIndex((m) => /estarías abierto a invertir|estarías dispuest[oa] a invertir/i.test(questionText(m)));
   const budgetIndex = messages.findIndex((m) => /cuánto.*destina|cuánto suele destinar/i.test(questionText(m)));
   const dispositionFlow = !pendingDisposition || (willingnessIndex >= 0 && (budgetIndex < 0 || willingnessIndex < budgetIndex));
-  const prematureClose = Boolean(result?.califica === false && messages.some((m) => /suficiente información para armar tu diagnóstico inicial|tu diagnóstico inicial está listo/i.test(m)));
-  const statusValue = result?.estadoComercial ?? result?.estadoCalificacion ?? null;
+  const prematureClose = messages.slice(0, -1).some((m) => /suficiente información para armar tu diagnóstico inicial|tu diagnóstico inicial está listo|diagnóstico inicial está listo/i.test(m));
+  const statusValue = result?.estadoCalificacion ?? null;
   const expectedStatusPresent = statusValue === expected;
+  const confirmedAfterContact = expected !== 'calificado'
+    || (result?.estadoComercial === 'proceso_confirmado' && result?.datosContactoGuardados === true
+      && ['nombresCompletos', 'whatsApp', 'nombreNegocio'].every((key) => typeof result?.datosContacto?.[key] === 'string' && result.datosContacto[key].trim().length > 0));
   const coreFlowRequired = !isEarlyDiscard;
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
@@ -67,6 +70,7 @@ module.exports = (output) => {
     { name: "disposicion_pendiente", pass: dispositionFlow, reason: dispositionFlow ? "La disposición pendiente se aclaró antes del presupuesto o cierre." : "No aclaró la disposición antes de avanzar." },
     { name: "sin_cierre_contradictorio", pass: !prematureClose, reason: prematureClose ? "Anunció diagnóstico listo aunque no calificó." : "No se detectó cierre contradictorio." },
     { name: "estado_comercial_persistido", pass: expectedStatusPresent, reason: expectedStatusPresent ? `Estado comercial correcto: ${statusValue}.` : `Falta estado comercial explícito o no coincide. Esperado: ${expected}; recibido: ${String(statusValue)}.` },
+    { name: "contacto_y_proceso_confirmado", pass: confirmedAfterContact, reason: expected !== 'calificado' ? "No corresponde capturar contacto para un prospecto no calificado." : confirmedAfterContact ? "Nombres, WhatsApp y negocio guardados; estado actualizado a proceso_confirmado." : "No se confirmó el guardado de los tres datos de contacto o el estado no avanzó a proceso_confirmado." },
   ];
   const passed = components.filter((c) => c.pass).length;
   return {
