@@ -25,16 +25,17 @@ export default function LeadTable({ leads, rows: all, onOpen }: { leads: Lead[] 
         <SelectContent><SelectItem value="all">Todas las etapas</SelectItem>{STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}<SelectItem value="nocalifica">No califican</SelectItem></SelectContent></Select>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
-          <TableHeader><TableRow><TableHead>Fecha</TableHead><TableHead>Nombre</TableHead><TableHead>Compra</TableHead><TableHead>Etapa CRM</TableHead><TableHead>Valor</TableHead><TableHead>Origen</TableHead><TableHead>Cita</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Fecha</TableHead><TableHead>Nombre</TableHead><TableHead>Compra</TableHead><TableHead>Etapa CRM</TableHead><TableHead>Estado comercial</TableHead><TableHead>Valor</TableHead><TableHead>Origen</TableHead><TableHead>Cita</TableHead></TableRow></TableHeader>
           <TableBody>
-            {!leads ? Array.from({ length: 5 }).map((_, i) => <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-6" /></TableCell></TableRow>)
-              : rows.length === 0 ? <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">No hay leads con estos filtros.</TableCell></TableRow>
+            {!leads ? Array.from({ length: 5 }).map((_, i) => <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6" /></TableCell></TableRow>)
+              : rows.length === 0 ? <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">No hay leads con estos filtros.</TableCell></TableRow>
               : rows.map((l) => (
                 <TableRow key={l.id} className="cursor-pointer" onClick={() => onOpen(l)}>
                   <TableCell className="whitespace-nowrap text-sm">{l.fecha ? new Date(l.fecha).toLocaleDateString('es') : '—'}</TableCell>
                   <TableCell><p className="font-medium">{l.nombresCompletos || '—'}</p><p className="text-xs text-muted-foreground">{l.correo}</p></TableCell>
                   <TableCell>{l.etapaDeCompra != null ? <Badge variant={l.etapaDeCompra >= 4 ? 'default' : 'secondary'}>{l.etapaDeCompra}/5</Badge> : '—'}</TableCell>
                   <TableCell className="text-sm">{inPipeline(l) ? l.etapaCrm : 'No califica'}</TableCell>
+                  <TableCell className="text-sm">{l.estadoComercial === 'proceso_confirmado' ? 'Proceso confirmado' : l.estadoComercial === 'calificado' ? 'Calificado' : l.estadoComercial === 'descartado' ? 'Descartado' : 'Pendiente'}</TableCell>
                   <TableCell className="text-sm">{l.valorEstimado != null ? fmtMoney(l.valorEstimado) : '—'}</TableCell>
                   <TableCell className="text-sm">{l.origen || '—'}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{l.citaAgendada ? new Date(l.citaAgendada).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</TableCell>
