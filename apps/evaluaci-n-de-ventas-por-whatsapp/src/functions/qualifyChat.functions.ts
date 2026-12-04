@@ -110,8 +110,49 @@ export const qualifyChat = publicFn({
     const storedMessages = parseStoredMessages(session.historialDeConversacion);
     const storedResponses = parseStoredResponses(session.respuestasDelUsuario);
     if (storedResponses.vendePorWhatsApp === 'No') {
-      await zite.sesionesDeDiagnostico.update({ id: session.id, record: { estado: 'Descartada' } });
-      throw new Error('Este negocio no vende por WhatsApp y no califica para el diagnóstico.');
+      const reply = 'Gracias por responder. Este diagnóstico está dirigido a negocios que venden o quieren vender productos por WhatsApp; por ahora, tu negocio no cumple ese requisito.';
+      const criterios = {
+        sector: 'no_cumple',
+        problemaComercial: 'pendiente',
+        disposicionAInvertir: 'pendiente',
+        autoridad: 'pendiente',
+        urgencia: 'pendiente',
+      } as const;
+      const updatedResponses = JSON.stringify({
+        ...storedResponses,
+        estadoComercial: 'descartado',
+        criteriosCalificacion: criterios,
+        motivoEstadoComercial: 'El negocio indicó que no vende por WhatsApp.',
+      });
+      await zite.sesionesDeDiagnostico.update({
+        id: session.id,
+        record: {
+          estado: 'Completada',
+          calificada: false,
+          criterioSectorElegible: false,
+          criterioProblemaComercial: false,
+          criterioPresupuestoUsd200: false,
+          criterioAutoridadDeDecision: false,
+          criterioUrgencia: false,
+          respuestasDelUsuario: updatedResponses,
+          historialDeConversacion: JSON.stringify([{ role: 'assistant', content: reply }]),
+        },
+      });
+      return {
+        reply, done: true, sessionId: session.id, token: session.tokenDeSesion,
+        etapa: 1, califica: false, estadoComercial: 'descartado',
+        diagnostico: [
+          'El negocio indicó que actualmente no vende por WhatsApp.',
+          'Este diagnóstico está diseñado para evaluar procesos de venta y atención de productos por ese canal.',
+        ],
+        recomendaciones: [], resumen: 'No elegible: el negocio no vende por WhatsApp.',
+        perfil: {
+          sector: 'productos_online', nivelesActuales: [], problemaComercial: false,
+          disposicionAInvertir: false, autoridad: false, urgencia: false,
+          motivoCalificacion: 'No vende por WhatsApp.',
+        },
+        criterios,
+      };
     }
 
     const rawPreviousUsage = storedResponses.tokenUsage;
@@ -345,23 +386,27 @@ export const qualifyChat = publicFn({
     );
 
     const dispositionAnswer = String(profile.motivoCalificacion ?? '').toLowerCase();
-    const dispositionPending = dispositionAnswer.includes('primero quisiera conocer')
-      || dispositionAnswer.includes('conocer la propuesta')
-      || dispositionAnswer.includes('depende del precio')
-      || dispositionAnswer.includes('depende de la propuesta')
-      || dispositionAnswer.includes('saber qué incluye');
-    const explicitInvestmentNo = dispositionAnswer.includes('rechaza invertir')
-      || dispositionAnswer.includes('no está dispuesto a invertir')
-      || dispositionAnswer.includes('no quiere invertir')
-      || dispositionAnswer.includes('sin intención de invertir');
-    const missingUrgency = profile.urgencia !== true;
-    const missingAuthority = profile.autoridad !== true;
-    const qualificationPending = !explicitInvestmentNo
-      && (dispositionPending || (profile.disposicionAInvertir === true && (missingUrgency || missingAuthority)));
-    const criterios = { sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'), problemaComercial: profile.problemaComercial === true ? 'confirmado' : 'pendiente', disposicionAInvertir: profile.disposicionAInvertir === true ? 'confirmado' : explicitInvestmentNo ? 'no_cumple' : 'pendiente', autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente', urgencia: profile.urgencia === true ? 'confirmado' : 'pendiente' } as const;
-    const reply = califica
+    const formDisposition = String(storedResponses.disposicionAInvertir ?? '').toLowerCase();
+    const dispositionPending = /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition)
+      || /primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(dispositionAnswer);
+    const explicitInvestmentNo = /no tengo previsto invertir|no estoy dispuesto|no quiero invertir|rechaza invertir|sin intención de invertir/.test(formDisposition)
+      || /rechaza invertir|no está dispuesto a invertir|no quiere invertir|sin intención de invertir/.test(dispositionAnswer);
+    const userAnswers = allMessages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase());
+    const explicitUrgencyNo = userAnswers.some((answer) => /no es prioridad|sin prisa|no tenemos (?:un )?plazo|no tengo (?:un )?plazo|quizá más adelante|quizas mas adelante|más adelante/.test(answer));
+    const criteria = {
+      sector: eligibleSector ? 'confirmado' : (profile.sector === 'no_claro' ? 'pendiente' : 'no_cumple'),
+      problemaComercial: profile.problemaComercial === true ? 'confirmado' : profile.problemaComercial === false ? 'no_cumple' : 'pendiente',
+      disposicionAInvertir: profile.disposicionAInvertir === true && !dispositionPending ? 'confirmado' : explicitInvestmentNo ? 'no_cumple' : 'pendiente',
+      autoridad: profile.autoridad === true ? 'confirmado' : 'pendiente',
+      urgencia: profile.urgencia === true ? 'confirmado' : explicitUrgencyNo ? 'no_cumple' : 'pendiente',
+    } as const;
+    const hasDisqualifier = Object.values(criteria).some((value) => value === 'no_cumple');
+    const allConfirmed = Object.values(criteria).every((value) => value === 'confirmado');
+    const estadoComercial = hasDisqualifier ? 'descartado' : allConfirmed ? 'calificado' : 'pendiente';
+    const qualificationPending = estadoComercial === 'pendiente';
+    const reply = estadoComercial === 'calificado'
       ? 'Tu diagnóstico inicial está listo. A continuación podrás revisar los hallazgos y la recomendación prioritaria.'
-      : qualificationPending
+      : estadoComercial === 'pendiente'
         ? 'Gracias por compartir la información de tu negocio. Todavía falta confirmar algunas condiciones para realizar el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.'
         : 'Gracias por compartir la información de tu negocio. Por ahora, no se cumplen las condiciones necesarias para avanzar con el diagnóstico comercial inicial. Te dejaré algunas ideas que pueden ayudarte a preparar tu proceso de ventas.';
 
@@ -370,7 +415,8 @@ export const qualifyChat = publicFn({
     const updatedResponses = JSON.stringify({
       ...storedResponses,
       memoriaDiagnostico: memory,
-      criteriosCalificacion: criterios,
+      criteriosCalificacion: criteria,
+      estadoComercial,
       tokenUsage,
       etapa: final.etapa ?? 1,
       diagnostico: final.diagnostico,
@@ -386,11 +432,11 @@ export const qualifyChat = publicFn({
         respuestasDelUsuario: updatedResponses,
         estado: 'Completada',
         calificada: califica,
-        criterioSectorElegible: eligibleSector,
-        criterioProblemaComercial: profile.problemaComercial ?? false,
-        criterioPresupuestoUsd200: profile.disposicionAInvertir ?? false,
-        criterioAutoridadDeDecision: profile.autoridad ?? false,
-        criterioUrgencia: profile.urgencia ?? false,
+        criterioSectorElegible: criteria.sector === 'confirmado',
+        criterioProblemaComercial: criteria.problemaComercial === 'confirmado',
+        criterioPresupuestoUsd200: criteria.disposicionAInvertir === 'confirmado',
+        criterioAutoridadDeDecision: criteria.autoridad === 'confirmado',
+        criterioUrgencia: criteria.urgencia === 'confirmado',
       },
     });
 
@@ -405,7 +451,8 @@ export const qualifyChat = publicFn({
       recomendaciones: final.recomendaciones,
       resumen: final.resumen,
       perfil: profile,
-      criterios,
+      criterios: criteria,
+      estadoComercial,
     };
   });
 
