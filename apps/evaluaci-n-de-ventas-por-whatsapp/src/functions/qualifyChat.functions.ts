@@ -32,6 +32,23 @@ function parseStoredMessages(serialized: string | null | undefined): StoredMessa
   return [];
 }
 
+function classifyEarlyDisqualification(answer: string): { sector: 'servicios' | 'productos_local_sin_interes'; reason: string } | null {
+  const text = answer.toLowerCase();
+  const serviceOffer = /asesor[ií]as?|consultor[ií]as?|servicios? (?:contables|tributarios|profesionales|de salud|de educaci[oó]n|jur[ií]dicos|legales)|contabilidad|tributari[oa]s?|abogad[oa]s?|terapias?|clases particulares|cursos|software|desarrollo web|diseño gráfico/.test(text);
+  if (serviceOffer) {
+    return { sector: 'servicios', reason: 'El negocio ofrece servicios y no vende productos físicos.' };
+  }
+  const wantsOnline = /quiero (?:empezar a )?vender online|me interesa vender online|quiero vender por internet|quiero empezar online|quiero vender por whatsapp/.test(text);
+  const noOnlineInterest = /no me interesa|no quiero|no pienso|no planeo|no tengo interés en/.test(text)
+    && /vender|comercializar|ofrecer/.test(text)
+    && /online|internet|whatsapp|digital/.test(text);
+  const localOnly = /(?:solo vendo|solo atiendo|únicamente vendo|únicamente atiendo).{0,35}(?:en mi local|presencial|en tienda física)/.test(text);
+  if (!wantsOnline && (noOnlineInterest || localOnly)) {
+    return { sector: 'productos_local_sin_interes', reason: 'El negocio no tiene interés en vender productos por internet.' };
+  }
+  return null;
+}
+
 function parseStoredResponses(serialized: string | null | undefined): Record<string, unknown> {
   if (!serialized) return {};
   try {
@@ -171,6 +188,58 @@ export const qualifyChat = publicFn({
     const allMessages: StoredMessage[] = [...storedMessages];
     if (newUserResponse) allMessages.push({ role: 'user', content: newUserResponse });
 
+    const firstProductAnswer = allMessages.find((message) => message.role === 'user')?.content ?? '';
+    const earlyDisqualification = classifyEarlyDisqualification(firstProductAnswer);
+    if (earlyDisqualification) {
+      const reply = earlyDisqualification.sector === 'servicios'
+        ? 'Gracias por aclararlo. Este diagnóstico está dirigido a negocios que venden productos físicos, por lo que tu actividad actual queda fuera de su alcance.'
+        : 'Gracias por aclararlo. Como por ahora no buscas vender tus productos por internet, este diagnóstico no es el adecuado para tu negocio.';
+      const criterios = {
+        sector: 'no_cumple',
+        problemaComercial: 'pendiente',
+        disposicionAInvertir: 'pendiente',
+        autoridad: 'pendiente',
+        urgencia: 'pendiente',
+      } as const;
+      const updatedHistorial = JSON.stringify([...allMessages, { role: 'assistant', content: reply }]);
+      const updatedResponses = JSON.stringify({
+        ...storedResponses,
+        estadoComercial: 'descartado',
+        criteriosCalificacion: criterios,
+        motivoEstadoComercial: earlyDisqualification.reason,
+        conversacionDelChat: updatedHistorial,
+      });
+      await zite.sesionesDeDiagnostico.update({
+        id: session.id,
+        record: {
+          estado: 'Completada',
+          calificada: false,
+          criterioSectorElegible: false,
+          criterioProblemaComercial: false,
+          criterioPresupuestoUsd200: false,
+          criterioAutoridadDeDecision: false,
+          criterioUrgencia: false,
+          historialDeConversacion: updatedHistorial,
+          respuestasDelUsuario: updatedResponses,
+        },
+      });
+      return {
+        reply, done: true, sessionId: session.id, token: session.tokenDeSesion,
+        etapa: 1, califica: false, estadoComercial: 'descartado',
+        diagnostico: [
+          earlyDisqualification.reason,
+          'El diagnóstico de Ecoss Lead está enfocado en procesos de venta online de productos físicos.',
+        ],
+        recomendaciones: [], resumen: earlyDisqualification.reason,
+        perfil: {
+          sector: earlyDisqualification.sector, nivelesActuales: [],
+          problemaComercial: false, disposicionAInvertir: false, autoridad: false, urgencia: false,
+          motivoCalificacion: earlyDisqualification.reason,
+        },
+        criterios,
+      };
+    }
+
     const followUpAnswers = storedMessages.filter((m) => m.role === 'user').length + (newUserResponse ? 1 : 0);
     const currentCallNumber = previousCalls + 1;
     const forceClose = followUpAnswers >= MAX_FOLLOW_UP_REPLIES || currentCallNumber >= MAX_MODEL_CALLS_PER_SESSION;
@@ -289,7 +358,30 @@ export const qualifyChat = publicFn({
         throw new Error('No se pudo completar el diagnóstico. Intenta nuevamente.');
       }
 
-      const assistantReply = keepFirstQuestion(progress.data.reply);
+      let assistantReply = keepFirstQuestion(progress.data.reply);
+      const prematureClosing = /diagnóstico inicial (?:está listo|lo estoy preparando)|panorama claro para armar tu diagnóstico|información suficiente para armar/i.test(progress.data.reply);
+      if (prematureClosing) {
+        const asked = (pattern: RegExp) => allMessages.some((message) => message.role === 'assistant' && pattern.test(message.content));
+        const formDisposition = String(storedResponses.disposicionAInvertir ?? '').toLowerCase();
+        if (/primero quisiera conocer|conocer la propuesta|depende del precio|depende de la propuesta|saber qué incluye/.test(formDisposition)
+          && !asked(/estarías abierto a invertir|estarías dispuesto a invertir/i)) {
+          assistantReply = 'Si la propuesta responde a lo que necesitas y se ajusta a tu negocio, ¿estarías abierto a invertir para implementarla?';
+        } else if (!asked(/principal dificultad|qué.*cuesta|qué problema/i)) {
+          assistantReply = '¿Cuál es la principal dificultad que tienes actualmente al atender y cerrar ventas?';
+        } else if (!asked(/seguimiento|retomas|vuelves a escribir/i)) {
+          assistantReply = '¿Qué haces con las personas que preguntan por un producto y finalmente no compran?';
+        } else if (!asked(/cuántas.*(consultas|preguntas)|volumen.*consultas/i)) {
+          assistantReply = '¿Cuántas consultas recibes aproximadamente por semana?';
+        } else if (!asked(/cuánto.*destina|cuánto suele destinar/i)) {
+          assistantReply = '¿Cuánto suele destinar tu negocio a herramientas o mejoras para vender mejor, aparte de la publicidad?';
+        } else if (!asked(/quién.*(decide|aprueba)|decisión.*(socio|compartida)/i)) {
+          assistantReply = '¿Quién toma la decisión de implementar mejoras comerciales en tu negocio?';
+        } else if (!asked(/plazo|cuándo.*(resolver|solucionar)|qué tan pronto|prioridad/i)) {
+          assistantReply = '¿En qué plazo te gustaría resolver esta dificultad?';
+        } else {
+          assistantReply = '¿Hay algún dato importante de tu proceso de ventas que todavía no hayamos considerado?';
+        }
+      }
       const assistantMessage: StoredMessage = { role: 'assistant', content: assistantReply };
       const updatedHistorial = JSON.stringify([...allMessages, assistantMessage]);
       const previousCriteria = storedResponses.criteriosCalificacion !== null
