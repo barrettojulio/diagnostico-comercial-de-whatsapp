@@ -113,11 +113,15 @@ export const qualifyChat = publicFn({
     const newUserResponse = input.userResponse.trim();
     const lastStoredMessage = storedMessages[storedMessages.length - 1];
     const previousStoredMessage = storedMessages[storedMessages.length - 2];
+    const emptyRequestAlreadyProcessed = !newUserResponse
+      && lastStoredMessage?.role === 'assistant'
+      && storedMessages.every((message) => message.role !== 'user');
     const requestWasProcessed = Boolean(
-      newUserResponse
-      && previousStoredMessage?.role === 'user'
-      && previousStoredMessage.content.trim() === newUserResponse
-      && lastStoredMessage?.role === 'assistant',
+      emptyRequestAlreadyProcessed
+      || (newUserResponse
+        && previousStoredMessage?.role === 'user'
+        && previousStoredMessage.content.trim() === newUserResponse
+        && lastStoredMessage?.role === 'assistant'),
     );
 
     // Si el navegador reintenta porque perdió la respuesta, devolvemos el turno
