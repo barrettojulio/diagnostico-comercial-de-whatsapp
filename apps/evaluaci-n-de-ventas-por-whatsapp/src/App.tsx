@@ -352,11 +352,7 @@ export default function App() {
             )}
             {step === CONTACT_STEP && (
               <ContactForm
-                initial={contact ?? (chat ? {
-                  nombresCompletos: chat.datosContacto.nombresCompletos,
-                  whatsApp: chat.datosContacto.whatsApp,
-                  nombreNegocio: chat.datosContacto.nombreNegocio,
-                } : null)}
+                initial={contact}
                 sending={sending}
                 onBack={() => setStep(RESULT_STEP)}
                 onSubmit={(c) => { setContact(c); setStep(CONSENT_STEP); }}
