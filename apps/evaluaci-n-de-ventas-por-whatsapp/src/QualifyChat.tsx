@@ -5,7 +5,7 @@ import { qualifyChat, type QualifyChatOutputType } from './functions/qualifyChat
 import { createSession } from './functions/createSession.functions';
 import { saveLeadDetails } from './functions/saveLeadDetails.functions';
 import { submitDiagnostico } from './functions/submitDiagnostico.functions';
-import { isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
+import { getCountryCallingCode, isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import CountryCodePicker from './CountryCodePicker';
 
 export type QualificationProfile = NonNullable<QualifyChatOutputType['perfil']>;
@@ -243,7 +243,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       if (value.length < 3) return setContactError('Escribe tus nombres y apellidos completos.');
       setMsgs((current) => [...current,
         { role: 'user', content: value },
-        { role: 'assistant', content: 'Gracias. ¿En qué país está registrado tu número de WhatsApp? Selecciona el país y luego escribe tu número.' },
+        { role: 'assistant', content: 'Ahora comparte tu número de WhatsApp. El código de país ya está seleccionado; puedes cambiarlo si corresponde.' },
       ]);
       setContactStep(1);
       return;
@@ -257,7 +257,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
       const e164 = parsedPhone.number;
       setContactPhone(e164);
       setMsgs((current) => [...current,
-        { role: 'user', content: e164 },
+        { role: 'user', content: `WhatsApp (+${getCountryCallingCode(contactCountry as CountryCode)}): ${e164}` },
         { role: 'assistant', content: 'Perfecto. ¿Cómo se llama tu negocio?' },
       ]);
       setContactStep(2);
