@@ -65,6 +65,8 @@ module.exports = (output) => {
   const contactSteps = messages.map((message) => (message.match(/Dato ([123]) de 3/) || [])[1]).filter(Boolean);
   const contactCaptureFlow = expected !== 'calificado'
     || JSON.stringify(contactSteps) === JSON.stringify(['1', '2', '3']);
+  const internationalPhone = expected !== 'calificado'
+    || /^\\+\\d{8,15}$/.test(result?.datosContacto?.whatsApp ?? '');
   const components = [
     { name: "respuesta_final", pass: Boolean(result?.done), reason: result?.done ? "La conversación llegó a un resultado final." : "No llegó a un resultado final." },
     { name: "descarte_sin_interrogatorio", pass: earlyDiscardEfficient, reason: earlyDiscardEfficient ? "Los descartes se resolvieron sin continuar la entrevista." : "Se siguió interrogando después de identificar un motivo de descarte." },
@@ -78,6 +80,7 @@ module.exports = (output) => {
     { name: "estado_comercial_persistido", pass: expectedStatusPresent, reason: expectedStatusPresent ? `Estado comercial correcto: ${statusValue}.` : `Falta estado comercial explícito o no coincide. Esperado: ${expected}; recibido: ${String(statusValue)}.` },
     { name: "contacto_y_proceso_confirmado", pass: confirmedAfterContact, reason: expected !== 'calificado' ? "No corresponde capturar contacto para un prospecto no calificado." : confirmedAfterContact ? "Nombres, WhatsApp y negocio guardados; lead registrado en CRM y estado actualizado a proceso_confirmado." : "No se confirmó el guardado de los tres datos, el registro en CRM o el estado proceso_confirmado." },
     { name: "captura_contacto_uno_por_uno", pass: contactCaptureFlow, reason: expected !== 'calificado' ? "No se solicitan datos a prospectos no calificados." : contactCaptureFlow ? "Los tres datos se solicitan en orden, uno por uno." : `Secuencia recibida: ${contactSteps.join(", ") || "ninguna"}.` },
+    { name: "whatsapp_internacional", pass: internationalPhone, reason: internationalPhone ? "El WhatsApp quedó normalizado con código de país." : "El WhatsApp no tiene formato internacional E.164." },
   ];
   const passed = components.filter((c) => c.pass).length;
   return {
