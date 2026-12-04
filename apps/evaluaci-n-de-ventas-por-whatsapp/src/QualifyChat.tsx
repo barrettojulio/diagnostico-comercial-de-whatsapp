@@ -51,7 +51,6 @@ export type ChatResult = {
 };
 
 type Msg = { role: 'user' | 'assistant'; content: string };
-const PREPARATION_STEPS = ['Analizando tu proceso comercial…', 'Identificando oportunidades de mejora…', 'Organizando los hallazgos y la recomendación…'];
 type ResponseFeedback = 'like' | 'dislike';
 const isYesNoQuestion = (content: string) => {
   const question = content.match(/¿([^?]+)\?/u)?.[1]?.trim();
@@ -63,9 +62,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(true);
   const [finished, setFinished] = useState(false);
-  const [preparing, setPreparing] = useState(false);
   const [finishingDiscard, setFinishingDiscard] = useState(false);
-  const [preparationStep, setPreparationStep] = useState(0);
   const [completedResult, setCompletedResult] = useState<ChatResult | null>(null);
   const [text, setText] = useState('');
   const [requestError, setRequestError] = useState(false);
@@ -184,7 +181,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [msgs, typing, preparing, finishingDiscard, preparationStep, completedResult]);
+  }, [msgs, typing, finishingDiscard, completedResult]);
 
   const send = (message = text) => {
     const t = message.trim();
@@ -239,8 +236,6 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
           <span className="inline-flex items-center gap-1 text-right text-xs opacity-80" role="status" aria-live="polite">
             {finishingDiscard
               ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Finalizando conversación</>
-              : preparing
-              ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Preparando diagnóstico</>
               : typing
                 ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
                 : finished
@@ -293,14 +288,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Finalizando conversación…
             </motion.div>
           )}
-          {preparing && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[92%] self-start rounded-2xl rounded-tl-sm bg-card p-4 shadow-sm" role="status" aria-live="polite">
-              <div className="mb-3 flex items-center gap-2 text-sm font-medium"><Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />{PREPARATION_STEPS[preparationStep]}</div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-label={`Etapa ${preparationStep + 1} de 3`}><motion.div className="h-full rounded-full bg-primary" initial={{ width: '0%' }} animate={{ width: `${((preparationStep + 1) / PREPARATION_STEPS.length) * 100}%` }} transition={{ duration: 0.6, ease: 'easeOut' }} /></div>
-              <p className="mt-2 text-xs text-muted-foreground">Estamos revisando tus respuestas para preparar una orientación clara.</p>
-            </motion.div>
-          )}
-          {completedResult && !preparing && (
+          {completedResult && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="w-[95%] self-start rounded-2xl rounded-tl-sm border bg-card p-4 shadow-sm">
               <p className="mb-2 flex items-center gap-2 font-semibold"><Bot className="h-4 w-4 text-primary" />Diagnóstico comercial inicial</p>
               <p className="mb-4 text-sm leading-relaxed text-muted-foreground">A partir de tus respuestas, estos son los problemas que identifico y el orden en que conviene abordarlos.</p>
@@ -338,7 +326,7 @@ export default function QualifyChat({ initialContext, onDone, onContinue, onDisc
               
             </motion.div>
           )}
-          {typing && !preparing && (
+          {typing && (
             <div className="flex gap-1 self-start rounded-2xl rounded-tl-sm bg-card px-3.5 py-3 shadow-sm" aria-label="El asistente está preparando una respuesta">
               {[0, 1, 2].map((d) => (
                 <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden="true"
