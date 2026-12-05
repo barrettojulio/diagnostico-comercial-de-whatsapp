@@ -93,6 +93,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   const [token, setToken] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionStartAttempt, setSessionStartAttempt] = useState(0);
+  const [presenceStatus, setPresenceStatus] = useState<'online' | 'waiting'>('online');
 
   const ask = async (
     userResponse: string,
@@ -337,6 +338,14 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
   }, [formAnswers, sessionStartAttempt]);
 
   useEffect(() => {
+    if (typing || finished || finishingDiscard) return;
+    const intervalId = window.setInterval(() => {
+      setPresenceStatus((current) => current === 'online' ? 'waiting' : 'online');
+    }, 5000);
+    return () => window.clearInterval(intervalId);
+  }, [typing, finished, finishingDiscard, msgs.length]);
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [msgs, typing, finishingDiscard]);
 
@@ -482,10 +491,27 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
             {finishingDiscard
               ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Finalizando conversación</>
               : typing
-                ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Pensando…</>
+                ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Escribiendo…</>
                 : finished
                   ? completionStatus === 'pending' ? 'Evaluación finalizada' : 'Diagnóstico listo'
-                : <><motion.span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" animate={{ opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} />Esperando respuesta</>}
+                : <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={presenceStatus}
+                      className="inline-flex items-center gap-1"
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.35 }}
+                    >
+                      <motion.span
+                        className="h-2 w-2 rounded-full bg-current"
+                        aria-hidden="true"
+                        animate={{ opacity: [0.45, 1, 0.45] }}
+                        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                      {presenceStatus === 'online' ? 'En línea' : 'Esperando respuesta'}
+                    </motion.span>
+                  </AnimatePresence>}
           </span>
         </div>
         <div
@@ -611,7 +637,7 @@ export default function QualifyChat({ initialContext, onDone, onDiscard, formAns
                 className="max-h-28 min-h-11 flex-1 resize-y rounded-2xl border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-60"
               />
               <button type="submit" disabled={typing || !text.trim()} aria-label="Enviar respuesta"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-40">
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:bg-[#ffb08f] disabled:text-white disabled:opacity-100">
                 <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
