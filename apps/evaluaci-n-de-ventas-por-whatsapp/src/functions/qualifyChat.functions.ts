@@ -225,6 +225,29 @@ export const qualifyChat = publicFn({
       };
     }
 
+    // El primer turno es determinista: iniciar la entrevista no depende de Anthropic.
+    // Así, una falla temporal del proveedor de IA no deja al prospecto frente a un chat vacío.
+    if (storedMessages.length === 0 && !newUserResponse) {
+      const reply = 'Hola, soy Fernanda, asistente virtual de Ecoss Lead. ¿Qué productos vendes actualmente?';
+      const initialMessage: StoredMessage = { role: 'assistant', content: reply };
+      const initialHistory = JSON.stringify([initialMessage]);
+      await zite.sesionesDeDiagnostico.update({
+        id: session.id,
+        record: {
+          historialDeConversacion: initialHistory,
+          respuestasDelUsuario: JSON.stringify({
+            ...storedResponses,
+            estadoComercial: 'en_proceso',
+          }),
+        },
+      });
+      return {
+        reply,
+        done: false,
+        sessionId: session.id,
+      };
+    }
+
     const rawPreviousUsage = storedResponses.tokenUsage;
     const previousUsage: Record<string, unknown> =
       rawPreviousUsage !== null &&
